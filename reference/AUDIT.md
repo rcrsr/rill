@@ -113,7 +113,7 @@ One row per PR. Tick a row when its PR merges.
 | 17 | `host-boundary` | 1 | 16 | 3 | #676 |
 | 18 | `builtins` (write) | 111 | 204 | 0 | #676 |
 | 19 | Decide the blocking rows, then group and file defects | | | | #684, #714 |
-| 20 | Decide the inconsistencies | | | | |
+| 20 | Decide the inconsistencies | | | | #747 |
 | 21 | Close the audit | | | | |
 
 At the start, on `main` at 3e0f88f7: 68 files, 837 rules, 606 uncited. After slice 19: 197 files,
