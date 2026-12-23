@@ -232,6 +232,7 @@ datetime.add 2db40b623e97 value-size.datetime@c459bdc1358c
 datetime.add.months 9c15bff1825c duration.value@27f61a90f6a3
 datetime.add.ms 6c2f860c179a
 datetime.add.type e33931690db3
+datetime.add.whole-ms cedb14d0766e datetime.whole-ms@d894300028c3
 datetime.component-type 9ad6a9685699
 datetime.date 2bfc98143dcd invocation.type@3b9d5f0b7e24
 datetime.date.format 35ccefe627ca datetime-calendar.offset@467fa08b993b datetime-calendar.year-text@2d299a2a82c9
@@ -291,6 +292,7 @@ datetime.unix.count 22ce70d36612
 datetime.unknown-key 69aa6a35ba5d
 datetime.value c946ba174efd
 datetime.weekday.iso 8417f3e73690
+datetime.whole-ms d894300028c3
 datetime.wrong-type 9585caa1d5dd
 datetime.year.utc 39919e580055 datetime-calendar.gregorian@494c40465873
 datetime.zero.epoch daff0dfc281e

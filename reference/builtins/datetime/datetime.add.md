@@ -3,7 +3,7 @@ id: datetime.add
 title: datetime.add
 status: normative
 since: 0.24.0
-issues: []
+issues: [688]
 grammar: []
 errors: [INVALID_INPUT, TYPE_MISMATCH]
 depends: [method, datetime, duration, value-size]
@@ -31,6 +31,10 @@ r[datetime.add.ms] .add then adds the millisecond count
 After the months, `.add(d)` MUST add a whole millisecond count of `d` to the instant. So
 2026-01-31 plus `1mo1d` is 2026-03-01: the month clamps to February 28 before the day is added.
 
+r[datetime.add.whole-ms] A fractional millisecond count halts {pending #688}
+`.add(d)` MUST halt with `#INVALID_INPUT` when the millisecond count of `d` is not an integer
+(`datetime.whole-ms`).
+
 r[datetime.add.type] An argument that is not a duration halts
 `.add` with an argument that is not a duration MUST halt with `#TYPE_MISMATCH`.
 
@@ -55,6 +59,12 @@ datetime("2024-01-31T10:00:00Z") -> .add(duration("1mo")) -> .iso
 ```rill
 datetime("2026-01-31T10:00:00Z") -> .add(duration("1mo1d")) -> .iso
 # Result: "2026-03-01T10:00:00Z"
+```
+
+```rill pending=688
+guard { datetime("2026-03-13") -> .add(duration("0.5ms")) } => $r
+$r.!code
+# Result: #INVALID_INPUT
 ```
 
 ```rill
