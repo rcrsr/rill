@@ -3,7 +3,7 @@ id: error-code
 title: The error_code type
 status: normative
 since: 0.24.0
-issues: []
+issues: [687]
 grammar: []
 errors: [INVALID_INPUT, TYPE_MISMATCH]
 depends: [notation, halt, type-value, atom, union]
@@ -31,6 +31,11 @@ MUST list those atoms.
 
 r[error-code.no-ok] The set excludes ok
 The closed core error set MUST NOT contain `#ok`.
+
+r[error-code.carried] The set holds every code a halt or an invalid value can carry {pending #687}
+The closed core error set MUST hold the code of every runtime halt (`halt.error-code`) and every
+code an invalid value can carry, and MUST NOT hold any other atom. The code of a halt that has no
+general code is its error id with an underscore: `#RILL_R045` for RILL-R045.
 
 r[error-code.reduce] Union reduction treats error_code as its members
 `union(#TIMEOUT, error_code)` MUST equal `error_code`, and `union(atom, error_code)` MUST equal
@@ -104,6 +109,9 @@ $r.!code == #TIMEUOT
 ```
 
 ## Notes
+
+`#R001` is not `#RILL_R001`. An invalid value carries `#R001` when parse recovery replaced text it
+could not parse.
 
 `error_code`, `.!code` typed as `union(error_code, #ok)`, and `error_code.inner` all behave as
 stated above.

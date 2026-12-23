@@ -188,7 +188,7 @@ Tick a column with `x` when the file meets that check. A file added by a PR gets
 | `types/scalars/bool.md` | 13 | 0 | x | x | x | x |
 | `types/scalars/datetime.md` | 21 | 0 | x | x | x | x |
 | `types/scalars/duration.md` | 22 | 0 | x | x | x | x |
-| `types/scalars/error-code.md` | 13 | 0 | x | x | x | x |
+| `types/scalars/error-code.md` | 14 | 0 | x | x | x | x |
 | `types/scalars/number.md` | 18 | 0 | x | x | x | x |
 | `types/scalars/string.md` | 23 | 0 | x | x | x | x |
 

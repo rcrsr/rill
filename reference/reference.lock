@@ -454,6 +454,7 @@ equality.number d303dcc3beae
 equality.ordered-seq d60dae30c2f4
 equality.stream dd58ae03884a
 equality.type 60a503a172ef
+error-code.carried cc7d3f76eea7 halt.error-code@158a35c5d679
 error-code.closed-compare 80644f3eab52
 error-code.is-atom c64648a51a90
 error-code.members 549fe0b16782
