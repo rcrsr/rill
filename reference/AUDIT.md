@@ -197,7 +197,7 @@ Tick a column with `x` when the file meets that check. A file added by a PR gets
 | File | Rules | Uncited | Correct | Consistent | Complete | Cited |
 |------|-------|---------|---------|------------|----------|-------|
 | `types/typing/assertion.md` | 17 | 0 | x | x | x | x |
-| `types/typing/carried-type.md` | 15 | 0 | x | x | x | x |
+| `types/typing/carried-type.md` | 17 | 0 | x | x | x | x |
 | `types/typing/conversion.md` | 20 | 0 | x | x | x | x |
 | `types/typing/conversion-probe.md` | 5 | 0 | | | | |
 | `types/typing/declaration.md` | 13 | 0 | x | x | x | x |

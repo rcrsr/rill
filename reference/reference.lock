@@ -133,8 +133,10 @@ carried-type.declared-probe c9ee9203f193
 carried-type.destruct d3d4b65befe2 carried-type.element@708e75eb72f7
 carried-type.effective-probe da1ca7bbf1a7
 carried-type.element 708e75eb72f7
+carried-type.entry 9380da07c927
 carried-type.equality e57cad672ddc
 carried-type.fallback 9a18ebc2b806
+carried-type.map-value ff35ae492cb7
 carried-type.no-part 0202969d6228 carried-type.own-element@1613e0cd4bce
 carried-type.own-element 1613e0cd4bce equality.no-overlap@39f213f599cf inference.literal-union@4b9f058d4366
 carried-type.replace 92d0ac2c5056 assertion.any@c486fea6b8eb
