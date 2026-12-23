@@ -103,6 +103,7 @@ bool.no-route-type 97825ce2271e
 bool.no-truthiness c07f38cffcdd
 bool.print 0684b9c549a5
 bool.unordered 3b55c75110e5
+break.function c11f697fb59f break.nested@de79f3da488d break.seq@e47b3a30461b
 break.loop 77f3c77a4528
 break.nested de79f3da488d
 break.not-halt ec05571e1ef0

@@ -244,7 +244,7 @@ Tick a column with `x` when the file meets that check. A file added by a PR gets
 
 | File | Rules | Uncited | Correct | Consistent | Complete | Cited |
 |------|-------|---------|---------|------------|----------|-------|
-| `control-flow/break.md` | 8 | 2 | x | x | x | |
+| `control-flow/break.md` | 9 | 2 | x | x | x | |
 | `control-flow/conditional.md` | 8 | 0 | x | x | x | x |
 | `control-flow/construct-options.md` | 16 | 0 | x | x | x | x |
 | `control-flow/loop.md` | 14 | 1 | x | x | x | |
