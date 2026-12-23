@@ -71,10 +71,11 @@ RILL-R002.
 
 r[break.return-target] return ends the innermost body
 `v -> return` MUST end the innermost function body, collection operator call, held block, or pipe
-target, head, or parenthesized block with `v`. A construct body (`code-block.construct`) MUST pass it
-on, the body of an async `pass` aside, so `true ? { 1 -> return } ! 2` ends the body around the
-conditional. At the top level it ends the
-script (`statement.return`).
+target, head, parenthesized, or operand block with `v`. An operand block is an operand of an
+arithmetic, comparison, or logical operator, so `true && { true -> return }` ends only that block.
+A construct body (`code-block.construct`) and a `??` fallback block MUST pass it on, the body of an
+async `pass` aside, so `true ? { 1 -> return } ! 2` and `"" ?? { 1 -> return }` end the body around
+them. At the top level it ends the script (`statement.return`).
 
 r[break.return-each] return in an operator function ends one call
 `return` inside a function passed to `seq`, `fan`, or another collection operator MUST end that
@@ -112,6 +113,15 @@ list["a", "b", "c"] -> seq({
 ```rill
 list[1, 2] -> seq({ $ -> return })
 # Result: list[1, 2]
+```
+
+```rill
+fn(x: string) {
+  $x ?? { "none" -> return }
+  "got {$x}"
+} => $f
+list[$f(""), $f("a")]
+# Result: list["none", "got a"]
 ```
 
 ```rill
