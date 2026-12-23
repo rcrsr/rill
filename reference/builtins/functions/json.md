@@ -3,7 +3,7 @@ id: json
 title: json
 status: normative
 since: 0.24.0
-issues: []
+issues: [713]
 grammar: []
 errors: [INVALID_INPUT, RILL-R044, RILL-R045]
 depends: [invocation, defaults, pipe, string, number, bool, list, dict]
@@ -49,6 +49,10 @@ string. A string, number, bool, list, or dict value MUST serialize as it does al
 r[json.unsupported] Ordered, tuple, map, function, type, iterator, stream, and vector halt
 An ordered, a tuple, a map, a function, a type value, an iterator, a stream, or a vector MUST
 halt with `#INVALID_INPUT`, as the argument or at any depth inside a list or a dict.
+
+r[json.held-block] A held block halts {pending #713}
+A code block held in a list or a dict, at any depth, MUST halt `json` with `#TYPE_MISMATCH` naming the
+entry, as `code-block.non-selecting` states.
 
 ## Interactions
 

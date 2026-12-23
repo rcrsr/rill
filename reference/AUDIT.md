@@ -143,8 +143,8 @@ Tick a column with `x` when the file meets that check. A file added by a PR gets
 
 | File | Rules | Uncited | Correct | Consistent | Complete | Cited |
 |------|-------|---------|---------|------------|----------|-------|
-| `program/annotation.md` | 14 | 0 | x | x | x | x |
-| `program/frontmatter.md` | 6 | 0 | x | x | x | x |
+| `program/annotation.md` | 17 | 0 | x | x | x | x |
+| `program/frontmatter.md` | 7 | 0 | x | x | x | x |
 | `program/statement.md` | 12 | 0 | x | x | x | x |
 
 ### `values`
@@ -159,12 +159,12 @@ Tick a column with `x` when the file meets that check. A file added by a PR gets
 
 | File | Rules | Uncited | Correct | Consistent | Complete | Cited |
 |------|-------|---------|---------|------------|----------|-------|
-| `types/constructors/dict.md` | 18 | 0 | x | x | x | x |
+| `types/constructors/dict.md` | 20 | 0 | x | x | x | x |
 | `types/constructors/dict-literal.md` | 2 | 0 | x | x | x | x |
 | `types/constructors/fn.md` | 30 | 0 | x | x | x | x |
 | `types/constructors/list.md` | 15 | 0 | x | x | x | x |
 | `types/constructors/map.md` | 37 | 0 | x | x | x | x |
-| `types/constructors/ordered.md` | 10 | 0 | x | x | x | x |
+| `types/constructors/ordered.md` | 11 | 0 | x | x | x | x |
 | `types/constructors/stream.md` | 13 | 0 | x | x | x | x |
 | `types/constructors/tuple.md` | 17 | 0 | x | x | x | x |
 | `types/constructors/union.md` | 18 | 0 | x | x | x | x |
@@ -176,7 +176,7 @@ Tick a column with `x` when the file meets that check. A file added by a PR gets
 | `types/model/any.md` | 6 | 0 | x | x | x | x |
 | `types/model/introspection.md` | 23 | 0 | x | x | x | x |
 | `types/model/structural-typing.md` | 19 | 0 | x | x | x | x |
-| `types/model/type-form.md` | 5 | 0 | x | x | x | x |
+| `types/model/type-form.md` | 6 | 0 | x | x | x | x |
 | `types/model/type-position.md` | 6 | 0 | x | x | x | x |
 | `types/model/type-value.md` | 10 | 0 | x | x | x | x |
 
@@ -186,7 +186,7 @@ Tick a column with `x` when the file meets that check. A file added by a PR gets
 |------|-------|---------|---------|------------|----------|-------|
 | `types/scalars/atom.md` | 14 | 0 | x | x | x | x |
 | `types/scalars/bool.md` | 13 | 0 | x | x | x | x |
-| `types/scalars/datetime.md` | 22 | 0 | x | x | x | x |
+| `types/scalars/datetime.md` | 23 | 0 | x | x | x | x |
 | `types/scalars/duration.md` | 22 | 0 | x | x | x | x |
 | `types/scalars/error-code.md` | 14 | 0 | x | x | x | x |
 | `types/scalars/number.md` | 18 | 0 | x | x | x | x |
@@ -220,7 +220,7 @@ Tick a column with `x` when the file meets that check. A file added by a PR gets
 |------|-------|---------|---------|------------|----------|-------|
 | `expressions/access.md` | 5 | 0 | x | x | x | x |
 | `expressions/arithmetic.md` | 4 | 0 | x | x | x | x |
-| `expressions/destruct.md` | 12 | 0 | x | x | x | x |
+| `expressions/destruct.md` | 13 | 0 | x | x | x | x |
 | `expressions/dispatch.md` | 14 | 0 | x | x | x | x |
 | `expressions/existence.md` | 11 | 0 | x | x | x | x |
 | `expressions/interpolation.md` | 8 | 0 | x | x | x | x |
@@ -229,7 +229,7 @@ Tick a column with `x` when the file meets that check. A file added by a PR gets
 | `expressions/pipe.md` | 17 | 0 | x | x | x | x |
 | `expressions/pipe-target.md` | 4 | 0 | x | x | x | x |
 | `expressions/selection.md` | 28 | 0 | x | x | x | x |
-| `expressions/slice.md` | 10 | 0 | x | x | x | x |
+| `expressions/slice.md` | 11 | 0 | x | x | x | x |
 | `expressions/spread.md` | 12 | 2 | x | x | x | |
 
 ### `callables`
@@ -258,7 +258,7 @@ Tick a column with `x` when the file meets that check. A file added by a PR gets
 | `collections/fan.md` | 7 | 0 | x | x | x | x |
 | `collections/filter.md` | 5 | 0 | x | x | x | x |
 | `collections/fold.md` | 6 | 0 | x | x | x | x |
-| `collections/iteration.md` | 20 | 0 | x | x | x | x |
+| `collections/iteration.md` | 21 | 0 | x | x | x | x |
 | `collections/seq.md` | 4 | 0 | x | x | x | x |
 | `collections/sort.md` | 12 | 0 | x | x | x | x |
 
@@ -278,7 +278,7 @@ Tick a column with `x` when the file meets that check. A file added by a PR gets
 |------|-------|---------|---------|------------|----------|-------|
 | `limits/call-depth.md` | 3 | 0 | x | x | x | x |
 | `limits/host-timeout.md` | 4 | 0 | x | x | x | x |
-| `limits/nesting-depth.md` | 2 | 0 | x | x | x | x |
+| `limits/nesting-depth.md` | 3 | 0 | x | x | x | x |
 | `limits/slicing-limit.md` | 3 | 0 | x | x | x | x |
 | `limits/value-size.md` | 2 | 0 | x | x | x | x |
 
@@ -428,13 +428,13 @@ Tick a column with `x` when the file meets that check. A file added by a PR gets
 | File | Rules | Uncited | Correct | Consistent | Complete | Cited |
 |------|-------|---------|---------|------------|----------|-------|
 | `builtins/functions/batch.md` | 7 | 0 | x | x | x | x |
-| `builtins/functions/chain.md` | 3 | 0 | x | x | x | x |
+| `builtins/functions/chain.md` | 4 | 0 | x | x | x | x |
 | `builtins/functions/cycle.md` | 2 | 0 | x | x | x | x |
 | `builtins/functions/debounce.md` | 3 | 0 | x | x | x | x |
 | `builtins/functions/enumerate.md` | 2 | 0 | x | x | x | x |
 | `builtins/functions/identity.md` | 1 | 0 | x | x | x | x |
-| `builtins/functions/iterate.md` | 2 | 0 | x | x | x | x |
-| `builtins/functions/json.md` | 7 | 0 | x | x | x | x |
+| `builtins/functions/iterate.md` | 3 | 0 | x | x | x | x |
+| `builtins/functions/json.md` | 8 | 0 | x | x | x | x |
 | `builtins/functions/log.md` | 3 | 0 | x | x | x | x |
 | `builtins/functions/now.md` | 2 | 0 | x | x | x | x |
 | `builtins/functions/range.md` | 5 | 0 | x | x | x | x |
@@ -442,12 +442,12 @@ Tick a column with `x` when the file meets that check. A file added by a PR gets
 | `builtins/functions/sample.md` | 2 | 0 | x | x | x | x |
 | `builtins/functions/skip.md` | 3 | 0 | x | x | x | x |
 | `builtins/functions/slicing.md` | 5 | 0 | x | x | x | x |
-| `builtins/functions/start-when.md` | 3 | 0 | x | x | x | x |
-| `builtins/functions/stop-when.md` | 3 | 0 | x | x | x | x |
+| `builtins/functions/start-when.md` | 4 | 0 | x | x | x | x |
+| `builtins/functions/stop-when.md` | 4 | 0 | x | x | x | x |
 | `builtins/functions/take.md` | 3 | 0 | x | x | x | x |
 | `builtins/functions/throttle.md` | 3 | 0 | x | x | x | x |
 | `builtins/functions/time-domain.md` | 4 | 0 | x | x | x | x |
-| `builtins/functions/window.md` | 4 | 0 | x | x | x | x |
+| `builtins/functions/window.md` | 5 | 0 | x | x | x | x |
 
 ## Backlog
 

@@ -3,7 +3,7 @@ id: datetime
 title: Datetimes
 status: normative
 since: 0.24.0
-issues: [688]
+issues: [688, 692]
 grammar: []
 errors: [RILL-R001, RILL-R002, INVALID_INPUT, TYPE_MISMATCH]
 depends: [notation, halt, type-value]
@@ -72,6 +72,10 @@ A named component or a unix count that is not a number MUST halt with `#TYPE_MIS
 r[datetime.one-form] A call takes one form of input
 A string argument followed by a second argument, a string with named components, and a unix
 count with `year`, `month`, or `day` MUST halt with `#INVALID_INPUT`.
+
+r[datetime.unix-alone] A unix count takes no other component {pending #692}
+A unix count with any other component, `hour`, `minute`, `second`, and `ms` included, MUST halt with
+`#INVALID_INPUT`.
 
 r[datetime.print] A datetime prints as UTC ISO 8601
 A datetime MUST print as `YYYY-MM-DDTHH:MM:SS.mmmZ`, with milliseconds always present.

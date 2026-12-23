@@ -3,7 +3,7 @@ id: chain
 title: chain
 status: normative
 since: 0.24.0
-issues: []
+issues: [691]
 grammar: []
 errors: []
 depends: [iteration, pipe, break]
@@ -35,6 +35,10 @@ of the one before it, and MUST yield the last result.
 r[chain.empty] An empty list yields the value
 `chain(v, list[])` MUST yield `v` unchanged.
 
+r[chain.function-type] A transform that is not callable halts {pending #691}
+A `transform` that is neither a function nor a list, and a list element that is not a function,
+MUST halt with RILL-R001, as `invocation.type` states.
+
 ## Interactions
 
 `value -> chain(f)` passes the value as the first argument (`pipe.call-operand`). A function's
@@ -50,6 +54,4 @@ list[5 -> chain({ $ + 1 }), chain(5, list[fn(x) { $x + 1 }, fn(x) { $x * 2 }]), 
 
 ## Notes
 
-A `transform` that is neither a function nor a list, or a list element that is not a function,
-halts RILL-R040, not `#TYPE_MISMATCH` as `iteration.callable` states for the operators: see
-INCONSISTENCIES.md.
+On 0.23.0 a `transform` that is not callable halts RILL-R040, catchable.

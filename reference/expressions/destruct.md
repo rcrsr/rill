@@ -3,7 +3,7 @@ id: destruct
 title: Destructure
 status: normative
 since: 0.24.0
-issues: []
+issues: [709]
 grammar: [destructure, positional-list, positional-pattern, keyed-list, keyed-pattern]
 errors: [RILL-P001, RILL-P026, RILL-R001, RILL-R002, RILL-R009, TYPE_MISMATCH]
 depends: [pipe, selection]
@@ -38,6 +38,9 @@ list[list[1, 2]] -> destruct<destruct<$a, $b>>   nested
 r[destruct.target] destruct is a pipe target
 `destruct<...>` MUST be written after `->`. At the head of a statement it MUST be rejected with
 RILL-P001.
+
+r[destruct.adjacent] destruct touches its bracket {pending #709}
+`destruct <...>` MUST be rejected with RILL-P007.
 
 r[destruct.no-mix] A pattern is positional or keyed, not both
 A pattern that mixes `$name` or `_` elements with `key: $name` elements MUST be rejected with

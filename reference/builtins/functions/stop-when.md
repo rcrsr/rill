@@ -3,7 +3,7 @@ id: stop-when
 title: stop_when
 status: normative
 since: 0.24.0
-issues: []
+issues: [691]
 grammar: []
 errors: []
 depends: [slicing, iteration, break]
@@ -33,6 +33,9 @@ After `p` yields `true`, `stop_when` MUST NOT call `p` again.
 r[stop-when.no-match] No match yields every element
 When `p` yields `false` for every element, `stop_when` MUST yield every element.
 
+r[stop-when.function-type] A predicate that is not callable halts {pending #691}
+A `stop_when` predicate that is not callable MUST halt with RILL-R001, as `invocation.type` states.
+
 ## Interactions
 
 The sources and the result kind are stated in `slicing.sources` and `slicing.to-list`, and a
@@ -48,5 +51,4 @@ list[list[1, 5, 2] -> stop_when({ $ > 4 }), list[1, 2] -> stop_when({ $ > 4 })]
 
 ## Notes
 
-A predicate that is not callable halts RILL-R040, not `#TYPE_MISMATCH` as
-`iteration.callable` states for the operators: see INCONSISTENCIES.md.
+On 0.23.0 a predicate that is not callable halts RILL-R040, catchable.

@@ -3,7 +3,7 @@ id: frontmatter
 title: Frontmatter
 status: normative
 since: 0.24.0
-issues: []
+issues: [712]
 grammar: [frontmatter]
 errors: [RILL-P001, RILL-P005, RILL-P023, RILL-R060]
 depends: [notation, halt, source-text, whitespace, statement]
@@ -36,6 +36,10 @@ Frontmatter with no closing `---` line MUST be rejected with RILL-P005.
 
 r[frontmatter.extra-dash] A closing line with more dashes is rejected
 A closing line that begins with four or more dashes MUST be rejected with RILL-P023.
+
+r[frontmatter.delimiter] A delimiter line holds three dashes and nothing else {pending #712}
+An opening or closing delimiter line that holds anything after its three dashes MUST be rejected
+with RILL-P023.
 
 ## Evaluation
 
@@ -85,5 +89,4 @@ use: app
 
 The `use:` key is replaced by `use<module:...>`, and the `export:` key by the script's last
 value. No guard can enclose frontmatter, so RILL-R060 is never caught. Which characters a
-frontmatter line may hold, and what text after a delimiter on its own line means, are unstated:
-see INCONSISTENCIES.md.
+frontmatter line may hold is unstated: see INCONSISTENCIES.md.
