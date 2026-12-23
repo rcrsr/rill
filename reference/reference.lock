@@ -784,6 +784,7 @@ map.value-type 9c23ee639152
 map.values 711b96dda3c6
 method f3fc5a22c678 defaults.param-required@94b94909db07 equality.methods@de4fddba65e2 invocation.excess@adc4936056b0 invocation.no-named@582e5e355d4d invocation.type@3b9d5f0b7e24 selection.at@7ee8cd577174 vacancy.empty-probe@0604f14c1ffc
 method.arguments a6699a4e2861 defaults.param@4bd0a3bd35c5 defaults.param-required@94b94909db07 invocation.excess@adc4936056b0 invocation.positional@95d22ed507e2 invocation.type@3b9d5f0b7e24
+method.name-form 8dfb9db7a47f
 method.no-parens 0e228280381b
 method.no-spread ab65d95e7b24
 method.receiver 3d9b0a69246b pipe.method@827cfdd62591
