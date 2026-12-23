@@ -3,9 +3,9 @@ id: source-text
 title: Source text
 status: normative
 since: 0.24.0
-issues: []
+issues: [729]
 grammar: [newline]
-errors: [RILL-L002]
+errors: [RILL-L001, RILL-L002]
 depends: [notation, halt]
 tests: [lexer.test.ts, literals.test.ts, strings.test.ts]
 ---
@@ -35,6 +35,10 @@ r[source-text.line-end] A line feed ends a line
 A line feed MUST end a line. A carriage return directly before a line feed MUST belong to that
 line ending, so `"a"` CR LF `"b"` reads as two lines.
 
+r[source-text.lone-return] A lone carriage return is rejected {pending #729}
+A carriage return not followed by a line feed MUST be rejected with RILL-L001, inside a comment or a
+string included.
+
 r[source-text.charset] Characters outside the token set are rejected
 Outside a string literal and a comment, each of `;`, `'`, `` ` ``, `~`, `\`, U+0000, and every
 non-ASCII character MUST be rejected with RILL-L002.
@@ -55,6 +59,7 @@ follows `whitespace.blank`. A carriage return inside a one-line string follows
 |-----------|-------|-----------|
 | A byte-order mark appears after the first character (`source-text.bom-elsewhere`) | RILL-L002 | No |
 | A character outside the token set appears outside a string or comment (`source-text.charset`) | RILL-L002 | No |
+| A carriage return is not followed by a line feed (`source-text.lone-return`) | RILL-L001 | No |
 
 ## Examples
 
@@ -70,4 +75,7 @@ follows `whitespace.blank`. A carriage return inside a one-line string follows
 
 ## Notes
 
-A carriage return not followed by a line feed is unstated: see INCONSISTENCIES.md.
+When #729 is built, `source-text.lone-return` narrows `source-text.free-text`: a string or a comment
+accepts any character but a lone carriage return.
+
+On 0.23.0 a lone carriage return outside a string reads as a space, and a comment runs past it.

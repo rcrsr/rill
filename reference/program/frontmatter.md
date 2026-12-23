@@ -88,5 +88,4 @@ use: app
 ## Notes
 
 The `use:` key is replaced by `use<module:...>`, and the `export:` key by the script's last
-value. No guard can enclose frontmatter, so RILL-R060 is never caught. Which characters a
-frontmatter line may hold is unstated: see INCONSISTENCIES.md.
+value. No guard can enclose frontmatter, so RILL-R060 is never caught.

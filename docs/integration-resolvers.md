@@ -74,6 +74,8 @@ const ctx = createRuntimeContext({
 });
 ```
 
+A script can compute the resource, as in `use<$id>`, and the runtime passes that text to the resolver unchecked. Treat `resource` as untrusted input: before you build a path or URL from it, reject values such as `../secrets`, or look the value up in a fixed list of allowed names.
+
 See [SchemeResolver](ref-host-api.md#schemeresolver) and [ResolverResult](ref-host-api.md#resolverresult) in the API reference for full type details.
 
 ### Piping into `use<>`

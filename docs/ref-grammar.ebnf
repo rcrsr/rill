@@ -35,7 +35,7 @@ script        = [ frontmatter ] , { statement } ;
    frontmatter fields — that responsibility belongs to the embedding application. *)
 frontmatter   = "---" , newline , { yaml-line } , "---" , newline ;
 yaml-line     = { yaml-char } , newline ;
-yaml-char     = letter | digit | ":" | " " | "-" | "_" | "." | "[" | "]" | "," | "'" | '"' ;
+yaml-char     = ? any character except a line ending ? ;
 
 (* ============================================================ *)
 (* STATEMENTS                                                   *)
@@ -113,12 +113,12 @@ statement     = [ annotation ] , ( pipe-chain | assert-statement | error-stateme
 (* Annotations: ^(key: value, ...) placed at statement or expression level to attach metadata.
    Loop iteration limits use the do(limit: N) construct option, not annotations.
    annotation    = "^" , "(" , [ annotation-arg , { "," , annotation-arg } ] , ")" ;
-   annotation-arg = identifier , ":" , literal ;
+   annotation-arg = identifier , ":" , expression | "..." , expression ;
 *)
 annotation    = "^" , "(" , annotation-args , ")" ;
 annotation-args = string , { "," , annotation-arg }   (* description shorthand: bare string expands to description: <string> *)
               | [ annotation-arg , { "," , annotation-arg } ] ;
-annotation-arg = identifier , ":" , literal ;
+annotation-arg = identifier , ":" , expression | "..." , expression ;
 
 (* ============================================================ *)
 (* EXPRESSIONS                                                  *)
@@ -389,7 +389,7 @@ annotation-access = "." , "^" , identifier ;
    Tests stored annotations only: $fn.?^type and $fn.?^effective are false
    unless the function stores those keys, although .^type and .^effective read.
    On a value that is not a function the result is false; it never halts. *)
-annotation-existence = ".?" , "^" , identifier ;
+annotation-existence = ".?" , "^" , identifier , [ "&" , type-ref ] ;
 
 use-expr      = "use" "<" use-id ">" [ ":" , type-ref ] ;
               (* Semantic: resolves a module by scheme and path.
@@ -652,7 +652,7 @@ default-value = "??" , body ;
 existence-check = ".?" , ( identifier
                          | "$" , identifier              (* variable key *)
                          | "[" , pipe-chain , "]" )      (* computed expression *)
-                , [ "&" , type-name ] ;
+                , [ "&" , type-ref ] ;
 
 digits        = digit , { digit } ;
 

@@ -41,6 +41,9 @@ r[time-domain.arrival] Durations measure real time between arrivals {pending #68
 A chunk arrives when the source delivers it. `debounce`, `throttle`, and `sample` MUST compare
 their duration with the real time that elapses between arrivals.
 
+r[time-domain.host-clock] A host's fixed clock does not fix arrival {pending #685}
+A `nowMs` the host fixes MUST NOT affect when a chunk arrives.
+
 ## Interactions
 
 `source -> debounce(d)` passes the source as the first argument (`pipe.call-operand`). A `dur`
@@ -67,8 +70,3 @@ guard { list[1, 2] -> debounce(duration("10ms")) } => $r
 $r.!code
 # Result: #INVALID_INPUT
 ```
-
-## Notes
-
-When the first `sample` interval starts, what a zero duration means for `sample`, and whether a
-host's fixed clock affects arrival are undecided: see INCONSISTENCIES.md.

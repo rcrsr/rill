@@ -3,7 +3,7 @@ id: spread
 title: Spread
 status: normative
 since: 0.24.0
-issues: []
+issues: [724]
 grammar: [spread-arg]
 errors: [RILL-P004, RILL-P007, RILL-R001, RILL-R002, RILL-R044]
 depends: [pipe]
@@ -44,9 +44,9 @@ r[spread.list-source] A list or tuple literal spreads a list or a tuple
 In `list[...]` and `tuple[...]`, `...v` MUST insert the elements of the list or tuple `v` in
 order. Any other value, an iterator included, MUST halt with RILL-R002 naming its kind.
 
-r[spread.list-uniform] A spread list stays uniform
-The spread elements MUST join the list's element type check, so `list[1, ...$strings]` halts
-as a mixed list literal does.
+r[spread.list-infer] Spread elements join the list's inferred type
+The spread elements MUST count as written elements when the list infers its type
+(`inference.literal-union`), so `list[1, ...list["a"]]` yields `list[1, "a"]`.
 
 r[spread.dict] A dict or ordered literal spreads a dict or an ordered
 In `dict[...]` and `ordered[...]`, `...v` MUST insert the fields of the dict or ordered `v` in
@@ -74,6 +74,10 @@ with RILL-R001.
 r[spread.arg-positional] Written arguments fill the remaining parameters
 Positional arguments written beside a dict spread MUST fill, in order, the parameters the
 spread leaves without a value.
+
+r[spread.arg-positional-first] Positional arguments bind before a dict spread {pending #724}
+Positional arguments written before or after a dict spread MUST bind the first parameters in order. A
+spread key that names a parameter bound by position MUST halt with RILL-R001.
 
 r[spread.piped] A bare spread spreads the piped value
 `v -> f(...)` MUST spread `v` as `f(...v)` would.
@@ -126,5 +130,5 @@ tuple[5, 1] -> $sub(...)
 
 ## Notes
 
-Superseded: `spread.list`, now `spread.list-source`. On 0.23.0 a tuple does not spread into a
-list literal.
+Superseded: `spread.list`, now `spread.list-source`, and `spread.list-uniform`, now
+`spread.list-infer`. On 0.23.0 a tuple does not spread into a list literal.

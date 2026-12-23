@@ -5,7 +5,7 @@ status: normative
 since: 0.24.0
 issues: [691]
 grammar: []
-errors: [RILL-R002, RILL-R010, RILL-R044, RILL-R045, TYPE_MISMATCH]
+errors: [RILL-R001, RILL-R002, RILL-R010, RILL-R044, RILL-R045, TYPE_MISMATCH]
 depends: [scope, pipe, break]
 tests: [collection-operators.test.ts, iterators.test.ts, streams.test.ts, map-iteration.test.ts, sort.test.ts]
 ---
@@ -65,16 +65,17 @@ r[iteration.expansion] An iterator or stream past 10,000 elements halts
 Reading an iterator or a stream MUST halt with RILL-R010 when it would yield a 10,001st element.
 
 r[iteration.sequential-limit] seq, fold, and acc call at most 10,000 times
-`seq`, `fold`, and `acc` MUST halt with RILL-R010 when the source holds more than 10,000
-elements, whatever its kind.
+`seq` and `acc` MUST read an iterator or a stream one element at a time, and MUST halt with RILL-R010
+when they need the 10,001st, so an earlier `break` ends them without a halt. `fold` MUST halt with
+RILL-R010 when its source holds more than 10,000 elements.
 
 r[iteration.ceiling] fan, filter, and sort share the 10,000-element ceiling
 `fan`, `filter`, and `sort` MUST halt with RILL-R010 when the source holds more than 10,000
-elements, as `seq`, `fold`, and `acc` do.
+elements.
 
-r[iteration.limit-first] An over-limit list, tuple, or string halts before any call
-An operator whose source is a list, a tuple, or a string holding more than 10,000 elements MUST
-halt with RILL-R010 before it calls the function.
+r[iteration.limit-first] An over-limit collection or string halts before any call
+An operator, `seq` and `acc` included, whose source is a list, tuple, string, dict, ordered, or map
+holding more than 10,000 elements MUST halt with RILL-R010 before it calls the function.
 
 r[iteration.extra-argument] An argument past an operator's last parameter halts
 `fan` and `filter` take a source, a function, and an options dict. `fold` and `acc` take a
@@ -121,9 +122,10 @@ A map's entries are stated in `map.iteration`.
 |-----------|-------|-----------|
 | The source is not a list, tuple, string, dict, ordered, map, iterator, or stream | RILL-R002 | Yes |
 | An iterator or stream yields more than 10,000 elements | RILL-R010 | No |
-| An operator's source holds more than 10,000 elements | RILL-R010 | No |
+| A list, tuple, string, dict, ordered, or map source holds more than 10,000 elements | RILL-R010 | No |
 | An argument past the operator's last parameter | RILL-R045 | No |
 | The function argument is not callable | `#TYPE_MISMATCH` | Yes |
+| The function argument is not callable, once #691 is built (`iteration.function-type`) | RILL-R001 | No |
 | `seq`, `fan`, `filter`, or `sort` calls a function that takes no argument | RILL-R045 | No |
 | `seq`, `fan`, `filter`, or `sort` calls a function that requires a second argument | RILL-R044 | No |
 | `start_when`, `stop_when`, `iterate`, or `chain` calls a function that takes no argument | RILL-R045 | No |

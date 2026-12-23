@@ -72,7 +72,7 @@ earlier one.
 | [expressions](expressions/) | Operators, arithmetic, logical operators, pipes, pipe targets, access forms, selection, dispatch, existence, destructure, slice, spread, interpolation |
 | [callables](callables/) | Blocks, functions, parameters, invocation |
 | [control-flow](control-flow/) | Control statements and their options, loops |
-| [collections](collections/) | `seq`, `fan`, `filter`, `fold`, `acc`, `sort`, slicing |
+| [collections](collections/) | `seq`, `fan`, `filter`, `fold`, `acc`, `sort`, iterators, slicing |
 | [errors](errors/) | Invalid values, recovery, `assert`, `error` |
 | [limits](limits/) | Call depth, calls in flight, slicing results, nesting depth, the host timeout, string length, the datetime range |
 | [host-boundary](host-boundary/) | `use`, and what a script observes of host functions and resources |
@@ -98,4 +98,4 @@ Concepts stated here but not built for 0.24.0. Their open questions do not block
 
 [INCONSISTENCIES.md](INCONSISTENCIES.md) collects observed disagreements between built rules, or
 between a rule and the runtime, that nobody has decided yet. None is a rule. 0.24.0 does not ship
-until [#670](https://github.com/rcrsr/rill/issues/670) decides each one.
+until [#670](https://github.com/rcrsr/rill/issues/670) decides each one. It has no open rows.

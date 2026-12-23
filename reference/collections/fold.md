@@ -3,7 +3,7 @@ id: fold
 title: fold
 status: normative
 since: 0.24.0
-issues: []
+issues: [737]
 grammar: []
 errors: [RILL-R001, RILL-R044, RILL-R045]
 depends: [iteration]
@@ -30,6 +30,9 @@ accumulator MUST be `seed`, and each later call's MUST be the previous call's re
 
 r[fold.order] Calls run one at a time, in source order
 `fold` MUST start each call only after the previous call completes, in source order.
+
+r[fold.element-reads] fold reads an iterator one element at a time {pending #737}
+Over an iterator or a stream, `fold` MUST call its function with each element before it reads the next.
 
 r[fold.result] fold yields the last accumulator
 `fold` MUST yield the last call's result. An empty source MUST yield `seed`.

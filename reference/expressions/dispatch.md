@@ -3,7 +3,7 @@ id: dispatch
 title: Dispatch
 status: normative
 since: 0.24.0
-issues: []
+issues: [723]
 grammar: []
 errors: [RILL-R002]
 depends: [selection, dict, ordered, list, tuple, map, fn]
@@ -55,6 +55,10 @@ Selecting a held block from a tuple or an ordered MUST run it, with `$` bound to
 r[dispatch.fn] A selected function is returned
 A function selected by key or index MUST be returned and MUST NOT be called, except a host
 property function, which `selection.property` runs.
+
+r[dispatch.fn-uncalled] A selected function is never called {pending #723}
+Every selecting form that selects a function MUST return it uncalled, a host function included, and
+MUST NOT pass it the collection.
 
 r[dispatch.map-block] A block held by a map runs on selection
 A block held by a map entry MUST run with `$` bound to the key.

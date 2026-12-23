@@ -69,8 +69,7 @@ A collection written with its kind and no inner, such as `list[1, 2]`, MUST take
 type of its elements.
 
 r[declaration.leaf] A leaf type needs no inner
-For a leaf type such as `string`, the complete and kind spellings coincide, and `string() "a"`
-MUST mean `string "a"`.
+For a leaf type such as `string`, the complete and kind spellings MUST coincide: `string "a"`.
 
 r[declaration.scalar] Any value takes a type in front, scalars included
 `union("a", "b") "a"` MUST declare a string into the closed set at the literal.
@@ -138,5 +137,8 @@ list(number)
 `RILL-P007` ("keyword and bracket must be adjacent") no longer rejects a space between a
 written type and its value. It still rejects `use <...>` (`use.adjacent`) and a second spread
 (`spread.one-argument`).
+
+On 0.23.0 `string() "a"` reads as `string "a"`. #732 removes that spelling
+(`type-form.leaf-parens`).
 
 The mismatch row's catchability follows the assertion halt; no source fixes it separately.

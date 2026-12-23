@@ -3,7 +3,7 @@ id: sort
 title: sort
 status: normative
 since: 0.24.0
-issues: []
+issues: [702, 736, 744, 752]
 grammar: []
 errors: [INVALID_INPUT, RILL-R002, RILL-R010, TYPE_MISMATCH]
 depends: [iteration, duration, datetime]
@@ -48,11 +48,27 @@ r[sort.incomparable] Any other pair of keys halts
 Comparing two keys of different types, two bools, two atoms, two lists, two dicts, or tuples of
 different lengths MUST halt with `#TYPE_MISMATCH`.
 
-r[sort.vacant-key] A vacant key halts
-A `key_fn` result that is vacant MUST halt with `#INVALID_INPUT`.
+r[sort.no-order] Keys with no order halt RILL-R002 {pending #744}
+Comparing two keys that the ordering operators cannot compare MUST halt with RILL-R002.
+
+r[sort.vacant-key] An empty key halts
+A `key_fn` result that is empty MUST halt with `#INVALID_INPUT`.
+
+r[sort.empty-key] An empty key orders as any other key {pending #752}
+A `key_fn` result that is empty MUST compare as the same value does without `key_fn`, so `""` sorts
+before every other string.
+
+r[sort.invalid-key] An invalid key raises its halt {pending #702}
+A `key_fn` call that returns an invalid value MUST raise the halt that value holds
+(`invalid-value.access`).
 
 r[sort.key-callable] key_fn is callable
 A `key_fn` that is not callable MUST halt with `#TYPE_MISMATCH`.
+
+r[sort.options] sort takes fan's options {pending #736}
+`sort(key_fn, options)` MUST accept and check an options dict as `fan` does (`fan.concurrency`,
+`fan.options-dict`, `fan.options-number`, `fan.options-positive`, `fan.options-unknown`). Key calls MAY
+overlap.
 
 r[sort.to-list] A list, tuple, string, iterator, or stream sorts to a list
 `sort` over a list, a tuple, a string, an iterator, or a stream MUST yield a list. A string MUST sort its
@@ -82,7 +98,7 @@ sorted result (`pipe.call-operand`).
 |-----------|-------|-----------|
 | Two keys have no order | `#TYPE_MISMATCH` | Yes |
 | Two duration keys disagree in months and milliseconds | RILL-R002 | Yes |
-| `key_fn` returns a vacant value | `#INVALID_INPUT` | Yes |
+| `key_fn` returns an empty value | `#INVALID_INPUT` | Yes |
 | `key_fn` is not callable | `#TYPE_MISMATCH` | Yes |
 | The source is not a list, tuple, string, dict, ordered, map, iterator, or stream | RILL-R002 | Yes |
 | The source holds more than 10,000 elements | RILL-R010 | No |
@@ -146,6 +162,8 @@ list[true, false] -> sort
 ```
 
 ## Notes
+
+When #752 is built, `sort.empty-key` replaces `sort.vacant-key`.
 
 Superseded: `sort.list`, now `sort.to-list`, and `sort.ordered`, now `sort.ordered-source`. On 0.23.0 `sort` over an ordered halts
 `#TYPE_MISMATCH`.

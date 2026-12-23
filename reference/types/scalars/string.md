@@ -3,7 +3,7 @@ id: string
 title: Strings
 status: normative
 since: 0.24.0
-issues: []
+issues: [726]
 grammar: [string, char, escape, brace-escape, interpolation]
 errors: [RILL-L001, RILL-L004, RILL-L005, RILL-P004, RILL-R002, RILL-R036, TYPE_MISMATCH]
 depends: [notation, halt, type-value]
@@ -105,6 +105,9 @@ A list, dict, tuple, or ordered piped into `string` MUST yield its printed form,
 
 r[string.from-datetime] A datetime has no route
 `datetime -> string` MUST halt with RILL-R036.
+
+r[string.from-datetime-text] A datetime converts to its printed form {pending #726}
+`datetime -> string` MUST yield the string the datetime prints as (`datetime.print`).
 
 r[string.from-duration] A duration converts to its printed form
 `duration -> string` MUST yield the string the duration prints as (`duration.print`).

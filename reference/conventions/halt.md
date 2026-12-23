@@ -3,7 +3,7 @@ id: halt
 title: Halts
 status: normative
 since: 0.24.0
-issues: [681]
+issues: [681, 743]
 depends: [notation]
 tests: [error.test.ts, guard-retry.test.ts, access-halt.test.ts, halt-catchability.test.ts]
 ---
@@ -22,7 +22,7 @@ r[halt.no-exceptions] A halt is not an exception
 rill MUST NOT offer a construct that catches a halt and resumes inside the halted expression.
 Recovery turns a caught halt into an invalid value at the boundary of the recovery construct.
 
-r[halt.error-id] Every diagnostic carries a permanent error id
+r[halt.error-id] Every diagnostic carries a permanent error id {pending #743}
 Every halt and every parse error MUST carry an error id of the form `RILL-` followed by a stage
 letter and a number: `L` lexer, `P` parser, `R` runtime, `C` check. An error id never changes
 meaning once released.
@@ -58,8 +58,8 @@ RILL-R085.
 
 r[halt.world-failure] Recovery catches what no probe rules out {pending #681}
 Every other halt MUST be catchable: an invalid value a host function returns, a resolver that is
-missing or fails, a time bound, a value past its range, and a content failure that no probe can
-test.
+missing or fails, a time bound, a value past its range, and a
+content failure that no probe can test, such as an invalid pattern (`regex.invalid`) or a value JSON does not carry (`json.unsupported`).
 
 r[halt.parse] Parse errors precede evaluation
 A lexer or parser error MUST be reported before any statement of the script evaluates. It is
@@ -76,6 +76,8 @@ whether the halt is catchable. "Halts with `#X`" in a rule body means a halt car
 `#X`. "Raises RILL-P003" means a halt or parse error carrying that error id.
 
 ## Notes
+
+On 0.23.0 many halts carry an error code and no error id, against `halt.error-id` (#743).
 
 The generated [Error Reference](../../docs/ref-errors.md) lists every error id with its cause and
 resolution. It is the lookup table for error ids; this file and the Errors tables are the rules.

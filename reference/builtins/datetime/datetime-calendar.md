@@ -3,9 +3,9 @@ id: datetime-calendar
 title: Datetime calendar fields
 status: normative
 since: 0.24.0
-issues: []
+issues: [727]
 grammar: []
-errors: [RILL-R001]
+errors: [INVALID_INPUT, RILL-R001]
 depends: [method, invocation, datetime, value-size]
 tests: [datetime.test.ts, builtin-datetime.test.ts]
 ---
@@ -28,6 +28,16 @@ the instant `h` hours after the receiver's, when that instant lies in the range 
 `value-size.datetime`. `h` MAY be negative or fractional: an offset of 5.5 reads the fields
 5 hours 30 minutes ahead of UTC.
 
+r[datetime-calendar.offset-valid] An offset is whole minutes, under a day, and in range {pending #727}
+`.iso`, `.date`, `.time`, `.local_iso`, `.local_date`, and `.local_time` MUST halt with
+`#INVALID_INPUT` when the offset is not a whole number of minutes, or when the shifted instant falls
+outside `value-size.datetime`. `.date`, `.time`, and their local forms MUST apply the limit
+`datetime.iso.offset-range` states.
+
+r[datetime-calendar.host-offset] The host's offset is checked at creation {pending #727}
+A host `timezone` that is not a whole number of minutes, or whose magnitude is 24 hours or more, MUST
+be rejected when the host creates the runtime.
+
 r[datetime-calendar.offset-default] An omitted offset is 0
 `.iso`, `.date`, and `.time` called with no argument MUST format as they do with an offset of 0,
 which reads the fields in UTC.
@@ -47,6 +57,7 @@ stated in `datetime.iso.offset-range`.
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
 | An offset is not a number (`invocation.type`) | RILL-R001 | No |
+| An offset is not whole minutes, is 24 hours or more, or leaves the range (`datetime-calendar.offset-valid`) | `#INVALID_INPUT` | Yes |
 
 ## Examples
 

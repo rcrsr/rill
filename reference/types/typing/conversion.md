@@ -3,7 +3,7 @@ id: conversion
 title: Conversion
 status: normative
 since: 0.24.0
-issues: []
+issues: [726, 734]
 grammar: [type-conversion]
 errors: [RILL-R036, RILL-R037, RILL-R038, RILL-R044, RILL-R078]
 depends: [type-value, structural-typing, any, union, defaults, carried-type, inference, list, dict, tuple, ordered]
@@ -71,6 +71,14 @@ r[conversion.no-string-time] A nested datetime or duration has no string route
 datetime or a duration at any depth, though a datetime halts alone (`string.from-datetime`) and a
 duration alone converts (`string.from-duration`).
 
+r[conversion.string-time] A nested datetime or duration converts to its printed form {pending #726}
+A list, dict, tuple, or ordered that holds a datetime or a duration at any depth MUST convert to its
+printed form (`string.from-collection`).
+
+r[conversion.no-string-stream] A stream has no string form {pending #726}
+`v -> string` MUST halt with RILL-R036 when `v` is a stream, or a list, dict, tuple, or ordered that
+holds one at any depth, and so MUST interpolating `v` (`interpolation.printed`).
+
 r[conversion.any] A pipe into any halts
 `value -> any` MUST halt with RILL-R036.
 
@@ -88,6 +96,10 @@ The message MUST name the element or field.
 r[conversion.union] A value that has a member passes unchanged
 A pipe into a union MUST return a value that already has a member unchanged, and the value MUST
 carry the union as its asserted type. `"5" -> union(number, string)` ⇒ `"5"`.
+
+r[conversion.union-fill] A union conversion fills the chosen member's defaults {pending #734}
+A pipe into a union MUST fill the omitted fields and positions of the member that
+`defaults.hydration-union` and `defaults.hydration-tie` choose, to any depth.
 
 r[conversion.union-miss] A value with no member halts
 A value with no member of the union MUST halt with RILL-R036, never `#TYPE_MISMATCH`. Members
@@ -163,6 +175,10 @@ $v.^type -> .signature
 ```
 
 ## Notes
+
+When #734 is built, `conversion.union-fill` narrows `conversion.union`: a value that has a member still
+passes, with its omitted defaults filled. When #726 is built, `string.from-datetime-text` and
+`datetime.from-pipe` join the routes `conversion.scalar` lists.
 
 On 0.23.0 a pipe into a parameterized type converts the outer kind and asserts the inner types, so
 `list[1, 2] -> list(string)` halts `#TYPE_MISMATCH`. On 0.23.0 a pipe into a union halts

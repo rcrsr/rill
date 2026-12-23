@@ -113,12 +113,13 @@ One row per PR. Tick a row when its PR merges.
 | 17 | `host-boundary` | 1 | 16 | 3 | #676 |
 | 18 | `builtins` (write) | 111 | 204 | 0 | #676 |
 | 19 | Decide the blocking rows, then group and file defects | | | | #684, #714 |
-| 20 | Decide the inconsistencies | | | | |
+| 20 | Decide the inconsistencies | | | | #747 |
 | 21 | Close the audit | | | | |
 
 At the start, on `main` at 3e0f88f7: 68 files, 837 rules, 606 uncited. After slice 19: 197 files,
-1,199 rules, 50 of them pending, and 10 built rules uncited. [INCONSISTENCIES.md](INCONSISTENCIES.md)
-holds 80 undecided rows. D-01 to D-47 are filed, and D-48 is fixed.
+1,199 rules, 50 of them pending, and 10 built rules uncited. D-01 to D-47 are filed, and
+D-48 is fixed. After slice 20: 198 files, 1,279 rules, 120 of them pending, 20 built rules uncited, and
+no undecided row in [INCONSISTENCIES.md](INCONSISTENCIES.md).
 
 ## Files
 
@@ -139,17 +140,17 @@ pending has no ticks until the issue that builds them closes.
 |------|-------|---------|---------|------------|----------|-------|
 | `lexical/identifier.md` | 3 | 0 | x | x | x | x |
 | `lexical/keyword.md` | 4 | 0 | x | x | x | x |
-| `lexical/source-text.md` | 5 | 0 | x | x | x | x |
-| `lexical/token.md` | 4 | 0 | x | x | x | x |
+| `lexical/source-text.md` | 6 | 0 | x | x | x | x |
+| `lexical/token.md` | 5 | 0 | x | x | x | x |
 | `lexical/whitespace.md` | 7 | 0 | x | x | x | x |
 
 ### `program`
 
 | File | Rules | Uncited | Correct | Consistent | Complete | Cited |
 |------|-------|---------|---------|------------|----------|-------|
-| `program/annotation.md` | 17 | 0 | x | x | x | x |
+| `program/annotation.md` | 18 | 0 | x | x | x | x |
 | `program/frontmatter.md` | 7 | 0 | x | x | x | x |
-| `program/statement.md` | 12 | 0 | x | x | x | x |
+| `program/statement.md` | 15 | 0 | x | x | x | x |
 
 ### `values`
 
@@ -163,14 +164,14 @@ pending has no ticks until the issue that builds them closes.
 
 | File | Rules | Uncited | Correct | Consistent | Complete | Cited |
 |------|-------|---------|---------|------------|----------|-------|
-| `types/constructors/dict.md` | 20 | 0 | x | x | x | x |
+| `types/constructors/dict.md` | 21 | 0 | x | x | x | x |
 | `types/constructors/dict-literal.md` | 2 | 0 | x | x | x | x |
-| `types/constructors/fn.md` | 30 | 0 | x | x | x | x |
+| `types/constructors/fn.md` | 31 | 0 | x | x | x | x |
 | `types/constructors/list.md` | 15 | 0 | x | x | x | x |
 | `types/constructors/map.md` | 37 | 0 | x | x | x | x |
 | `types/constructors/ordered.md` | 11 | 0 | x | x | x | x |
-| `types/constructors/stream.md` | 13 | 0 | x | x | x | x |
-| `types/constructors/tuple.md` | 17 | 0 | x | x | x | x |
+| `types/constructors/stream.md` | 14 | 0 | x | x | x | x |
+| `types/constructors/tuple.md` | 18 | 0 | x | x | x | x |
 | `types/constructors/union.md` | 18 | 0 | x | x | x | x |
 
 ### `types/model`
@@ -180,7 +181,7 @@ pending has no ticks until the issue that builds them closes.
 | `types/model/any.md` | 6 | 0 | x | x | x | x |
 | `types/model/introspection.md` | 23 | 0 | x | x | x | x |
 | `types/model/structural-typing.md` | 19 | 0 | x | x | x | x |
-| `types/model/type-form.md` | 6 | 0 | x | x | x | x |
+| `types/model/type-form.md` | 7 | 0 | x | x | x | x |
 | `types/model/type-position.md` | 6 | 0 | x | x | x | x |
 | `types/model/type-value.md` | 10 | 0 | x | x | x | x |
 
@@ -190,19 +191,19 @@ pending has no ticks until the issue that builds them closes.
 |------|-------|---------|---------|------------|----------|-------|
 | `types/scalars/atom.md` | 14 | 0 | x | x | x | x |
 | `types/scalars/bool.md` | 13 | 0 | x | x | x | x |
-| `types/scalars/datetime.md` | 23 | 0 | x | x | x | x |
+| `types/scalars/datetime.md` | 25 | 0 | x | x | x | x |
 | `types/scalars/duration.md` | 22 | 0 | x | x | x | x |
 | `types/scalars/error-code.md` | 14 | 0 | x | x | x | x |
 | `types/scalars/number.md` | 18 | 0 | x | x | x | x |
-| `types/scalars/string.md` | 23 | 0 | x | x | x | x |
+| `types/scalars/string.md` | 24 | 0 | x | x | x | x |
 
 ### `types/typing`
 
 | File | Rules | Uncited | Correct | Consistent | Complete | Cited |
 |------|-------|---------|---------|------------|----------|-------|
-| `types/typing/assertion.md` | 17 | 0 | x | x | x | x |
+| `types/typing/assertion.md` | 18 | 0 | x | x | x | x |
 | `types/typing/carried-type.md` | 17 | 0 | x | x | x | x |
-| `types/typing/conversion.md` | 20 | 0 | x | x | x | x |
+| `types/typing/conversion.md` | 23 | 0 | x | x | x | x |
 | `types/typing/conversion-probe.md` | 5 | 0 | | | | |
 | `types/typing/declaration.md` | 13 | 0 | x | x | x | x |
 | `types/typing/defaults.md` | 18 | 0 | x | x | x | x |
@@ -215,7 +216,7 @@ pending has no ticks until the issue that builds them closes.
 | File | Rules | Uncited | Correct | Consistent | Complete | Cited |
 |------|-------|---------|---------|------------|----------|-------|
 | `variables/capture.md` | 7 | 0 | x | x | x | x |
-| `variables/scope.md` | 12 | 0 | x | x | x | x |
+| `variables/scope.md` | 13 | 0 | x | x | x | x |
 | `variables/variable.md` | 8 | 0 | x | x | x | x |
 
 ### `expressions`
@@ -225,34 +226,34 @@ pending has no ticks until the issue that builds them closes.
 | `expressions/access.md` | 5 | 0 | x | x | x | x |
 | `expressions/arithmetic.md` | 4 | 0 | x | x | x | x |
 | `expressions/destruct.md` | 13 | 0 | x | x | x | x |
-| `expressions/dispatch.md` | 14 | 0 | x | x | x | x |
+| `expressions/dispatch.md` | 15 | 0 | x | x | x | x |
 | `expressions/existence.md` | 11 | 0 | x | x | x | x |
 | `expressions/interpolation.md` | 8 | 0 | x | x | x | x |
 | `expressions/logical.md` | 6 | 0 | x | x | x | x |
 | `expressions/operator.md` | 6 | 0 | x | x | x | x |
 | `expressions/pipe.md` | 17 | 0 | x | x | x | x |
-| `expressions/pipe-target.md` | 4 | 0 | x | x | x | x |
+| `expressions/pipe-target.md` | 6 | 0 | x | x | x | x |
 | `expressions/selection.md` | 28 | 0 | x | x | x | x |
 | `expressions/slice.md` | 11 | 0 | x | x | x | x |
-| `expressions/spread.md` | 12 | 2 | x | x | x | |
+| `expressions/spread.md` | 13 | 2 | x | x | x |  |
 
 ### `callables`
 
 | File | Rules | Uncited | Correct | Consistent | Complete | Cited |
 |------|-------|---------|---------|------------|----------|-------|
-| `callables/annotation-access.md` | 8 | 0 | x | x | x | x |
+| `callables/annotation-access.md` | 9 | 1 | x | x | x |  |
 | `callables/code-block.md` | 21 | 0 | x | x | x | x |
-| `callables/invocation.md` | 8 | 0 | x | x | x | x |
+| `callables/invocation.md` | 11 | 0 | x | x | x | x |
 
 ### `control-flow`
 
 | File | Rules | Uncited | Correct | Consistent | Complete | Cited |
 |------|-------|---------|---------|------------|----------|-------|
-| `control-flow/break.md` | 9 | 2 | x | x | x | |
+| `control-flow/break.md` | 12 | 4 | x | x | x |  |
 | `control-flow/conditional.md` | 8 | 0 | x | x | x | x |
 | `control-flow/construct-options.md` | 16 | 0 | x | x | x | x |
 | `control-flow/loop.md` | 14 | 1 | x | x | x | |
-| `control-flow/pass.md` | 6 | 1 | x | x | x | |
+| `control-flow/pass.md` | 7 | 1 | x | x | x |  |
 
 ### `collections`
 
@@ -260,20 +261,21 @@ pending has no ticks until the issue that builds them closes.
 |------|-------|---------|---------|------------|----------|-------|
 | `collections/acc.md` | 2 | 0 | x | x | x | x |
 | `collections/fan.md` | 7 | 0 | x | x | x | x |
-| `collections/filter.md` | 5 | 0 | x | x | x | x |
-| `collections/fold.md` | 6 | 0 | x | x | x | x |
+| `collections/filter.md` | 6 | 0 | x | x | x | x |
+| `collections/fold.md` | 7 | 0 | x | x | x | x |
 | `collections/iteration.md` | 21 | 0 | x | x | x | x |
+| `collections/iterator.md` | 5 | 5 | x | x | x |  |
 | `collections/seq.md` | 4 | 0 | x | x | x | x |
-| `collections/sort.md` | 12 | 0 | x | x | x | x |
+| `collections/sort.md` | 14 | 0 | x | x | x | x |
 
 ### `errors`
 
 | File | Rules | Uncited | Correct | Consistent | Complete | Cited |
 |------|-------|---------|---------|------------|----------|-------|
-| `errors/assert.md` | 5 | 0 | x | x | x | x |
+| `errors/assert.md` | 6 | 0 | x | x | x | x |
 | `errors/error.md` | 6 | 0 | x | x | x | x |
 | `errors/guard.md` | 11 | 0 | x | x | x | x |
-| `errors/invalid-value.md` | 12 | 0 | x | x | x | x |
+| `errors/invalid-value.md` | 17 | 0 | x | x | x | x |
 | `errors/retry.md` | 7 | 0 | x | x | x | x |
 
 ### `limits`
@@ -281,7 +283,7 @@ pending has no ticks until the issue that builds them closes.
 | File | Rules | Uncited | Correct | Consistent | Complete | Cited |
 |------|-------|---------|---------|------------|----------|-------|
 | `limits/call-depth.md` | 3 | 0 | x | x | x | x |
-| `limits/host-timeout.md` | 4 | 0 | x | x | x | x |
+| `limits/host-timeout.md` | 5 | 0 | x | x | x | x |
 | `limits/nesting-depth.md` | 3 | 0 | x | x | x | x |
 | `limits/slicing-limit.md` | 3 | 0 | x | x | x | x |
 | `limits/value-size.md` | 2 | 0 | x | x | x | x |
@@ -290,7 +292,7 @@ pending has no ticks until the issue that builds them closes.
 
 | File | Rules | Uncited | Correct | Consistent | Complete | Cited |
 |------|-------|---------|---------|------------|----------|-------|
-| `host-boundary/use.md` | 16 | 3 | x | x | x | |
+| `host-boundary/use.md` | 18 | 3 | x | x | x |  |
 
 ### `builtins`
 
@@ -371,7 +373,7 @@ pending has no ticks until the issue that builds them closes.
 
 | File | Rules | Uncited | Correct | Consistent | Complete | Cited |
 |------|-------|---------|---------|------------|----------|-------|
-| `builtins/datetime/datetime-calendar.md` | 4 | 0 | x | x | x | x |
+| `builtins/datetime/datetime-calendar.md` | 6 | 0 | x | x | x | x |
 | `builtins/datetime/datetime.add.md` | 4 | 0 | x | x | x | x |
 | `builtins/datetime/datetime.date.md` | 1 | 0 | x | x | x | x |
 | `builtins/datetime/datetime.day.md` | 1 | 0 | x | x | x | x |
@@ -418,7 +420,7 @@ pending has no ticks until the issue that builds them closes.
 
 | File | Rules | Uncited | Correct | Consistent | Complete | Cited |
 |------|-------|---------|---------|------------|----------|-------|
-| `builtins/vector/vector-operand.md` | 3 | 0 | x | x | x | x |
+| `builtins/vector/vector-operand.md` | 4 | 0 | x | x | x | x |
 | `builtins/vector/vector.dimensions.md` | 1 | 0 | x | x | x | x |
 | `builtins/vector/vector.distance.md` | 1 | 0 | x | x | x | x |
 | `builtins/vector/vector.dot.md` | 1 | 0 | x | x | x | x |
@@ -431,26 +433,26 @@ pending has no ticks until the issue that builds them closes.
 
 | File | Rules | Uncited | Correct | Consistent | Complete | Cited |
 |------|-------|---------|---------|------------|----------|-------|
-| `builtins/functions/batch.md` | 7 | 0 | x | x | x | x |
+| `builtins/functions/batch.md` | 8 | 0 | x | x | x | x |
 | `builtins/functions/chain.md` | 4 | 0 | x | x | x | x |
-| `builtins/functions/cycle.md` | 2 | 0 | x | x | x | x |
+| `builtins/functions/cycle.md` | 3 | 0 | x | x | x | x |
 | `builtins/functions/debounce.md` | 3 | 0 | x | x | x | x |
-| `builtins/functions/enumerate.md` | 2 | 0 | x | x | x | x |
+| `builtins/functions/enumerate.md` | 4 | 0 | x | x | x | x |
 | `builtins/functions/identity.md` | 1 | 0 | x | x | x | x |
 | `builtins/functions/iterate.md` | 3 | 0 | x | x | x | x |
-| `builtins/functions/json.md` | 8 | 0 | x | x | x | x |
+| `builtins/functions/json.md` | 10 | 0 | x | x | x | x |
 | `builtins/functions/log.md` | 3 | 0 | x | x | x | x |
 | `builtins/functions/now.md` | 2 | 0 | x | x | x | x |
 | `builtins/functions/range.md` | 5 | 0 | x | x | x | x |
 | `builtins/functions/repeat.md` | 3 | 0 | x | x | x | x |
-| `builtins/functions/sample.md` | 2 | 0 | x | x | x | x |
+| `builtins/functions/sample.md` | 4 | 0 | x | x | x | x |
 | `builtins/functions/skip.md` | 3 | 0 | x | x | x | x |
 | `builtins/functions/slicing.md` | 5 | 0 | x | x | x | x |
 | `builtins/functions/start-when.md` | 4 | 0 | x | x | x | x |
-| `builtins/functions/stop-when.md` | 4 | 0 | x | x | x | x |
+| `builtins/functions/stop-when.md` | 5 | 0 | x | x | x | x |
 | `builtins/functions/take.md` | 3 | 0 | x | x | x | x |
 | `builtins/functions/throttle.md` | 3 | 0 | x | x | x | x |
-| `builtins/functions/time-domain.md` | 4 | 0 | x | x | x | x |
+| `builtins/functions/time-domain.md` | 5 | 0 | x | x | x | x |
 | `builtins/functions/window.md` | 5 | 0 | x | x | x | x |
 
 ## Backlog
@@ -469,7 +471,7 @@ script.
 - CLI and config: RILL-C001 to RILL-C004.
 - Extension packages: RILL-R017 to RILL-R035.
 - Host registration and policy: RILL-R059, RILL-R061, RILL-R068 to RILL-R073, RILL-R075,
-  RILL-R077, RILL-R086 to RILL-R089, RILL-R091. RILL-R011 rejects an `autoExceptions` pattern in `createRuntimeContext`. RILL-R074 is raised by the host API `createVector`; a script sees it only through a host function (INCONSISTENCIES.md, Built-ins). A script parameter default of the wrong type halts
+  RILL-R077, RILL-R086 to RILL-R089, RILL-R091. RILL-R011 rejects an `autoExceptions` pattern in `createRuntimeContext`. RILL-R074 is raised by the host API `createVector`; a script sees it only through a host function (`vector-operand.non-empty`, #741). A script parameter default of the wrong type halts
   `#TYPE_MISMATCH` instead (`defaults.type-match`). RILL-R091 fires in `createRuntimeContext`,
   before any script runs.
 - Built-in resolver failures: RILL-R050 to RILL-R053, RILL-R062, RILL-R063. Under `use<>` each
@@ -510,42 +512,42 @@ names the issue.
 | D-11 | `error-registry.ts` RILL-R012 | Recommends a `^(timeout: ms)` annotation; `^(timeout: 10) slow()` on a 200 ms host function returns | None. See: D-02, I-75. | Filed, [#695](https://github.com/rcrsr/rill/issues/695) |
 | D-12 | `error-registry.ts` RILL-R010 | Says to raise the iteration limit "via RuntimeOptions"; no such option exists | None. See: #681, I-69. | Filed, [#695](https://github.com/rcrsr/rill/issues/695) |
 | | `collections/iteration.md` | RILL-R010 from `take` and `skip` is catchable; the Errors row says No  | | Decided, #681 |
-| | `expressions/interpolation.md` | A datetime interpolates, but its string conversion halts RILL-R036  | | Open: I-08 |
-| | `callables/code-block.md` | A suffix on a construct body checks the construct's result, not each run  | | Open: I-09 |
+| | `expressions/interpolation.md` | A datetime interpolates, but its string conversion halts RILL-R036  | | Decided, #726 |
+| | `callables/code-block.md` | A suffix on a construct body checks the construct's result, not each run  | | Decided, #746 |
 | | `collections/iteration.md` | `start_when`, `stop_when`, and `chain` halt RILL-R040, not `#TYPE_MISMATCH`  | | Moved to D-28 |
-| | `collections/filter.md` | An invalid predicate result halts RILL-R001, not `#TYPE_MISMATCH`  | | Open: I-11 |
+| | `collections/filter.md` | An invalid predicate result halts RILL-R001, not `#TYPE_MISMATCH`  | | Decided, #702 |
 | | `expressions/selection.md` | `.name` on a literal receiver halts RILL-R007, and a locked test pins it; `selection.no-name` says RILL-R003  | | Decided, #689 |
-| | `conventions/halt.md` | `#TYPE_MISMATCH` and `#DISPOSED` halts carry no error id; `halt.error-id` says every halt does  | | Open: I-17 |
+| | `conventions/halt.md` | `#TYPE_MISMATCH` and `#DISPOSED` halts carry no error id; `halt.error-id` says every halt does  | | Decided, #743 |
 | | `conventions/notation.md` | `notation.code` and `notation.result` cannot be proven by any check  | | Demoted to definitions |
-| | `lexical/token.md` | An unclosed `{` or bare `(` halts RILL-P001; an unclosed `(1 + 2` or `list[` halts RILL-P005  | | Open: I-13 |
-| | `lexical/source-text.md` | A lone carriage return is a space outside strings but ends a one-line string with RILL-L001  | | Open: I-14 |
+| | `lexical/token.md` | An unclosed `{` or bare `(` halts RILL-P001; an unclosed `(1 + 2` or `list[` halts RILL-P005  | | Decided, #729 |
+| | `lexical/source-text.md` | A lone carriage return is a space outside strings but ends a one-line string with RILL-L001  | | Decided, #729 |
 | | `host-boundary/use.md`, `expressions/destruct.md`, `expressions/slice.md` | `destruct <` and `slice <` halt RILL-P001; `use <` halts RILL-P007  | | Moved to D-29 |
-| | `program/statement.md` | A leading `.name`, `:type`, `.?`, or `.!`, and a trailing `.`, `.?`, or `??`, continue a line after some receivers and not others  | | Open: I-62 to I-66 |
-| | `program/statement.md` | A leading binary operator halts RILL-P001 at statement level and RILL-P005 inside brackets  | | Open: I-67 |
-| | `program/annotation.md` | A spread stores the reserved keys; a later string sets `description`; `^(limit: N)` halts in every expression position; type arguments take annotations unevenly  | | Moved to D-30, D-31, D-35. Open: I-69 |
-| | `program/annotation.md`, `program/frontmatter.md` | The `annotation-arg` and `yaml-char` productions disagree with the runtime and the rules  | | Open: I-20, I-21 |
+| | `program/statement.md` | A leading `.name`, `:type`, `.?`, or `.!`, and a trailing `.`, `.?`, or `??`, continue a line after some receivers and not others  | | Decided, #730 |
+| | `program/statement.md` | A leading binary operator halts RILL-P001 at statement level and RILL-P005 inside brackets  | | Decided, #729 |
+| | `program/annotation.md` | A spread stores the reserved keys; a later string sets `description`; `^(limit: N)` halts in every expression position; type arguments take annotations unevenly  | | Moved to D-30, D-31, D-35. Decided, #738 |
+| | `program/annotation.md`, `program/frontmatter.md` | The `annotation-arg` and `yaml-char` productions disagree with the runtime and the rules  | | Decided, #746 |
 | | `program/frontmatter.md` | Text after a delimiter on its line is accepted: frontmatter text on the opening line, a statement on the closing line  | | Moved to D-36 |
 | D-13 | `values/equality.md` | `equality.methods`: the methods compare as `==` does, including its halts. With `$s` a host stream, `$s == $s` and `$s != 1` halt RILL-R002, but `$s -> .eq($s)` and `list[$s] -> .has($s)` yield `true`. With `range(0, 3) => $i`, `$i == $i` halts RILL-R002, but `$i -> .eq($i)` and `list[$i] -> .has($i)` yield `true`. Probed at c611430c | None. See: I-96. | Filed, [#699](https://github.com/rcrsr/rill/issues/699) |
-| | `values/equality.md` | `equality.kind` names an `any` operand, but no probed operand carries `any`  | | Open: I-22 |
-| | `values/value.md`, `values/vacancy.md` | `value.kinds` omits iterators and vectors; an iterator or stream that yields nothing is not vacant; `value.no-alias` and `scope.late-binding` disagree  | | Open: I-23, I-24, I-25 |
+| | `values/equality.md` | `equality.kind` names an `any` operand, but no probed operand carries `any`  | | Decided, #746 |
+| | `values/value.md`, `values/vacancy.md` | `value.kinds` omits iterators and vectors; an iterator or stream that yields nothing is not vacant; `value.no-alias` and `scope.late-binding` disagree  | | Decided, #746 |
 | D-14 | `types/constructors/stream.md` | `stream.accepts`: a stream type accepts when its chunk and resolution types accept the stream's. The runtime compares them by equality. With `fn(x):stream(string):number { $x -> yield` then `1 } => $f` and `$f("a") => $s`, `$s -> :?stream(union(string, number))` and `$s -> :?stream(string):union(number, string)` yield `false`. A `stream(dict(a: number))` value fails `:?stream(dict)`, and a `stream(list(number))` value fails `:?stream(list)`. A `stream()` value passes `:?stream(number)`. `list["a"] -> :?list(union(string, number))` yields `true`. Probed at 289206aa | None. See: I-30. | Filed, [#700](https://github.com/rcrsr/rill/issues/700) |
 | D-15 | `scripts/reference/check.ts` | `grammar-syntax` drops the first production after a `text` fence. `parseProductions` splits the joined Syntax fences on `;` and keeps a statement only when it starts with `name =`. A `text` fence has no `;`, so its text joins the first production of the next `ebnf` fence. With the `text` fence first, `map.md`, `ordered.md`, and `tuple.md` failed for `map`, `ordered`, and `tuple`, while `map-entry` and `map-key` passed. Putting the `ebnf` fence first clears it. Probed at 289206aa | None. | Filed, [#696](https://github.com/rcrsr/rill/issues/696) |
-| | `types/constructors` | Dict method names as keys; dict duplicates through multi-key and computed keys; `.entries` on mixed values; the halt for unordered operands; extra stream arguments; a stream's printed form  | | Moved to D-32. Open: I-26, I-28, I-29, I-30, I-31 |
-| | `types/model` | RILL-P014 from a non-type expression that starts with a type name; `number()` and `any(number)` differ by position; RILL-P001 for an outer on a scalar in a type position; `??` after an early missing read; the type a literal operand carries in an overlap check. Probed at 6cc38b29  | | Moved to D-33. Open: I-32, I-33, I-35, I-36 |
-| | `types/scalars` | The ISO 8601 subset `datetime` accepts; a fractional unix count truncates; a unix count drops time components; a string piped into `datetime` halts RILL-R036 while `duration` parses it. Probed at c7ef8720  | | Decided, #688. Moved to D-34. Open: I-37, I-40 |
-| | `types/typing` | A bracket after a postfix bare-kind assertion; dict iteration under a carried type; the carried type of a `??` right operand; union defaults in conversion against a call. Probed at c2fdd19f  | | Decided, #690. Open: I-41, I-43, I-44 |
-| | `variables/scope.md` | A capture into a parameter inside its own body halts RILL-R001 as an outer rebinding; no rule says which scope a function body's parent is. Probed at 9b5a9c67  | | Open: I-45 |
+| | `types/constructors` | Dict method names as keys; dict duplicates through multi-key and computed keys; `.entries` on mixed values; the halt for unordered operands; extra stream arguments; a stream's printed form  | | Moved to D-32. Decided, #732, #746, #744, #726 |
+| | `types/model` | RILL-P014 from a non-type expression that starts with a type name; `number()` and `any(number)` differ by position; RILL-P001 for an outer on a scalar in a type position; `??` after an early missing read; the type a literal operand carries in an overlap check. Probed at 6cc38b29  | | Moved to D-33. Decided, #746, #732 |
+| | `types/scalars` | The ISO 8601 subset `datetime` accepts; a fractional unix count truncates; a unix count drops time components; a string piped into `datetime` halts RILL-R036 while `duration` parses it. Probed at c7ef8720  | | Decided, #688. Moved to D-34; rows I-37, I-40 decided, #727, #726 |
+| | `types/typing` | A bracket after a postfix bare-kind assertion; dict iteration under a carried type; the carried type of a `??` right operand; union defaults in conversion against a call. Probed at c2fdd19f  | | Decided, #690; rows I-41, I-43, I-44 decided, #732, #733, #734 |
+| | `variables/scope.md` | A capture into a parameter inside its own body halts RILL-R001 as an outer rebinding; no rule says which scope a function body's parent is. Probed at 9b5a9c67  | | Decided, #735 |
 | D-16 | `expressions/selection.md` | `selection.at`: `.at` on a dict or an ordered halts RILL-R003, and the Errors row says Yes. `dict[a: 1].at(0)` and `ordered[a: 1].at(0)` halt RILL-R003 "Cannot call .at() on object" and escape `guard`. Shares the root cause of the `.keys` row above. Probed at 21eecdfb Direction under #681, 2026-11-25: escaping `guard` is correct, and the `selection` Errors row that says Yes changes to No. | None. Group: D-01, D-22. | Filed, [#681](https://github.com/rcrsr/rill/issues/681) |
-| | `expressions` | A tuple or ordered literal is not a dispatch target, while a list or dict literal is; `spread.list-uniform` contradicts `inference.literal-union`; `spread.arg-positional` does not say whether positional arguments may precede the spread. Probed at 21eecdfb  | | Open: I-46, I-47, I-48 |
+| | `expressions` | A tuple or ordered literal is not a dispatch target, while a list or dict literal is; `spread.list-uniform` contradicts `inference.literal-union`; `spread.arg-positional` does not say whether positional arguments may precede the spread. Probed at 21eecdfb  | | Decided, #725, #746, #724 |
 | D-17 | `control-flow/loop.md`, `control-flow/pass.md`, `control-flow/conditional.md` | A construct with no `$` bound reads a missing value instead of halting RILL-R005, which `loop.seed` requires, and which bare `pass` and `false ? "y"` raise. At the top level, `while (false) do { 1 } => $x` then `$x` prints `type(null)`, and its `.^type.name` is `"string"`. `do { 1 } while (false)` yields 1. `pass { 1 }` and `pass(ignore_halts: true) { 1 / 0 }` yield an empty printout. `? 1 ! 2` halts RILL-R002 "Piped conditional requires boolean, got string". Probed at 23491968 | None. Then: I-55. | Filed, [#701](https://github.com/rcrsr/rill/issues/701) |
-| | `callables` | An empty `fn` body parses and halts RILL-R043 on call while every other empty block halts RILL-P004; `$d.a()` on a non-function field halts RILL-R007 while `$n()` halts RILL-R002; a call suffix after a method in a pipe target starts a new statement; `annotation-existence` omits the `&T` suffix the runtime accepts. Probed at 97c5b292  | | Open: I-49, I-50, I-51, I-52 |
-| | `collections` | `seq` and `acc` read an iterator lazily, so `break` beats the limit `iteration.sequential-limit` states for every kind; `fold` reads it eagerly while `acc` does not; `sort` key calls overlap with no `concurrency` option. Probed at 5d3bb63f  | | Open: I-59, I-60, I-61 |
-| | `control-flow` | Which body `return` ends; `break` inside a called function; a bare `break` with no `$`; a halt in an async `pass` body; an empty `pass` body; `timeout` with no parentheses. Probed at 23491968  | | Decided, #686. Open: I-53, I-55, I-56, I-57, I-58 |
+| | `callables` | An empty `fn` body parses and halts RILL-R043 on call while every other empty block halts RILL-P004; `$d.a()` on a non-function field halts RILL-R007 while `$n()` halts RILL-R002; a call suffix after a method in a pipe target starts a new statement; `annotation-existence` omits the `&T` suffix the runtime accepts. Probed at 97c5b292  | | Decided, #729, #689, #725, #746 |
+| | `collections` | `seq` and `acc` read an iterator lazily, so `break` beats the limit `iteration.sequential-limit` states for every kind; `fold` reads it eagerly while `acc` does not; `sort` key calls overlap with no `concurrency` option. Probed at 5d3bb63f  | | Decided, #737, #736 |
+| | `control-flow` | Which body `return` ends; `break` inside a called function; a bare `break` with no `$`; a halt in an async `pass` body; an empty `pass` body; `timeout` with no parentheses. Probed at 23491968  | | Decided, #686; rows I-53, I-55, I-56, I-57, I-58 decided, #746, #701, #729 |
 | D-18 | `errors/invalid-value.md` | `invalid-value.access`: an operator on an invalid value raises the halt it holds. An invalid value used directly as a bool operand halts RILL-R002 "requires boolean, got dict" instead. With `guard { 1 == "a" } => $r`, `!$r`, `$r && true`, `$r \|\| true`, `$r ? 1 ! 2`, `assert $r`, and `while ($r) do { 1 }` halt RILL-R002, while `$r -> ($ ? 1 ! 2)` and `$r == 1` raise `#TYPE_MISMATCH`. Probed at e7d4d0cd See: #681. | None. Then: I-11. See: #681. | Filed, [#702](https://github.com/rcrsr/rill/issues/702) |
-| | `errors` | Text after `assert cond` starts a new statement while `error` rejects it; `.!foo` yields `""`; no rule lists the core error set; trace origin frames have no named vocabulary. Probed at e7d4d0cd  | | Decided, #687. Open: I-71, I-72, I-74 |
+| | `errors` | Text after `assert cond` starts a new statement while `error` rejects it; `.!foo` yields `""`; no rule lists the core error set; trace origin frames have no named vocabulary. Probed at e7d4d0cd  | | Decided, #687; rows I-71, I-72, I-74 decided, #725, #745 |
 | D-19 | `limits/slicing-limit.md`, `values/value.md` | `value.immutable`: a value never changes. A stored `iterate` iterator counts its function calls across reads. `iterate(0, { $ + 1 }) => $it`, then `$it -> take(6000)` twice: the second read halts RILL-R010 "iterate: iteration exceeded 10000 limit", uncatchable. `range(0, 20000) => $it` read the same way yields 6000 both times. Probed at 93e55c14 | None. See: #681, I-76. | Filed, [#703](https://github.com/rcrsr/rill/issues/703) |
 | D-20 | `host-boundary/use.md` | `use.source`: a source module runs in a scope of its own, and the caller's variables are not visible to it. `use.source-dollar`: with no piped value, a module that reads `$` halts RILL-R005. The module runs in a child scope of the use site instead. With `"o" => $outer`, a module `$outer` yields `"o"`, and a module `fn { $outer }` called later yields the caller's current value. With `"o" => $outer`, a module `2 => $outer` halts RILL-R001 "Cannot reassign outer variable", uncatchable. `5 -> {`, `log($)`, `use<m:x>`, `}` with a module `$` yields 5. Probed at da098e5d | None. See: I-25, I-45. | Filed, [#704](https://github.com/rcrsr/rill/issues/704) |
-| | `host-boundary` | `use.static-id` names RILL-P022 where the runtime raises RILL-P020, RILL-P021, and RILL-P001; a computed identifier passes a resource the static form rejects; a throwing host function yields an invalid value `#R999` while a throwing resolver halts; RILL-R084 depends on a core error set no rule lists. Probed at da098e5d  | | Open: I-16, I-77, I-78, I-79 |
+| | `host-boundary` | `use.static-id` names RILL-P022 where the runtime raises RILL-P020, RILL-P021, and RILL-P001; a computed identifier passes a resource the static form rejects; a throwing host function yields an invalid value `#R999` while a throwing resolver halts; RILL-R084 depends on a core error set no rule lists. Probed at da098e5d  | | Decided, #731, #740, #687 |
 | D-21 | `limits/value-size.md`, `conventions/halt.md` | `halt.error-code`: a runtime halt carries an error code. A string past the maximum length raises a bare "Invalid string length" with no code or id, and `guard` cannot catch it: `"a" -> .repeat(300000000) => $s` then `"{$s}{$s}"` or `list[$s, $s] -> .join("")`, and `"a" -> .pad_start(536870889, "x")` and `.pad_end(536870889, "x")`. `.pad_start(600000000, "x")` halts `#INVALID_INPUT`, catchable, and `.repeat(536870889)` halts `#INVALID_INPUT`. Probed at 93e55c14 See: #681. | None. See: I-17, #681. | Filed, [#705](https://github.com/rcrsr/rill/issues/705) |
 | D-22 | `builtins/method.md`, `builtins` | `method.wrong-kind`: a method the receiver's kind lacks halts RILL-R003, catchable. For most methods registered on one or two kinds, the halt escapes `guard`: `dict[a: 1] -> .head`, `tuple[1, 2].head`, `ordered[b: 1].first`, `range(0, 3) -> .head`; `5 -> .year`, `.iso`, `.add`, `.diff`, `.weekday`, `.local_iso`, `duration("1h") -> .unix`, `5 -> .zero`; `"x".total_ms`, `5.days`, `list[1].multiply(2)`; `"s".dimensions`, `list[1].norm`, `5.similarity($v)`. `5 -> .trim`, `list[1] -> .upper`, and a field-style miss on a vector halt RILL-R003 that `guard` catches. Shares the root cause of the `.keys` and `.at` rows. Probed at 36149582 Direction under #681, 2026-11-25: escaping `guard` is correct. The defect is the sites `guard` catches: `5 -> .trim`, `list[1] -> .upper`, and a field-style miss on a vector; `method.wrong-kind` drops "catchable". | None. Group: D-01, D-16. See: D-23, #689, I-80. | Filed, [#681](https://github.com/rcrsr/rill/issues/681) |
 | D-23 | `builtins/datetime/datetime.local_offset.md` | `method.wrong-kind`: `.local_offset` checks no receiver. `5 -> .local_offset` and `"x" -> .local_offset` yield 0, or 2 with host `timezone: 2`. Probed at 36149582 | None. See: D-01, D-22, I-80. | Filed, [#706](https://github.com/rcrsr/rill/issues/706) |
@@ -553,7 +555,7 @@ names the issue.
 | D-25 | `builtins/functions/batch.md` | An `ordered` options argument halts `#INVALID_INPUT` "batch: unknown option '__rill_ordered'", exposing an internal key; a list, string, or number halts `#TYPE_MISMATCH` "options must be a dict" (`batch.options-kind`). `list[1, 2, 3] -> batch(2, ordered[drop_partial: true])`. Probed at 36149582 | None. See: I-04, D-38, I-92. | Filed, [#707](https://github.com/rcrsr/rill/issues/707) |
 | D-26 | `builtins/functions/now.md`, `expressions/spread.md` | `spread.arg-dict`, `spread.arg-tuple`: a spread passes each field or element as an argument. `now(...dict[])` and `now(...tuple[])` halt RILL-R001 "Spread not supported for zero-parameter function 'fn'", catchable, while `fn() { 1 } => $f` then `$f(...dict[])` yields 1. Probed at 36149582 | None. See: I-48. | Filed, [#708](https://github.com/rcrsr/rill/issues/708) |
 | D-27 | `scripts/test-examples-mock-host.ts` | The examples mock host reads the `embed` model argument wrongly: `$app.embed("b", "other").model` returns `"[object Object]"`. Not language surface. Probed at 36149582 | None. | Filed, [#696](https://github.com/rcrsr/rill/issues/696) |
-| | `builtins` | No concept owns the iterator protocol (`.value`, `.done`, `.next`); `string.first`, `list.first`, `range`, and `repeat` read it. `"ab" -> .first -> .next -> .value` halts RILL-R003 "Method .value not available on callable". Probed at 36149582  | | Open: I-96 |
+| | `builtins` | No concept owns the iterator protocol (`.value`, `.done`, `.next`); `string.first`, `list.first`, `range`, and `repeat` read it. `"ab" -> .first -> .next -> .value` halts RILL-R003 "Method .value not available on callable". Probed at 36149582  | | Decided, #746 |
 | D-28 | `collections/iteration.md` | A non-function operator argument halts under three identities. `list[1] -> seq(5)` halts `#TYPE_MISMATCH` (`iteration.callable`); `start_when(5)`, `stop_when(5)`, and `chain(5)` halt RILL-R040, catchable, pinned by `collection-operators.test.ts` and `chain.test.ts`. Decision: one identity, RILL-R001 as `invocation.type` states, reached by declaring the parameter types on the built-ins; `seq`, `fold`, and `filter` move with them, `iteration.callable` cites `invocation.type`, and RILL-R040 retires. Decided 2026-11-25. Probed at ab69d734 Direction under #681, 2026-11-25: the halt escapes `guard`. | None. Group: D-37, D-38. | Filed, [#691](https://github.com/rcrsr/rill/issues/691) |
 | D-29 | `host-boundary/use.md`, `expressions/destruct.md`, `expressions/slice.md` | The RILL-P007 registry entry names `use<`, `destruct<`, and `slice<`. `use <ext:app>` halts RILL-P007, but `list[1, 2] -> destruct <$a, $b>` and `slice <0:1>` halt RILL-P001 "Unexpected token: <". Decision: all three halt RILL-P007. Decided 2026-11-25. Probed at ab69d734 | None. | Filed, [#709](https://github.com/rcrsr/rill/issues/709) |
 | D-30 | `program/annotation.md` | `annotation.reserved`: the keys `type` and `effective` are rejected. `^(type: 1) fn(x) { $x }` halts RILL-P001, but `dict[type: 1, effective: 2] => $o` then `^(...$o) fn(x) { $x } => $f` stores both, and `$f.?^type` is `true`. Decision: a spread that carries a reserved key halts `#INVALID_INPUT` at runtime. Decided 2026-11-25. Probed at ab69d734 | None. See: D-31, I-20. | Filed, [#693](https://github.com/rcrsr/rill/issues/693) |

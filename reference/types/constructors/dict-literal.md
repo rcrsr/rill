@@ -3,7 +3,7 @@ id: dict-literal
 title: Dict literals
 status: normative
 since: 0.24.0
-issues: []
+issues: [757]
 grammar: [dict, dict-element, dict-entry, dict-key]
 errors: [RILL-R002]
 depends: [dict]
@@ -43,6 +43,14 @@ A list literal in key position of a dict or ordered literal MUST bind each of it
 key to the entry's value, so `dict[["a", "b"]: 1]` equals `dict[a: 1, b: 1]`. Each element is an
 expression and MUST evaluate to a string, and an empty list MUST halt with RILL-R002.
 
+r[dict-literal.key-reserved] A key is not named after a dict method
+The key `len`, `first`, `empty`, `eq`, `ne`, `keys`, `values`, or `entries` in a dict or ordered
+literal that builds a value, however it is spelled or computed, MUST halt with RILL-R002.
+
+r[dict-literal.table-reserved] A dispatch table takes no reserved key {pending #757}
+A dict or ordered literal written as a pipe target MUST halt with RILL-R002 for a key
+`dict-literal.key-reserved` names, whichever entry is selected. The message MUST name `map[...]`.
+
 ## Interactions
 
 A key written as a name, number, or bool follows `dict.key-string`, a key spelled twice follows
@@ -54,6 +62,7 @@ A key written as a name, number, or bool follows `dict.key-string`, a key spelle
 |-----------|-------|-----------|
 | A variable, computed, or multi-key key is not a string | RILL-R002 | Yes |
 | A multi-key list is empty | RILL-R002 | Yes |
+| A key is named after a dict method, in a value or a dispatch table (`dict-literal.table-reserved`) | RILL-R002 | Yes |
 
 ## Examples
 
@@ -71,4 +80,9 @@ dict[["a", "b"]: 1] == dict[a: 1, b: 1]
 ```rill
 # Error: RILL-R002
 dict[(1): "n"]
+```
+
+```rill
+"len" -> map["len": 1, "b": 2]
+# Result: 1
 ```

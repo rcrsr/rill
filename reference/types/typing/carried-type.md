@@ -3,7 +3,7 @@ id: carried-type
 title: Carried types
 status: normative
 since: 0.24.0
-issues: [690]
+issues: [690, 733]
 grammar: []
 errors: [RILL-P001]
 depends: [type-value, structural-typing, any, union, inference, assertion]
@@ -45,13 +45,17 @@ r[carried-type.computed] A computed result takes its own type
 The result of an operator other than `??`, a method, call, conditional, loop, `guard`, `retry`,
 or block MUST take its own type and MUST NOT inherit the carried type of its operands.
 
-r[carried-type.fallback] A fallback keeps the selected operand's type
-`a ?? b` MUST yield the operand it selects with that operand's carried type. With `$x` carrying
+r[carried-type.fallback] A fallback keeps the left operand's type
+`a ?? b` MUST yield `a`, when it selects `a`, with the carried type of `a`. With `$x` carrying
 `union(string, number)` and holding 42, `($x ?? 1).^type` is `union(number, string)`.
+
+r[carried-type.fallback-right] A fallback keeps the right operand's type {pending #733}
+`a ?? b` MUST yield `b`, when it selects `b`, with the carried type of `b`.
 
 r[carried-type.element] An element of a labeled collection carries the collection's part
 Reading an element or field from a collection with an asserted type MUST give the element the
-asserted element or field type. This holds for `[i]`, `.name`, `.$k`, and iteration.
+asserted element or field type. This holds for `[i]`, `.name`, `.$k`, and iteration. A part typed
+`any` MUST carry its own type.
 
 r[carried-type.entry] An iterated entry's value carries the field type {pending #690}
 Iterating a dict, an ordered, or a map with a carried type MUST give each entry's `value` the type
@@ -143,6 +147,8 @@ $l -> seq({ $ == "a" })
 
 Superseded: `carried-type.inferred-element` and `carried-type.collection-element`, now
 `carried-type.own-element`.
+
+On 0.23.0 the right operand of `??` loses its carried type (#733).
 
 A host reads the own type through the host boundary, never the carried type.
 

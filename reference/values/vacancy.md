@@ -3,7 +3,7 @@ id: vacancy
 title: Vacancy
 status: normative
 since: 0.24.0
-issues: []
+issues: [754]
 grammar: [default-value]
 errors: [RILL-R003]
 depends: [value]
@@ -24,11 +24,16 @@ default-value = "??" , body ;
 
 r[vacancy.empty] Only containers and strings can be empty
 A string, list, tuple, dict, ordered, or map with no characters, elements, or entries MUST be
-empty. A number, bool, atom, datetime, duration, function, or type value MUST never be empty.
+empty. A number, bool, atom, datetime, duration, function, type value, iterator, stream, or vector MUST
+never be empty, so `??` yields an iterator that has no values unchanged.
 
 r[vacancy.empty-probe] .empty reports emptiness
-`.empty` MUST yield whether its receiver is empty. On a value that cannot be empty, it MUST halt
-with RILL-R003.
+`.empty` MUST yield whether its receiver is empty. On a value that cannot be empty, it
+MUST halt with RILL-R003, except as `.empty` without parentheses on an iterator or a stream
+read from a variable, `$`, or a selection.
+
+r[vacancy.empty-variable] .empty without parentheses halts alike {pending #754}
+`$v.empty`, `$.empty`, and `$d.x.empty` MUST halt with RILL-R003 on an iterator and a stream.
 
 r[vacancy.vacant] A vacant value is empty or invalid
 A value MUST be vacant exactly when it is empty or invalid.
@@ -46,7 +51,7 @@ r[vacancy.missing] ?? replaces a missing selection
 
 ## Interactions
 
-The fallback need not share the value's type, and keeps its own (`carried-type.fallback`).
+The fallback need not share the value's type, and keeps its own (`carried-type.fallback-right`).
 Invalid values, their status probe, and the halt on access are stated in `invalid-value`.
 A condition is never a vacancy test (`conditional.bool`); test with `.empty` or `.!`.
 

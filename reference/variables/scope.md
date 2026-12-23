@@ -3,7 +3,7 @@ id: scope
 title: Scope
 status: normative
 since: 0.24.0
-issues: []
+issues: [735]
 grammar: []
 errors: [RILL-R001, RILL-R005]
 depends: [variable, capture, statement]
@@ -44,6 +44,10 @@ After a child scope ends, its enclosing scope MAY bind a name the child bound.
 r[scope.parameter] A parameter may shadow an outer variable
 A function parameter MUST be bound in the function's own scope, and reading it MUST yield the
 argument even when an enclosing scope binds the same name.
+
+r[scope.parameter-rebind] A body rebinds its own parameter {pending #735}
+A function's parameters and the statements of its body MUST share one scope, so a capture into a
+parameter MUST replace it for that call, subject to its type lock (`capture.rebind`).
 
 r[scope.late-binding] A function resolves names when it runs
 A function body MUST resolve each variable it reads when the body runs, not when the function

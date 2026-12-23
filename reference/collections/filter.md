@@ -3,7 +3,7 @@ id: filter
 title: filter
 status: normative
 since: 0.24.0
-issues: []
+issues: [702]
 grammar: []
 errors: [TYPE_MISMATCH]
 depends: [iteration, fan]
@@ -29,6 +29,9 @@ empty source MUST yield `list[]`.
 
 r[filter.bool] The predicate returns a bool
 A call that returns a value other than a bool MUST halt with `#TYPE_MISMATCH`.
+
+r[filter.invalid] An invalid predicate result raises its halt {pending #702}
+A call that returns an invalid value MUST raise the halt that value holds (`invalid-value.access`).
 
 r[filter.element] filter keeps the element the source yields
 The kept element MUST be the value the source yielded: a one-character string for a string,
@@ -73,3 +76,7 @@ dict[a: 1, b: 5] -> filter({ $.value > 2 })
 # Error: filter: predicate must return bool, got number
 list[1, 2] -> filter({ $ })
 ```
+
+## Notes
+
+When #702 is built, `filter.invalid` narrows `filter.bool`, which then covers valid values only.

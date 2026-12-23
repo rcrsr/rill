@@ -28,7 +28,9 @@ r[log.value] log yields its argument unchanged
 r[log.text] log writes the text an interpolation inserts
 `log(v)` MUST pass the host's log callback one string: the text that interpolating `v` inserts
 (`interpolation.string`, `interpolation.printed`). A string is passed without quotes, and
-`log(list["a"])` passes `list["a"]`.
+`log(list["a"])` passes `list["a"]`. A function, an iterator, a
+stream, or a vector MUST be passed, at any depth, as a debug form such as
+`type(fn)`, `type(iterator)`, or `vector(m, 2d)`.
 
 r[log.immediate] Each call writes once, when it runs
 Each call of `log` MUST pass its text once, before it yields, in evaluation order. A halt raised
@@ -63,9 +65,3 @@ list[1, 2] -> seq({ log($) * 10 })
 # Error: entry 'a' holds a code block
 log(dict[a: { $ + 1 }])
 ```
-
-## Notes
-
-A function or an iterator has no interpolated text (`conversion.no-string-form`), yet `log` of
-one passes `type(fn)` or `type(iterator)`. Which text `log` passes for them is undecided: see
-INCONSISTENCIES.md.

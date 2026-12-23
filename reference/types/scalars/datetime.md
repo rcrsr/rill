@@ -3,9 +3,9 @@ id: datetime
 title: Datetimes
 status: normative
 since: 0.24.0
-issues: [688, 692]
+issues: [688, 692, 726, 727, 748]
 grammar: []
-errors: [RILL-R001, RILL-R002, INVALID_INPUT, TYPE_MISMATCH]
+errors: [INVALID_INPUT, RILL-R001, RILL-R002, TYPE_MISMATCH]
 depends: [notation, halt, type-value]
 tests: [datetime.test.ts, type-assertions.test.ts]
 ---
@@ -20,7 +20,10 @@ r[datetime.value] A datetime is one UTC instant
 A datetime MUST denote one instant. It carries no offset and no timezone name.
 
 r[datetime.from-string] datetime of an ISO 8601 string parses the string
-`datetime("2026-03-13T00:00:00Z")` MUST yield that instant.
+`datetime(s)` MUST accept the date `YYYY-MM-DD`, alone or followed by a time: `T`, `HH:MM`, optional
+`:SS`, an optional fraction of 1 to 3 digits after the seconds, and an optional `Z` or `+HH:MM` or
+`-HH:MM` offset. The year MAY be a sign and six digits. `datetime("2026-03-13T00:00:00Z")` MUST yield
+that instant.
 
 r[datetime.from-offset] A string with an offset converts to UTC
 `datetime("2026-03-13T02:00:00+02:00")` MUST yield `2026-03-13T00:00:00.000Z`.
@@ -28,8 +31,19 @@ r[datetime.from-offset] A string with an offset converts to UTC
 r[datetime.from-naive] A string with a time and no offset reads as UTC
 `datetime("2026-03-13T02:00:00")` MUST yield `2026-03-13T02:00:00.000Z`.
 
+r[datetime.negative-zero] The year -000000 halts {pending #727}
+A string whose year is written `-000000` MUST halt with `#INVALID_INPUT`.
+
+r[datetime.signed-year] A signed year has six digits {pending #748}
+A string whose year is a sign and any count of digits other than six MUST halt with
+`#INVALID_INPUT`, with or without a time. `datetime("-2026-03-13")` halts.
+
 r[datetime.from-date] A date-only string denotes midnight UTC
 `datetime("2026-03-13")` MUST yield `2026-03-13T00:00:00.000Z`.
+
+r[datetime.from-pipe] A string piped into datetime parses as the argument does {pending #726}
+`s -> datetime` with a string `s` MUST yield what `datetime(s)` yields and MUST halt as it halts
+(`datetime.invalid`).
 
 r[datetime.from-components] datetime of named components builds an instant
 `datetime(...dict[year: 2026, month: 3, day: 13])` MUST yield midnight UTC of that date.
@@ -46,8 +60,9 @@ r[datetime.whole-ms] A datetime holds a whole number of milliseconds {pending #6
 A unix count that is not an integer MUST halt with `#INVALID_INPUT`. `datetime(...dict[unix: 1.5])`
 halts.
 
-r[datetime.invalid] A string that is not ISO 8601 halts
-`datetime("nope")` MUST halt with `#INVALID_INPUT`.
+r[datetime.invalid] A string in another form halts
+A string that `datetime.from-string` does not accept, a signed year of another length aside, MUST
+halt with `#INVALID_INPUT`, other ISO 8601 forms such as `"20260313"` and `"2026-03"` included.
 
 r[datetime.missing-field] A missing required component halts
 A named-component call that omits `year`, `month`, or `day` MUST halt with `#INVALID_INPUT`.
