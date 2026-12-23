@@ -3,7 +3,7 @@ id: sort
 title: sort
 status: normative
 since: 0.24.0
-issues: [702, 736, 744]
+issues: [702, 736, 744, 752]
 grammar: []
 errors: [INVALID_INPUT, RILL-R002, RILL-R010, TYPE_MISMATCH]
 depends: [iteration, duration, datetime]
@@ -53,6 +53,10 @@ Comparing two keys that the ordering operators cannot compare MUST halt with RIL
 
 r[sort.vacant-key] An empty key halts
 A `key_fn` result that is empty MUST halt with `#INVALID_INPUT`.
+
+r[sort.empty-key] An empty key orders as any other key {pending #752}
+A `key_fn` result that is empty MUST compare as the same value does without `key_fn`, so `""` sorts
+before every other string.
 
 r[sort.invalid-key] An invalid key raises its halt {pending #702}
 A `key_fn` call that returns an invalid value MUST raise the halt that value holds
@@ -158,6 +162,8 @@ list[true, false] -> sort
 ```
 
 ## Notes
+
+When #752 is built, `sort.empty-key` replaces `sort.vacant-key`.
 
 Superseded: `sort.list`, now `sort.to-list`, and `sort.ordered`, now `sort.ordered-source`. On 0.23.0 `sort` over an ordered halts
 `#TYPE_MISMATCH`.

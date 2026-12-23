@@ -1062,6 +1062,7 @@ sort a04be825ff6a iteration.tuple@d651f9b75b66 pipe.call-operand@3a33d5a45012
 sort.ascending 662284d77870
 sort.comparable 9998bd1e3b2d
 sort.dict abbf3f2fa53e
+sort.empty-key 45a0791fa72a
 sort.incomparable f026ff930d01
 sort.invalid-key 006ef812f3d0 invalid-value.access@6b0c47fbf977
 sort.key-callable 0c230a881f88
