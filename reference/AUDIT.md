@@ -118,7 +118,7 @@ One row per PR. Tick a row when its PR merges.
 
 At the start, on `main` at 3e0f88f7: 68 files, 837 rules, 606 uncited. After slice 19: 197 files,
 1,199 rules, 50 of them pending, and 10 built rules uncited. [INCONSISTENCIES.md](INCONSISTENCIES.md)
-holds 80 undecided rows. D-01 to D-39 are filed, and D-40 to D-45 are collected.
+holds 80 undecided rows. D-01 to D-39 are filed, and D-40 to D-48 are collected.
 
 ## Files
 
@@ -572,3 +572,6 @@ names the issue.
 | D-43 | `types/constructors/union.md`, `types/model/structural-typing.md` | `union.reduce`: a member another member accepts is dropped. `union(tuple(any), tuple(number))` and `union(ordered(a: any), ordered(a: number))` keep both members; `union(dict(a: any), dict(a: number))` is `dict(a: any)` and `union(list(any), list(number))` is `list`. Probed at c8b0a744 | None. See: D-14. | Collected |
 | D-44 | `expressions/pipe-target.md` | `pipe-target.invoke`: `v -> $(args)` calls the function `v`. With `$h` a host function, `$h(1)` and `1 -> $h` yield 2, and `$h -> $(1)` halts RILL-R002 "Cannot invoke non-function value (got object)". A script function works in all three forms. Probed at c8b0a744 | None. | Collected |
 | D-45 | `CONTRIBUTING.md`, `scripts/check-test-lock.sh` | Both call `packages/core/tests/language/` the specification and allow a change only for a language spec change. `reference/` is the specification, and a lock change may also cite a built rule or add a test for an untested one. Read at c8b0a744 | None. | Collected |
+| D-46 | `errors/invalid-value.md` | `invalid-value.access`: a method call on an invalid value raises the halt it holds. With `guard { 1 / 0 } => $r`, `$r.keys` halts RILL-R002 "Division by zero", while `($r).keys` yields `list[]` and `($r).len` yields 0. `(guard { 1 / 0 }).keys` yields `list[]` too. Probed at 872fba71 | None. See: D-18. | Collected |
+| D-47 | `collections/iteration.md` | `iteration.expansion`: reading a stream halts RILL-R010 when it would yield a 10,001st element. On a host stream of 20,000 chunks, `$s -> seq({ $ })` halts RILL-R010, and `$s()` reads every chunk and yields the resolution value. Probed at 872fba71 | None. See: #681. | Collected |
+| D-48 | `docs/integration-host.md`, host API | No reference rule; host policy is outside `reference/`. Under a policy that denies `"*"` and allows only the called method, a function inside a returned dict or list halts RILL-R088, but a function yielded by a returned iterator runs, and so does one an extension passes to a script function: `$kb.iter() -> seq({ $ => $f` then `$f() })`, and `$kb.each(fn(g) { $g() })`. The page documents the iterator case as a limit and does not mention the callback case. Probed at 872fba71 | None. | Collected |
