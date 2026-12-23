@@ -73,8 +73,11 @@ r[pipe-target.keyed-literal] A tuple or ordered literal is a target {pending #72
 `sel -> tuple[...]` and `sel -> ordered[...]` MUST select as `sel -> $c` does for a variable `$c` that
 holds the same value (`dispatch.tuple`, `dispatch.ordered`).
 
-r[pipe-target.call-suffix] A parenthesis that touches a method call calls its result {pending #725}
-`v -> .m(args)(args2)` MUST call the result of `.m(args)` with `args2`.
+r[pipe-target.call-suffix] A parenthesis that touches a call target calls its result {pending #725}
+A `(args2)` that touches a call in a pipe target MUST call that call's result with `args2`, whatever
+the target: a host or built-in function, a variable, a selection, `$(args)`, or a method. The piped
+value MUST go to the first call only, and each further suffix MUST call the result before it.
+`v -> $f()(b)` yields what `$f(v)(b)` yields.
 
 ## Interactions
 

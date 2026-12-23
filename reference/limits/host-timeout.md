@@ -3,7 +3,7 @@ id: host-timeout
 title: Host timeout
 status: normative
 since: 0.24.0
-issues: [739]
+issues: [739, 749]
 grammar: []
 errors: [RILL-R012]
 depends: [halt, invocation, guard]
@@ -18,8 +18,12 @@ when it creates the runtime.
 ## Evaluation
 
 r[host-timeout.expiry] A host call past the host timeout halts RILL-R012
-With a host timeout of N milliseconds, a host function call that has not returned after N
-milliseconds MUST halt with RILL-R012. The halt MUST NOT wait for the host function to return.
+With a host timeout of N milliseconds, a call by name to a host function that has not returned after
+N milliseconds MUST halt with RILL-R012. The halt MUST NOT wait for the host function to return.
+
+r[host-timeout.selected-call] The host timeout bounds a host call however it is reached {pending #749}
+A call to a host function reached through a field, a variable, or a pipe target MUST be bounded as a
+call by name is (`host-timeout.expiry`): `$app.fetch($url)` halts with RILL-R012 when it expires.
 
 r[host-timeout.within] A host call that returns in time is unaffected
 A host function call that returns before the host timeout elapses MUST yield its result.
@@ -34,6 +38,11 @@ than the host timeout.
 r[host-timeout.built-in] A built-in is not bounded by the host timeout {pending #739}
 A call to a built-in function or operator MUST NOT halt for its duration, even when it runs longer than
 the host timeout. A host function called inside it MUST be bounded on its own (`host-timeout.expiry`).
+
+r[host-timeout.stream-pull] Each wait on a host stream is one host call {pending #739}
+A wait for the next chunk of a stream a host function returned, and a wait for its resolution, MUST
+each be bounded as one host function call, with its own N milliseconds. A stream whose chunks each
+arrive in time MUST NOT halt, however long it runs in all.
 
 ## Interactions
 

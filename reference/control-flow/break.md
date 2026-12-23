@@ -68,7 +68,8 @@ RILL-R002.
 r[break.return-body] return ends the innermost body
 `v -> return` MUST end the innermost function body, collection operator call, held block, or pipe
 target, head, or parenthesized block with `v`. A construct body (`code-block.construct`) MUST pass it
-on, so `true ? { 1 -> return } ! 2` ends the body around the conditional. At the top level it ends the
+on, the body of an async `pass` aside, so `true ? { 1 -> return } ! 2` ends the body around the
+conditional. At the top level it ends the
 script (`statement.return`).
 
 r[break.return-each] return in an operator function ends one call
@@ -76,8 +77,8 @@ r[break.return-each] return in an operator function ends one call
 call only, and the operator MUST continue with the next element.
 
 r[break.not-halt] break and return are not halts
-Recovery MUST NOT catch `break` or `return`. Both pass through `guard`, `retry`, and `pass` to
-the construct they end.
+Recovery MUST NOT catch `break` or `return`. Both pass through `guard`, `retry`, and a `pass` that is
+not async to the construct they end.
 
 ## Errors
 

@@ -3,7 +3,7 @@ id: datetime
 title: Datetimes
 status: normative
 since: 0.24.0
-issues: [688, 692, 726, 727]
+issues: [688, 692, 726, 727, 748]
 grammar: []
 errors: [INVALID_INPUT, RILL-R001, RILL-R002, TYPE_MISMATCH]
 depends: [notation, halt, type-value]
@@ -34,6 +34,10 @@ r[datetime.from-naive] A string with a time and no offset reads as UTC
 r[datetime.negative-zero] The year -000000 halts {pending #727}
 A string whose year is written `-000000` MUST halt with `#INVALID_INPUT`.
 
+r[datetime.signed-year] A signed year has six digits {pending #748}
+A string whose year is a sign and any count of digits other than six MUST halt with
+`#INVALID_INPUT`, with or without a time. `datetime("-2026-03-13")` halts.
+
 r[datetime.from-date] A date-only string denotes midnight UTC
 `datetime("2026-03-13")` MUST yield `2026-03-13T00:00:00.000Z`.
 
@@ -57,8 +61,8 @@ A unix count that is not an integer MUST halt with `#INVALID_INPUT`. `datetime(.
 halts.
 
 r[datetime.invalid] A string in another form halts
-A string that `datetime.from-string` does not accept MUST halt with `#INVALID_INPUT`, other ISO 8601
-forms such as `"20260313"` and `"2026-03"` included.
+A string that `datetime.from-string` does not accept, a signed year of another length aside, MUST
+halt with `#INVALID_INPUT`, other ISO 8601 forms such as `"20260313"` and `"2026-03"` included.
 
 r[datetime.missing-field] A missing required component halts
 A named-component call that omits `year`, `month`, or `day` MUST halt with `#INVALID_INPUT`.

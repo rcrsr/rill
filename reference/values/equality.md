@@ -3,7 +3,7 @@ id: equality
 title: Equality
 status: normative
 since: 0.24.0
-issues: []
+issues: [717]
 grammar: []
 errors: [RILL-R002, TYPE_MISMATCH]
 depends: [value]
@@ -61,8 +61,17 @@ Kinds whose types do not overlap, as in `list[1] == tuple[1]` and
 `ordered[a: 1] == dict[a: 1]`, halt per `equality.no-overlap`.
 
 r[equality.function] Functions compare by structure
-Two functions MUST be equal when their parameters, bodies, and the values of the variables
-their bodies capture, read when they are compared, are equal. A function MUST equal itself.
+Two functions created in one scope with equal parameters, bodies, and annotations MUST be equal.
+Two functions whose parameters or bodies differ MUST be unequal. A function MUST equal itself.
+
+r[equality.function-captures] Functions with equal captures are equal {pending #717}
+Two functions with equal parameters and bodies MUST be equal when the variables their bodies capture
+hold equal values, read when they are compared. Neither annotations nor the scope that created them
+counts. Comparing captures MUST NOT halt:
+
+- A pair of functions already being compared counts as equal, so recursive functions compare.
+- Two values that `==` cannot compare are unequal.
+- A name unbound on both sides is equal, and one unbound on one side only is unequal.
 
 r[equality.type] Type values compare structurally
 Two type values MUST be equal under `structural-typing`.

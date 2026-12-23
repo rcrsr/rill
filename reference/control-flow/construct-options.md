@@ -3,7 +3,7 @@ id: construct-options
 title: Construct options
 status: normative
 since: 0.24.0
-issues: []
+issues: [750]
 grammar: [construct-options, positive-integer, timeout-block]
 errors: [INVALID_INPUT, RILL-P001, RILL-P004, RILL-P025, RILL-P027, RILL-R002, RILL-R082, RILL-R083, TYPE_MISMATCH]
 depends: [loop, pass]
@@ -116,6 +116,10 @@ A body still running when its `total` limit elapses MUST halt with RILL-R082.
 
 r[construct-options.timeout-idle-expiry] idle expiry halts RILL-R083
 A body with no activity for its `idle` limit MUST halt with RILL-R083.
+
+r[construct-options.timeout-abandon] an expired limit does not wait for host work {pending #750}
+When a `timeout` limit elapses, the block MUST halt without waiting for a host call or a host stream
+in progress, whether or not the host work stops. No later statement of the body MUST run.
 
 ## Errors
 

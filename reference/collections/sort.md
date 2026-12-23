@@ -3,7 +3,7 @@ id: sort
 title: sort
 status: normative
 since: 0.24.0
-issues: [736, 744]
+issues: [702, 736, 744]
 grammar: []
 errors: [INVALID_INPUT, RILL-R002, RILL-R010, TYPE_MISMATCH]
 depends: [iteration, duration, datetime]
@@ -51,8 +51,12 @@ different lengths MUST halt with `#TYPE_MISMATCH`.
 r[sort.no-order] Keys with no order halt RILL-R002 {pending #744}
 Comparing two keys that the ordering operators cannot compare MUST halt with RILL-R002.
 
-r[sort.vacant-key] A vacant key halts
-A `key_fn` result that is vacant MUST halt with `#INVALID_INPUT`.
+r[sort.vacant-key] An empty key halts
+A `key_fn` result that is empty MUST halt with `#INVALID_INPUT`.
+
+r[sort.invalid-key] An invalid key raises its halt {pending #702}
+A `key_fn` call that returns an invalid value MUST raise the halt that value holds
+(`invalid-value.access`).
 
 r[sort.key-callable] key_fn is callable
 A `key_fn` that is not callable MUST halt with `#TYPE_MISMATCH`.
@@ -90,7 +94,7 @@ sorted result (`pipe.call-operand`).
 |-----------|-------|-----------|
 | Two keys have no order | `#TYPE_MISMATCH` | Yes |
 | Two duration keys disagree in months and milliseconds | RILL-R002 | Yes |
-| `key_fn` returns a vacant value | `#INVALID_INPUT` | Yes |
+| `key_fn` returns an empty value | `#INVALID_INPUT` | Yes |
 | `key_fn` is not callable | `#TYPE_MISMATCH` | Yes |
 | The source is not a list, tuple, string, dict, ordered, map, iterator, or stream | RILL-R002 | Yes |
 | The source holds more than 10,000 elements | RILL-R010 | No |

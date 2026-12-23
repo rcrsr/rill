@@ -47,7 +47,7 @@ r[vacancy.missing] ?? replaces a missing selection
 
 ## Interactions
 
-The fallback need not share the value's type, and keeps its own (`carried-type.fallback`).
+The fallback need not share the value's type, and keeps its own (`carried-type.fallback-right`).
 Invalid values, their status probe, and the halt on access are stated in `invalid-value`.
 A condition is never a vacancy test (`conditional.bool`); test with `.empty` or `.!`.
 

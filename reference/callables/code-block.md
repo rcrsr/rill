@@ -114,16 +114,17 @@ r[code-block.assert] An assertion on a code block checks its result
 `{ body }:T` MUST run the block where its position runs it, then assert its result against
 `T` as any assertion does (`assertion.pass`, `assertion.mismatch`). A pipe target, a head
 block, a block in parentheses, a conditional branch, and a selected entry each assert on every run.
-After the body of `while`, `do`, `guard`, `retry`, `timeout`, or `pass`, `:T` and `:?T` MUST apply to
-the construct's result instead.
+A `:T` or `:?T` that follows a whole `while`, `do`, `guard`, `retry`, `timeout`, or `pass` construct MUST
+apply to the construct's result instead. In `do { } while (cond):T` it follows the condition.
 
 r[code-block.check] A check on a code block tests its result
 `{ body }:?T` MUST run the block where its position runs it, then yield whether its result
-has type `T`. A selected held entry checks on every run.
+has type `T`. A selected held entry checks on every run. After a construct, `code-block.assert` states
+what it tests.
 
 r[code-block.assert-scope] The assertion covers the whole block
-A `:T` or `:?T` after the closing brace MUST apply to the block's result, never to its last
-statement. `$a -> { ... }:number -> .x` MUST assert before `.x` reads the value.
+A `:T` or `:?T` after the closing brace MUST apply to the result of the block, or of the construct the
+block ends (`code-block.assert`), never to its last statement. `$a -> { ... }:number -> .x` MUST assert before `.x` reads the value.
 
 r[code-block.assert-construct] A conditional branch accepts an assertion
 `true ? { 5 }:number ! { 6 }` MUST parse, and MUST assert the branch that runs.

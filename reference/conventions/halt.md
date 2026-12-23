@@ -3,7 +3,7 @@ id: halt
 title: Halts
 status: normative
 since: 0.24.0
-issues: [681]
+issues: [681, 743]
 depends: [notation]
 tests: [error.test.ts, guard-retry.test.ts, access-halt.test.ts, halt-catchability.test.ts]
 ---
@@ -22,7 +22,7 @@ r[halt.no-exceptions] A halt is not an exception
 rill MUST NOT offer a construct that catches a halt and resumes inside the halted expression.
 Recovery turns a caught halt into an invalid value at the boundary of the recovery construct.
 
-r[halt.error-id] Every diagnostic carries a permanent error id
+r[halt.error-id] Every diagnostic carries a permanent error id {pending #743}
 Every halt and every parse error MUST carry an error id of the form `RILL-` followed by a stage
 letter and a number: `L` lexer, `P` parser, `R` runtime, `C` check. An error id never changes
 meaning once released.

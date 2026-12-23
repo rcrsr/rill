@@ -66,13 +66,18 @@ A line that begins with `->` or `=>` MUST continue the previous statement's chai
 value.
 
 r[statement.trailing-form] A line ending in a member or fallback operator continues {pending #730}
-A line that ends with `??`, `.`, `.?`, or `.!` MUST continue onto the next line, whatever expression
+A line that ends with `??`, `.`, or `.?` MUST continue onto the next line, whatever expression
 comes before it.
 
+r[statement.trailing-status] A line ending in .! is a complete probe {pending #730}
+A line that ends with `.!` MUST read as the probe `v.!` (`invalid-value.probe`) and MUST NOT take a
+field name from the next line. `$v.!` then `code` is two statements.
+
 r[statement.leading-form] A leading member or type form continues the expression {pending #730}
-A line that begins with `.name`, `.^name`, `.?`, `.!`, or `:` MUST continue the expression above it,
-unless that expression ends in a code block or a function literal. After either one, `.name` MUST
-start a new statement, and `:` MUST be rejected with RILL-P001.
+A line that begins with `.name`, `.$k`, `.^name`, `.?`, `.!`, or `:` MUST continue the expression
+above it, unless that expression ends in a code block or a function literal, the body of a construct
+such as `guard` included. After either one, `.name` MUST start a new statement, and every other form
+MUST be rejected with RILL-P001.
 
 r[statement.result] A script or block yields its last statement
 A script and a block MUST yield the value of the last statement they run.
@@ -101,6 +106,7 @@ statement reads as a blank line (`whitespace.comment`).
 | `$` read at the top level of a script | RILL-R005 | Yes |
 | A script with no statement (`statement.empty`) | RILL-R043 | No |
 | A line that begins with a binary operator (`statement.leading-operator`) | RILL-P001 | No |
+| A line that begins with a member or type form other than `.name`, after a code block or function literal (`statement.leading-form`) | RILL-P001 | No |
 
 ## Examples
 

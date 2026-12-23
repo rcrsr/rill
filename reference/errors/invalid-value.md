@@ -28,8 +28,9 @@ An invalid value MUST arise only from `guard` or `retry` catching a halt, or fro
 function that invalidates its result.
 
 r[invalid-value.host-throw] A host function that throws halts {pending #740}
-An error a host function throws MUST halt, and the halt MUST be catchable. A host function that
-invalidates its result MUST still yield an invalid value.
+An error a host function throws MUST halt, and the halt MUST be catchable. A rill halt that passes out
+through a host function MUST stay as catchable as it was, such as one `halt.host-contract` or
+`halt.limit-fatal` covers. A host function that invalidates its result MUST still yield an invalid value.
 
 r[invalid-value.host-code] A host invalidates with a general code {pending #687}
 A host MUST be able to invalidate with any general code of the core error set. `ok`, a code made from

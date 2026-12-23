@@ -29,7 +29,7 @@ r[log.text] log writes the text an interpolation inserts
 `log(v)` MUST pass the host's log callback one string: the text that interpolating `v` inserts
 (`interpolation.string`, `interpolation.printed`). A string is passed without quotes, and
 `log(list["a"])` passes `list["a"]`. A function, an iterator, a
-stream, or a vector has no interpolated text, and MUST be passed, at any depth, as a debug form such as
+stream, or a vector MUST be passed, at any depth, as a debug form such as
 `type(fn)`, `type(iterator)`, or `vector(m, 2d)`.
 
 r[log.immediate] Each call writes once, when it runs

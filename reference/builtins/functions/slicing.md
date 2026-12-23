@@ -3,7 +3,7 @@ id: slicing
 title: Slicing functions
 status: normative
 since: 0.24.0
-issues: []
+issues: [702]
 grammar: []
 errors: [INVALID_INPUT, RILL-R001, RILL-R002, TYPE_MISMATCH]
 depends: [iteration, map, invocation, pipe, slicing-limit, break]
@@ -47,6 +47,10 @@ integer. A fractional number MUST halt with `#INVALID_INPUT`. `take(2.0)` takes 
 r[slicing.predicate-bool] A predicate yields a bool
 A `start_when` or `stop_when` predicate call that yields a value other than a bool MUST halt with
 `#TYPE_MISMATCH`.
+
+r[slicing.predicate-invalid] An invalid predicate result raises its halt {pending #702}
+A `start_when` or `stop_when` predicate call that returns an invalid value MUST raise the halt that
+value holds (`invalid-value.access`).
 
 ## Interactions
 

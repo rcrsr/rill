@@ -5,7 +5,7 @@ status: normative
 since: 0.24.0
 issues: [711, 732]
 grammar: [type-name, type-ref, type-ref-member]
-errors: [RILL-P001, RILL-P003, RILL-P006, RILL-P014]
+errors: [INVALID_INPUT, RILL-P001, RILL-P003, RILL-P006, RILL-P014]
 depends: [notation, halt]
 tests: [type-var-positions.test.ts, type-ref-arg-unification.test.ts, type-form-outer.test.ts]
 ---
@@ -56,9 +56,10 @@ A literal or any other non-type expression inside an inner MUST raise RILL-P001,
 type's concept admits a literal there. An argument that starts as a type and continues as an
 expression, such as `list(number + 1)`, MUST raise RILL-P014.
 
-r[type-form.scalar-parens] A scalar type takes no parentheses {pending #732}
-Parentheses after a scalar type name or `any`, empty or not, MUST halt with `#INVALID_INPUT` in every
-position, an expression included.
+r[type-form.leaf-parens] A leaf type takes no parentheses {pending #732}
+Parentheses after a leaf type name, empty or not, MUST halt with `#INVALID_INPUT` in every position,
+an expression and a type in front of a literal included. The leaf types are the scalar types, `vector`,
+`iterator`, `type`, and `any`. A call of the built-in function `datetime` or `duration` is not a type form.
 
 r[type-form.scalar-outer] A scalar type takes no outer {pending #711}
 An outer written after a scalar type name, such as `number:string`, MUST raise RILL-P006 naming the
@@ -76,6 +77,7 @@ including a `$` variable written in its place, is stated by `type-value`.
 | A type form names an unknown type | RILL-P003 | No |
 | An inner holds a value, not a type form | RILL-P001 | No |
 | Outer on a type that takes none | RILL-P006 | No |
+| Parentheses after a leaf type name | `#INVALID_INPUT` | Yes |
 | An argument starts as a type and continues as an expression | RILL-P014 | No |
 
 ## Examples
