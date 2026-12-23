@@ -3,9 +3,9 @@ id: assert
 title: Assert
 status: normative
 since: 0.24.0
-issues: []
+issues: [725]
 grammar: [assert-statement]
-errors: [RILL-R002, RILL-R005, RILL-R015]
+errors: [RILL-P004, RILL-R002, RILL-R005, RILL-R015]
 depends: [guard]
 tests: [assert.test.ts]
 ---
@@ -43,6 +43,10 @@ A condition that is not a bool MUST halt with RILL-R002.
 r[assert.dollar] assert needs a bound $
 `assert` where no `$` is bound MUST halt with RILL-R005.
 
+r[assert.message-string] Text after the condition is a string message {pending #725}
+An expression that follows the condition on the same line and is not a string literal MUST be rejected
+with RILL-P004.
+
 ## Interactions
 
 `assert` is not a type assertion. `-> :T` checks a type and halts catchably with
@@ -55,6 +59,7 @@ r[assert.dollar] assert needs a bound $
 | The condition is false | RILL-R015 | No |
 | The condition is not a bool | RILL-R002 | Yes |
 | No `$` is bound | RILL-R005 | Yes |
+| Text after the condition is not a string literal (`assert.message-string`) | RILL-P004 | No |
 
 ## Examples
 

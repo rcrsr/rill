@@ -18,7 +18,7 @@ A value is an immutable datum of one type, and every expression that completes y
 
 r[value.kinds] Every value has one kind
 A value MUST be one of: a string, number, bool, atom, datetime, duration, or error code; a
-list, tuple, dict, ordered, or map; a function; a type value; or a stream.
+list, tuple, dict, ordered, or map; a function; a type value; an iterator; a stream; or a vector.
 
 r[value.always] An expression yields a value or halts
 An expression that completes MUST yield a value. No expression yields "no value".
@@ -34,8 +34,8 @@ A script operation MUST NOT change a value after it is created. An operation tha
 collection MUST yield a new value and leave the original as it was.
 
 r[value.no-alias] A rebinding does not reach other holders
-Rebinding a variable MUST NOT change the value any other variable, collection, or function
-holds.
+Rebinding a variable MUST NOT change the value any other variable or collection holds. A function
+holds names, not values, and reads each when it runs (`scope.late-binding`).
 
 r[value.stream] A stream is the one stateful value
 A stream MUST be consumed as it is read. Every other value is immutable.

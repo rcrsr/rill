@@ -3,7 +3,7 @@ id: annotation
 title: Annotations
 status: normative
 since: 0.24.0
-issues: [693]
+issues: [693, 738]
 grammar: [annotation, annotated-expr]
 errors: [RILL-P001, RILL-R002, RILL-R081]
 depends: [notation, halt, statement]
@@ -67,6 +67,10 @@ Blank lines between `^(...)` and its target MUST NOT separate them.
 
 r[annotation.limit-in-call] A limit annotation inside a call is rejected
 `^(limit: N)` before a function argument MUST halt with RILL-R081, naming the loop option.
+
+r[annotation.limit-target] A limit annotation is ordinary on a function {pending #738}
+`^(limit: N)` before a function literal MUST be accepted in every position. Before any other
+annotated expression it MUST halt with RILL-R081, naming the loop option.
 
 ## Evaluation
 

@@ -3,9 +3,9 @@ id: tuple
 title: Tuple types
 status: normative
 since: 0.24.0
-issues: []
+issues: [744]
 grammar: [tuple, tuple-element]
-errors: [RILL-P006, INVALID_INPUT, TYPE_MISMATCH]
+errors: [INVALID_INPUT, RILL-P006, TYPE_MISMATCH]
 depends: [type-value, type-form]
 tests: [tuple-positions.test.ts, structural-type-errors.test.ts, type-ref-arg-unification.test.ts, structural-type-identity.test.ts, structural-type-boundaries.test.ts, structural-type-defaults.test.ts, type-inner-outer.test.ts, type-assertions.test.ts, unspecified-type-args.test.ts, type-form-outer.test.ts, type-constructors.test.ts]
 ---
@@ -92,6 +92,10 @@ one position MUST print as `tuple(T)`.
 r[tuple.order] Tuples of one length order slot by slot
 `<`, `>`, `<=`, and `>=` between two tuples of one length MUST compare their slots in order from
 position 0, and the first unequal slot MUST decide. `tuple[2, 0] > tuple[1, 9]` ⇒ `true`.
+
+r[tuple.no-slot-order] Tuples that cannot order halt RILL-R002 {pending #744}
+Ordering two tuples of different lengths, or whose first unequal slots have no order, MUST halt with
+RILL-R002.
 
 ## Interactions
 

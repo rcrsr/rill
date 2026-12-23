@@ -3,7 +3,7 @@ id: datetime-calendar
 title: Datetime calendar fields
 status: normative
 since: 0.24.0
-issues: []
+issues: [727]
 grammar: []
 errors: [RILL-R001]
 depends: [method, invocation, datetime, value-size]
@@ -27,6 +27,15 @@ r[datetime-calendar.offset] An offset reads the fields h hours ahead of UTC
 the instant `h` hours after the receiver's, when that instant lies in the range of
 `value-size.datetime`. `h` MAY be negative or fractional: an offset of 5.5 reads the fields
 5 hours 30 minutes ahead of UTC.
+
+r[datetime-calendar.offset-valid] An offset is whole minutes, under a day, and in range {pending #727}
+`.iso`, `.date`, `.time`, `.local_iso`, `.local_date`, and `.local_time` MUST halt with
+`#INVALID_INPUT` when the offset is not a whole number of minutes, when its magnitude is 24 hours or
+more, or when the shifted instant falls outside `value-size.datetime`.
+
+r[datetime-calendar.host-offset] The host's offset is checked at creation {pending #727}
+A host `timezone` that is not a whole number of minutes, or whose magnitude is 24 hours or more, MUST
+be rejected when the host creates the runtime.
 
 r[datetime-calendar.offset-default] An omitted offset is 0
 `.iso`, `.date`, and `.time` called with no argument MUST format as they do with an offset of 0,

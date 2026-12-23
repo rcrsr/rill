@@ -3,7 +3,7 @@ id: dict
 title: Dict types
 status: normative
 since: 0.24.0
-issues: [710]
+issues: [710, 732]
 grammar: [field-key]
 errors: [RILL-P006, RILL-P012, RILL-P027, RILL-R002, TYPE_MISMATCH]
 depends: [type-value, type-form]
@@ -82,6 +82,10 @@ r[dict.key-spelling] A dict type accepts every key spelling a literal accepts
 A named field MUST be written as any `field-key` spelling, reserved words such as `while`
 included. The key is a string in each case.
 
+r[dict.reserved-field] A type field is not named after a dict method {pending #732}
+A field of a `dict` or `ordered` type named `len`, `first`, `empty`, `eq`, `ne`, `keys`, `values`, or
+`entries` MUST halt with RILL-R002, as the key does in a literal.
+
 r[dict.key-print] A printed dict or ordered type parses back to an equal type
 A dict or ordered signature MUST print a key bare when it is spelled as a letter or `_` followed by
 letters, digits or `_`, other than `true` and `false`. It MUST print every other key quoted. A
@@ -104,7 +108,8 @@ A dict value MUST print as `dict[...]` and never as a bare bracket dict, so `[a:
 
 r[dict.entries-type] A dict's entries are string-keyed tuples
 `.entries` on a dict or an ordered whose values have type `V` MUST return
-`list(tuple(string, V))`, one `tuple[key, value]` per entry.
+`list(tuple(string, V))`, one `tuple[key, value]` per entry. When the values differ in type, the element
+type MUST be the union of the entries' tuple types (`inference.union-element`).
 
 r[dict.no-order] Dicts have no order
 `<`, `>`, `<=`, and `>=` between two dicts MUST halt with RILL-R002.

@@ -3,7 +3,7 @@ id: stream
 title: Stream types
 status: normative
 since: 0.24.0
-issues: []
+issues: [732]
 grammar: []
 errors: [RILL-P006, RILL-R036, TYPE_MISMATCH]
 depends: [type-value, structural-typing]
@@ -24,6 +24,9 @@ stream(string):number     chunk type string, resolution number
 
 r[stream.slots] A stream type has an inner slot and an outer slot
 `stream(T):R` MUST take `T` as its inner and `R` as its outer.
+
+r[stream.one-argument] A stream type takes at most one unnamed argument {pending #732}
+`stream(T, R)` and a named argument such as `stream(a: number)` MUST halt with `#INVALID_INPUT`.
 
 r[stream.chunk] The inner is the chunk type
 `stream(T):R` MUST name `T` as the type of each chunk that iteration yields.

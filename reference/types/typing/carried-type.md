@@ -51,7 +51,8 @@ r[carried-type.fallback] A fallback keeps the selected operand's type
 
 r[carried-type.element] An element of a labeled collection carries the collection's part
 Reading an element or field from a collection with an asserted type MUST give the element the
-asserted element or field type. This holds for `[i]`, `.name`, `.$k`, and iteration.
+asserted element or field type. This holds for `[i]`, `.name`, `.$k`, and iteration. A part typed
+`any` MUST carry its own type.
 
 r[carried-type.entry] An iterated entry's value carries the field type {pending #690}
 Iterating a dict, an ordered, or a map with a carried type MUST give each entry's `value` the type
@@ -143,6 +144,8 @@ $l -> seq({ $ == "a" })
 
 Superseded: `carried-type.inferred-element` and `carried-type.collection-element`, now
 `carried-type.own-element`.
+
+On 0.23.0 the right operand of `??` loses its carried type, against `carried-type.fallback` (#733).
 
 A host reads the own type through the host boundary, never the carried type.
 

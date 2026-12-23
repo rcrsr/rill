@@ -3,7 +3,7 @@ id: stop-when
 title: stop_when
 status: normative
 since: 0.24.0
-issues: [691]
+issues: [691, 737]
 grammar: []
 errors: []
 depends: [slicing, iteration, break]
@@ -29,6 +29,10 @@ which `p` yields `true`, that element included, in source order.
 
 r[stop-when.once] The predicate is not called after the first match
 After `p` yields `true`, `stop_when` MUST NOT call `p` again.
+
+r[stop-when.element-reads] stop_when reads no element after the match {pending #737}
+Over an iterator or a stream, `stop_when` MUST read one element at a time and MUST NOT read past the
+first match, so it bounds a source that never ends.
 
 r[stop-when.no-match] No match yields every element
 When `p` yields `false` for every element, `stop_when` MUST yield every element.

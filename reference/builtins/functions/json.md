@@ -3,7 +3,7 @@ id: json
 title: json
 status: normative
 since: 0.24.0
-issues: [713]
+issues: [713, 728]
 grammar: []
 errors: [INVALID_INPUT, RILL-R044, RILL-R045]
 depends: [invocation, defaults, pipe, string, number, bool, list, dict]
@@ -46,6 +46,14 @@ A dict MUST serialize as a JSON object with one member per key, named by the key
 string. A string, number, bool, list, or dict value MUST serialize as it does alone.
 `json(dict[])` yields `{}`.
 
+r[json.nested-scalar] A nested atom, datetime, or duration serializes as it does alone {pending #728}
+Inside a list or a dict, at any depth, an atom MUST serialize as its name in a JSON string, a datetime
+as its printed form in a JSON string, and a duration with no months as its millisecond count. A
+duration with months MUST serialize as an object with the members `months` and `ms`.
+
+r[json.key-order] Dict members are written in key order {pending #728}
+The members of a dict MUST be written in the order `iteration.dict` yields its keys.
+
 r[json.unsupported] Ordered, tuple, map, function, type, iterator, stream, and vector halt
 An ordered, a tuple, a map, a function, a type value, an iterator, a stream, or a vector MUST
 halt with `#INVALID_INPUT`, as the argument or at any depth inside a list or a dict.
@@ -86,5 +94,5 @@ $r.!code
 
 ## Notes
 
-Which text an atom, a datetime, or a duration serializes as, and the order of a dict's members,
-are undecided: see INCONSISTENCIES.md.
+On 0.23.0 a nested atom, datetime, or duration serializes with internal `__rill_` fields, and dict
+members follow insertion order.

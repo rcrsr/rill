@@ -3,7 +3,7 @@ id: vector-operand
 title: Vector operands
 status: normative
 since: 0.24.0
-issues: []
+issues: [741]
 grammar: []
 errors: [INVALID_INPUT, TYPE_MISMATCH]
 depends: [method]
@@ -28,6 +28,10 @@ When the argument's component count differs from the receiver's, `.similarity`, 
 r[vector-operand.model] The model name does not take part
 The receiver's and the argument's model names MUST NOT affect the result. Two vectors with the
 same components and different model names yield what two vectors with one model name yield.
+
+r[vector-operand.non-empty] A vector has at least one component {pending #741}
+A vector with no components MUST halt with RILL-R074 when a host value that holds it reaches the
+script.
 
 ## Errors
 

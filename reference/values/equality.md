@@ -5,7 +5,7 @@ status: normative
 since: 0.24.0
 issues: []
 grammar: []
-errors: [TYPE_MISMATCH, RILL-R002]
+errors: [RILL-R002, TYPE_MISMATCH]
 depends: [value]
 tests: [closure-equality.test.ts, equality-gate.test.ts, list-membership.test.ts, values.test.ts, boolean.test.ts, atoms.test.ts, duration.test.ts, extraction.test.ts, collection-union-inference.test.ts]
 ---
@@ -21,8 +21,8 @@ r[equality.no-overlap] Equality halts when the types do not overlap
 overlap (`structural-typing`). Each operand is judged on its carried type (`carried-type`).
 
 r[equality.closed-set] A declared set of literals halts on a value outside it
-When an operand carries a type from an assertion or a declaration that is a union of literals,
-and the other operand is a literal that is not a member, `==`, `!=`, `.eq`, `.ne`, `.has`,
+When an operand carries a type from an assertion or a declaration that is a union holding a literal,
+and the other operand is a literal that no member overlaps, `==`, `!=`, `.eq`, `.ne`, `.has`,
 `.has_any`, and `.has_all` MUST halt with `#TYPE_MISMATCH`, as `structural-typing.overlap-literal`
 states. Two declared sets with no common member MUST halt. `.has`, `.has_any`, and `.has_all`
 MUST judge each sought value. Two operands that carry only inferred types are never narrowed, so
@@ -55,13 +55,14 @@ r[equality.nested] Equality is deep
 Equality of collections MUST compare nested elements by these same rules.
 
 r[equality.kind] Values of different kinds with overlapping types are unequal
-A comparison of values of different kinds whose types overlap, such as an `any` operand or a
-union, MUST yield false. Kinds whose types do not overlap, as in `list[1] == tuple[1]` and
+A comparison of values of different kinds whose types overlap, such as an operand that carries a
+union, MUST yield false. No operand carries `any` (`assertion.any`).
+Kinds whose types do not overlap, as in `list[1] == tuple[1]` and
 `ordered[a: 1] == dict[a: 1]`, halt per `equality.no-overlap`.
 
 r[equality.function] Functions compare by structure
 Two functions MUST be equal when their parameters, bodies, and the values of the variables
-their bodies capture are equal. A function MUST equal itself.
+their bodies capture, read when they are compared, are equal. A function MUST equal itself.
 
 r[equality.type] Type values compare structurally
 Two type values MUST be equal under `structural-typing`.

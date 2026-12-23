@@ -77,8 +77,10 @@ r[construct-options.space] A space before the parenthesis is legal
 
 r[construct-options.none] No options means no parentheses
 The forms without options, `do { }`, `pass { }`, and `guard { }`, MUST keep their meaning. An
-empty `keyword()` is legal for `guard`, `retry`, `timeout`, `pass`, and `do`, and means the same as
-the form without parentheses, so `retry() { }` halts `#TYPE_MISMATCH` because `attempts` is required.
+empty `keyword()` is legal for `guard`, `retry`, `pass`, and `do`, and means the same as the form
+without parentheses, so an empty `retry()` halts `#TYPE_MISMATCH` because `attempts` is required.
+`timeout` has no form without parentheses (`construct-options.timeout-context`), and an empty
+`timeout()` MUST run its body with no time bound.
 
 r[construct-options.timeout-context] timeout is recognized by what follows it
 `timeout` MUST open a timeout block when the identifier is followed by `(` and either the first

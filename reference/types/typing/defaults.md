@@ -5,7 +5,7 @@ status: normative
 since: 0.24.0
 issues: []
 grammar: [field-arg-list, field-arg]
-errors: [RILL-P001, RILL-P014, RILL-R044, TYPE_MISMATCH, INVALID_INPUT]
+errors: [INVALID_INPUT, RILL-P001, RILL-P014, RILL-R044, TYPE_MISMATCH]
 depends: [type-value, structural-typing, union, tuple, dict, ordered, fn]
 tests: [structural-type-defaults.test.ts, closure-annotation-defaults.test.ts, collection-type-defaults-bugs.test.ts, no-implied-dollar.test.ts, pipe-targets.test.ts, functions.test.ts, closure-semantics.test.ts, map-defaults.test.ts]
 ---
@@ -42,7 +42,7 @@ An operator after a literal default in a type argument list MUST raise RILL-P014
 
 r[defaults.element] An element type carries no default
 A default on the element type of a list, as in `list(number = 1)`, or on the chunk or return type of a stream, as in
-`stream(number = 1)` or `stream(number, string = "x")`, MUST halt with `#INVALID_INPUT` when the
+`stream(number = 1)`, MUST halt with `#INVALID_INPUT` when the
 type is constructed. No element, chunk, or return value is ever omitted, so the default could never
 fill one.
 

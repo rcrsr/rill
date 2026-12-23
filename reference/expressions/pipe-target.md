@@ -3,7 +3,7 @@ id: pipe-target
 title: Pipe target forms
 status: normative
 since: 0.24.0
-issues: []
+issues: [725]
 grammar: [pipe-target, pipe-invoke, implicit-primary]
 errors: [RILL-P001, RILL-R002]
 depends: [pipe, access]
@@ -68,6 +68,13 @@ yields 1, and `list[1, 2] -> .reverse[0]` yields 2.
 
 r[pipe-target.method-head] A block may start with a method
 A block whose body starts with `.m` MUST call `m` on the block's `$`: `"ab" -> { .len }` yields 2.
+
+r[pipe-target.keyed-literal] A tuple or ordered literal is a target {pending #725}
+`sel -> tuple[...]` and `sel -> ordered[...]` MUST select as `sel -> $c` does for a variable `$c` that
+holds the same value (`dispatch.tuple`, `dispatch.ordered`).
+
+r[pipe-target.call-suffix] A parenthesis that touches a method call calls its result {pending #725}
+`v -> .m(args)(args2)` MUST call the result of `.m(args)` with `args2`.
 
 ## Interactions
 

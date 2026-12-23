@@ -18,13 +18,14 @@ tests: [annotations.test.ts, type-inner-outer.test.ts]
 
 ```ebnf
 annotation-access = "." , "^" , identifier ;
-annotation-existence = ".?" , "^" , identifier ;
+annotation-existence = ".?" , "^" , identifier , [ "&" , type-name ] ;
 ```
 
 ```text
 $f.^key           read
 $f.^key ?? d      read with a fallback
 $f.?^key          test for presence
+$f.?^key&T        test for presence with a type
 ```
 
 ## Evaluation
@@ -45,6 +46,9 @@ MUST halt with RILL-R003.
 
 r[annotation-access.presence] .?^key tests for an annotation
 `$f.?^key` MUST yield whether the function carries `key` in its stored annotations, and MUST NOT halt. It does not consult the probes `type` and `effective`, so `$f.?^type` and `$f.?^effective` MUST yield false unless the function stores those keys, although `$f.^type` and `$f.^effective` read.
+
+r[annotation-access.presence-type] A type qualifier narrows the presence test
+`$f.?^key&T` MUST yield `true` only when the function carries `key` with a value of type `T`.
 
 r[annotation-access.presence-other] .?^key on a value that cannot carry annotations is false
 `$v.?^key` MUST yield false when `$v` is not a function.

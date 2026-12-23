@@ -3,7 +3,7 @@ id: invalid-value
 title: Invalid values
 status: normative
 since: 0.24.0
-issues: []
+issues: [687, 740, 745]
 grammar: [status-probe]
 errors: []
 depends: []
@@ -27,6 +27,14 @@ r[invalid-value.origin] Recovery and hosts make invalid values
 An invalid value MUST arise only from `guard` or `retry` catching a halt, or from a host
 function that invalidates its result.
 
+r[invalid-value.host-throw] A host function that throws halts {pending #740}
+An error a host function throws MUST halt, and the halt MUST be catchable. A host function that
+invalidates its result MUST still yield an invalid value.
+
+r[invalid-value.host-code] A host invalidates with a general code {pending #687}
+A host MUST be able to invalidate with any general code of the core error set. `ok`, a code made from
+an error id such as `#RILL_R045`, and any atom outside the set MUST halt with RILL-R084.
+
 r[invalid-value.status] An invalid value carries a status
 An invalid value MUST carry a status with the fields `code`, `message`, `provider`, `raw`, and
 `trace`. `code` MUST be the error code of the halt it holds.
@@ -38,6 +46,10 @@ and an empty `trace`.
 r[invalid-value.probe] Status probes never halt
 `v.!` MUST yield whether `v` is invalid, and `v.!code`, `v.!message`, `v.!provider`,
 `v.!raw`, and `v.!trace` MUST yield the status fields. None of them MUST halt.
+
+r[invalid-value.unknown-field] An unknown status field is rejected {pending #745}
+`.!` followed by a name other than `code`, `message`, `provider`, `raw`, or `trace` MUST be rejected
+with RILL-P001, naming the five.
 
 r[invalid-value.access] Access raises the held halt
 A field read, an index read, a method call, an operator, or a pipe into a target that uses the
@@ -59,6 +71,12 @@ An invalid value written as an entry of a map literal MUST raise the halt it hol
 r[invalid-value.trace-order] The trace is append-only
 `.!trace` MUST list frames in the order they were added, origin first and latest last. Adding a
 frame MUST NOT remove or change an earlier one.
+
+r[invalid-value.trace-kind] A host frame means a host function {pending #745}
+A frame's `kind` MUST be `"host"` only when a host function raised the halt.
+
+r[invalid-value.trace-name] An origin frame names what the script wrote {pending #745}
+An origin frame's `fn` MUST be the operator, keyword, or function name in the source, such as `"/"`.
 
 r[invalid-value.trace-access] Access appends an access frame
 Raising the held halt on access MUST append one frame whose `kind` is `"access"`.

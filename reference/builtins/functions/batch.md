@@ -52,6 +52,9 @@ On an iterator or a stream, a nonzero `idle_flush: d` MUST end the current chunk
 `d` or more elapses after its latest element arrives and before the next one does
 (`time-domain.arrival`). On any other source the option MUST NOT change the result.
 
+r[batch.idle-zero] A zero idle_flush never flushes {pending #685}
+`idle_flush: duration("0ms")` MUST NOT change the result.
+
 ## Interactions
 
 The sources and the result kind are stated in `slicing.sources` and `slicing.to-list`, a

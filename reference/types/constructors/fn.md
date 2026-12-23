@@ -3,9 +3,9 @@ id: fn
 title: Function types
 status: normative
 since: 0.24.0
-issues: []
+issues: [729]
 grammar: [fn-type, fn-param, fn-literal]
-errors: [RILL-P001, RILL-P028, RILL-P029]
+errors: [RILL-P001, RILL-P004, RILL-P028, RILL-P029]
 depends: [type-value, structural-typing]
 tests: [fn-type.test.ts, fn-literal.test.ts, block-argument.test.ts, anonymous-typed-closure.test.ts, anonymous-typed-closure-reflection.test.ts, type-constructors.test.ts]
 ---
@@ -100,6 +100,9 @@ r[fn.value] A function type in front of a block makes a function
 `fn(x: number):string { "{$x}" }` MUST evaluate to a function whose type equals
 `fn(x: number):string`. The body MUST be a block.
 
+r[fn.empty-body] An empty function body is rejected {pending #729}
+A function literal whose body holds no statement MUST be rejected with RILL-P004.
+
 r[fn.bare-literal] fn in front of a block types it by its reads
 `fn { body }` MUST make a function with one unnamed `any` parameter for each of `$` and `$@`
 its body reads: `fn { 5 }` MUST have `fn():any`, `fn { $ * 2 }` MUST have `fn(any):any`, and a
@@ -144,6 +147,7 @@ block binds MUST be rejected where it is written, with RILL-P029, as `fn.no-self
 | A third unnamed parameter, mixed parameters, or an unnamed default | RILL-P028 | No |
 | A `fn()` body reads a parameter | RILL-P029 | No |
 | A named-parameter body reads a top-level `$` | RILL-P029 | No |
+| A function body holds no statement (`fn.empty-body`) | RILL-P004 | No |
 
 ## Examples
 

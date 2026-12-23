@@ -120,8 +120,8 @@ r[introspection.presence] The presence probe reports a property without halting
 `.?p` on a type value MUST return `true` exactly when `.p` does not halt.
 
 r[introspection.fallback] The fallback operator recovers a missing property
-`??` MUST supply its right operand when the left side reads a property the type lacks. It MUST
-NOT recover any other halt.
+`??` MUST supply its right operand when the last read on the left side names a property the type lacks,
+as `selection.default-last-step` states for a value. It MUST NOT recover any other halt.
 
 ## Errors
 

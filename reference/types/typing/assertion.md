@@ -3,9 +3,9 @@ id: assertion
 title: Type assertions and checks
 status: normative
 since: 0.24.0
-issues: []
+issues: [732]
 grammar: [postfix-type-op, type-assertion, type-check, type-target]
-errors: [INVALID_INPUT, TYPE_MISMATCH]
+errors: [INVALID_INPUT, RILL-P001, TYPE_MISMATCH]
 depends: [type-value, type-form, structural-typing, any]
 tests: [type-assertions.test.ts, structural-type-errors.test.ts, declared-types.test.ts, map-membership.test.ts]
 ---
@@ -32,6 +32,10 @@ r[assertion.pipe-target] An assertion is a pipe target
 r[assertion.binding] A postfix assertion binds tighter than a method call
 In `"abc":string.len`, the assertion MUST apply to `"abc"` and `.len` MUST apply to the result.
 In `"abc":number.len`, the assertion MUST halt before `.len` runs.
+
+r[assertion.trailing-bracket] A bracket after a postfix assertion is rejected {pending #732}
+A `[` that follows a postfix `:T` or `:?T` MUST be rejected with RILL-P001. `($l:list)[0]` indexes the
+asserted value.
 
 ## Evaluation
 
@@ -95,6 +99,7 @@ in `:T` and in `:?T`.
 |-----------|-------|-----------|
 | The operand does not have the type in `:T` | `#TYPE_MISMATCH` | Yes |
 | A leaf type carries arguments | `#INVALID_INPUT` | Yes |
+| A `[` follows a postfix assertion (`assertion.trailing-bracket`) | RILL-P001 | No |
 
 ## Examples
 

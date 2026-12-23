@@ -58,8 +58,8 @@ RILL-R085.
 
 r[halt.world-failure] Recovery catches what no probe rules out {pending #681}
 Every other halt MUST be catchable: an invalid value a host function returns, a resolver that is
-missing or fails, a time bound, a value past its range, and a content failure that no probe can
-test.
+missing or fails, a time bound, a value past its range, and a
+content failure that no probe can test, such as an invalid pattern (`regex.invalid`) or a value JSON does not carry (`json.unsupported`).
 
 r[halt.parse] Parse errors precede evaluation
 A lexer or parser error MUST be reported before any statement of the script evaluates. It is
@@ -76,6 +76,8 @@ whether the halt is catchable. "Halts with `#X`" in a rule body means a halt car
 `#X`. "Raises RILL-P003" means a halt or parse error carrying that error id.
 
 ## Notes
+
+On 0.23.0 many halts carry an error code and no error id, against `halt.error-id` (#743).
 
 The generated [Error Reference](../../docs/ref-errors.md) lists every error id with its cause and
 resolution. It is the lookup table for error ids; this file and the Errors tables are the rules.

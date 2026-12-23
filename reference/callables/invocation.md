@@ -3,7 +3,7 @@ id: invocation
 title: Invocation
 status: normative
 since: 0.24.0
-issues: []
+issues: [689, 723]
 grammar: [fn-call, host-call, host-name, arguments, argument]
 errors: [RILL-P001, RILL-R001, RILL-R006, RILL-R045]
 depends: [keyword, fn, defaults, scope]
@@ -50,6 +50,10 @@ The first argument MUST bind the first parameter, the second the second, and so 
 r[invocation.excess] An excess argument halts
 A call with more arguments than the function has parameters MUST halt with RILL-R045.
 
+r[invocation.not-function] Calling a value that is not a function halts {pending #689}
+A call on a selection or a variable that yields a value other than a function MUST halt with RILL-R002,
+in the `$d.name()` form too.
+
 r[invocation.type] An argument that fails its parameter type halts
 An argument whose value the parameter's type does not accept MUST halt with RILL-R001. The
 first failing parameter in order MUST be the one reported.
@@ -60,6 +64,14 @@ The body MUST NOT run until every parameter is bound and checked.
 r[invocation.no-self-binding] A call does not bind $ to the dict it was read from
 Calling a function read from a dict MUST NOT bind `$` to that dict. `$` in its body MUST resolve
 as it does when the same function is called through a variable.
+
+r[invocation.selected-pipe] A piped call binds alike however the function is selected {pending #723}
+`v -> $c.name(args)`, `v -> $c.$k(args)`, and `v -> $c[sel](args)` MUST bind their arguments as
+`v -> $h(args)` does (`pipe.script-operand`, `pipe.call-dollar`), for a function held in `$c`.
+
+r[invocation.selected-spread] A call after a selection takes a spread {pending #723}
+A call written after `.name`, `.$k`, or `[sel]` MUST accept one spread, as `$f(...v)` does
+(`spread.one-argument`).
 
 r[invocation.bare-name] A bare function name calls it with no arguments
 A built-in or host function name written without parentheses, outside a pipe target, MUST call

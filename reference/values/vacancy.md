@@ -24,7 +24,8 @@ default-value = "??" , body ;
 
 r[vacancy.empty] Only containers and strings can be empty
 A string, list, tuple, dict, ordered, or map with no characters, elements, or entries MUST be
-empty. A number, bool, atom, datetime, duration, function, or type value MUST never be empty.
+empty. A number, bool, atom, datetime, duration, function, type value, iterator, stream, or vector MUST
+never be empty, so `??` yields an iterator that has no values unchanged.
 
 r[vacancy.empty-probe] .empty reports emptiness
 `.empty` MUST yield whether its receiver is empty. On a value that cannot be empty, it MUST halt

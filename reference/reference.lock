@@ -17,11 +17,13 @@ annotation-access.no-params 3d47ace54fa0
 annotation-access.non-function eebed6b904cb
 annotation-access.presence 39e8aad16b17
 annotation-access.presence-other fcf1d3efb0bf
+annotation-access.presence-type 60adfc1e5f40
 annotation-access.read a43dfcdf513c
 annotation.attach 31bfd3e68c4d
 annotation.inert 085a07fc0f22
 annotation.key fbb35a86fb42
 annotation.limit-in-call 7562e390efe5
+annotation.limit-target b873593c83c7
 annotation.newline bb47c3af6468
 annotation.positions 87659aeb21af
 annotation.repeat-key baba8a6ebf2f
@@ -47,11 +49,14 @@ arithmetic.basic 4a55e674bb40
 arithmetic.modulo 1b58a8a0b30b
 arithmetic.negate 6ecbec03f899
 arithmetic.number-only c6c5c30245a2
+assert 90952fe832e6 assert.message-string@a54418ecae1a
 assert.bool 5a7e8e9cfc46
 assert.dollar 191bc4e9bb97
 assert.fail 8b58b422606f
+assert.message-string a54418ecae1a
 assert.non-catchable 6a005e13d63e halt.non-catchable@8eb8c26644b7
 assert.pass f9943a52d133
+assertion 51016c46165b assertion.trailing-bracket@1d39d1f1d89d
 assertion.any c486fea6b8eb
 assertion.bare-fn ddccb3b2a613
 assertion.bare-kind ce7953cbeae7
@@ -67,9 +72,10 @@ assertion.pass 1a0a1da3896c
 assertion.pipe-target 1fa5fedc33b4
 assertion.position 2e7c23efe386
 assertion.short-form 7918b0e30fad
+assertion.trailing-bracket 1d39d1f1d89d
 assertion.unchanged d5063326e3a7
 assertion.variable fed79d94d6d4 type-form.unknown-name@f737b9a5e716 type-value.variable-halt@c06892807f3b
-atom 7fbf3ef26194 equality.atom@505ad5a65ec2 equality.closed-set@8173ab218988 equality.no-overlap@39f213f599cf
+atom 7fbf3ef26194 equality.atom@505ad5a65ec2 equality.closed-set@5e55bbda5266 equality.no-overlap@39f213f599cf
 atom.comment ba74cf5b3c40
 atom.free 19d891531ef9
 atom.from-other edc545f4af24
@@ -88,6 +94,7 @@ batch 54995e45ab40 construct-options.timeout-fixed-duration@7407da20a63c slicing
 batch.chunks 196c6a779b8d
 batch.drop-partial 543acebdba8a
 batch.idle-flush dc1f397b4e67 time-domain.arrival@b3b9323e0554
+batch.idle-zero f5ece3f1e50a
 batch.option-types 79c19f912817
 batch.options-kind 593f400bb70a
 batch.size b57b00492112
@@ -109,12 +116,15 @@ bool.unordered 3b55c75110e5
 break.function c11f697fb59f break.nested@de79f3da488d break.seq@e47b3a30461b
 break.loop 77f3c77a4528
 break.nested de79f3da488d
+break.no-dollar a8a707a703af
 break.not-halt ec05571e1ef0
 break.other-operators 8614ac07ec34
-break.return-body 23c89e6d85e2 statement.return@231d6a34b48f
+break.return-body 4076c4dd9ff9 code-block.construct@70936e7ddf4a statement.return@231d6a34b48f
 break.return-each 14a36a5597f3
 break.seq e47b3a30461b
 break.unsupported 2ea2eb802674
+break.yield 7d0d9eb0597e
+break.yield-outside d04682de1bde
 call-depth 36f19edba939 call-depth.in-flight@111bca8471d3 call-depth.nesting@b5fdf6565224 code-block.head@50fc507875b8 fan.concurrency@da9c8948cfa0
 call-depth.host-setting 56968a614ca1 call-depth.in-flight@111bca8471d3 call-depth.nesting@b5fdf6565224
 call-depth.in-flight 111bca8471d3
@@ -133,9 +143,9 @@ carried-type.carriage-declared 51fe73f313a0
 carried-type.carriage-param 06dc230524de
 carried-type.computed 4ced6eaf503b
 carried-type.declared-probe c9ee9203f193
-carried-type.destruct d3d4b65befe2 carried-type.element@708e75eb72f7
+carried-type.destruct d3d4b65befe2 carried-type.element@dd112fc950aa
 carried-type.effective-probe da1ca7bbf1a7
-carried-type.element 708e75eb72f7
+carried-type.element dd112fc950aa
 carried-type.entry 9380da07c927
 carried-type.equality e57cad672ddc
 carried-type.fallback 9a18ebc2b806
@@ -150,12 +160,12 @@ chain.call b33957d3485b
 chain.empty cdf06bf559e7
 chain.function-type fbf5c17f36ce invocation.type@3b9d5f0b7e24
 chain.list 0a9238b26fcf
-code-block 6375db37ee9d break.return-body@23c89e6d85e2 dispatch.block@eea8f694c93e dispatch.block-held@88a79ab26f9d dispatch.block-list@1e9e1042a47d dispatch.fn@a115a855126a fn.bare-literal@da926d363944 fn.block-outer@d1fc49ffe0c9 fn.block-type@52e90c07026e pipe.uses-value@b0a557eb924b statement.result@4c84cfa0816c
+code-block 3b455d8f2e41 break.return-body@4076c4dd9ff9 dispatch.block@eea8f694c93e dispatch.block-held@88a79ab26f9d dispatch.block-list@1e9e1042a47d dispatch.fn@a115a855126a fn.bare-literal@da926d363944 fn.block-outer@d1fc49ffe0c9 fn.block-type@52e90c07026e pipe.uses-value@b0a557eb924b statement.result@4c84cfa0816c
 code-block.access 3a85d15f615c
 code-block.access-call c12e386936fe code-block.access@3a85d15f615c
 code-block.access-target 3681f2360105
-code-block.assert adcd030a8f58 assertion.mismatch@9dc0075657b2 assertion.pass@1a0a1da3896c
-code-block.assert-construct 90d23d3203a9
+code-block.assert a4a5aa7c9888 assertion.mismatch@9dc0075657b2 assertion.pass@1a0a1da3896c
+code-block.assert-construct 3f94904cb6f9
 code-block.assert-scope cf3fccd7bc92
 code-block.check 7405304063e8
 code-block.construct 70936e7ddf4a
@@ -185,7 +195,7 @@ construct-options 57e2de8c1433 construct-options.literal-bound@77e40601f298 cons
 construct-options.dict d1b7a83760a9
 construct-options.literal-bound 77e40601f298
 construct-options.named 296cd5a12e99
-construct-options.none a35d47116b66
+construct-options.none 0114f6bc6e14 construct-options.timeout-context@0c51eabc354d
 construct-options.order 9e0fa90d515e
 construct-options.parens b2044d7d107a
 construct-options.space 27a60210ba21
@@ -217,22 +227,28 @@ conversion.missing f98bb007434c
 conversion.no-signature b899c99c7c8b
 conversion.no-string-form d673fef041e6 interpolation.printed@fdb3073b6dba
 conversion.no-string-nested c8125a4057fe interpolation.printed@fdb3073b6dba
+conversion.no-string-stream 502561f6fb26 interpolation.printed@fdb3073b6dba
 conversion.no-string-time a74630140808 string.from-datetime@976dba66f8fe string.from-duration@b53d038ff9af
 conversion.no-string-vector bc4a6c616350 interpolation.printed@fdb3073b6dba
 conversion.ordered-dict 519188d5b030
 conversion.pipe b31bebe73638 assertion.unchanged@d5063326e3a7
 conversion.scalar 29df636781c0 atom.from-string@013a2d860f57 atom.to-string@a4a3cd7d5805 bool.from-number@afce697c38d8 bool.from-string@387862b2c2a8 duration.from-pipe@ff6f18a13f0c number.from-bool@6305e49e7045 number.from-string@1d7ed899cb56 number.from-string-fail@56311bb2eeec string.from-bool@a2d54837dbaf string.from-collection@4778d11e7f7a string.from-duration@b53d038ff9af string.from-number@aa4ac6bcf48e
+conversion.string-time 9864ee94cf23 string.from-collection@4778d11e7f7a
 conversion.union 54ab9e756b9c
+conversion.union-fill 2402a32cfc80 defaults.hydration-tie@30b8fe06af36 defaults.hydration-union@8d0580dfa977
 conversion.union-miss c03b5c05b4a3
 conversion.variable bbc49579c9e7
 cycle 51fb0a69754d invocation.excess@adc4936056b0 iteration.expansion@a19b6b147ac0 slicing.sources@15e39565f290
+cycle.element-reads 4304a725a7b8
 cycle.empty b0baf9a5a1ac
 cycle.repeat 2df5604bab94
 datetime 7fe2931fceb4 equality.no-overlap@39f213f599cf
 datetime-calendar 39f17712e528 datetime.iso.offset-range@154ba5ff893b invocation.type@3b9d5f0b7e24
 datetime-calendar.gregorian 494c40465873 value-size.datetime@c459bdc1358c
+datetime-calendar.host-offset ecdec1016087
 datetime-calendar.offset 467fa08b993b value-size.datetime@c459bdc1358c
 datetime-calendar.offset-default b1bc9a230862
+datetime-calendar.offset-valid 204741499478 value-size.datetime@c459bdc1358c
 datetime-calendar.year-text 2d299a2a82c9
 datetime.add 2db40b623e97 value-size.datetime@c459bdc1358c
 datetime.add.months 9c15bff1825c duration.value@27f61a90f6a3
@@ -251,14 +267,15 @@ datetime.from-components 29c34903de70
 datetime.from-date f4ab145d2418
 datetime.from-naive 53640fea61f7
 datetime.from-offset a12741348eff
-datetime.from-string 42e93c9ee7f7
+datetime.from-pipe 8b2755943625 datetime.invalid@af949bb11497
+datetime.from-string 2076cba22633
 datetime.from-unix cdea25c8280e
 datetime.ge 74855a7e4cb4 datetime.no-arithmetic@1d96a4928f74
 datetime.ge.operator 4b3112090f32 datetime.no-arithmetic@1d96a4928f74 datetime.ordering@29064f640869
 datetime.gt 63a8a3dc8386 datetime.no-arithmetic@1d96a4928f74
 datetime.gt.operator 4c8af2de52fa datetime.no-arithmetic@1d96a4928f74 datetime.ordering@29064f640869
 datetime.hour.utc ed2493cbf1d7
-datetime.invalid d1a38eeda7e6
+datetime.invalid af949bb11497 datetime.from-string@2076cba22633
 datetime.iso 521021b392aa datetime.print@df9f683980b7 invocation.type@3b9d5f0b7e24
 datetime.iso.format c67ac09830cf datetime-calendar.offset@467fa08b993b datetime-calendar.year-text@2d299a2a82c9
 datetime.iso.millis 0dff4e90eb8a
@@ -282,6 +299,7 @@ datetime.minute.utc 08ef4f2e98d2
 datetime.missing-field 13891796934c
 datetime.month.utc b6c24f615e44
 datetime.ms.utc 3f5d432646f5
+datetime.negative-zero 86f444eff29e
 datetime.no-argument bb4034fe476e
 datetime.no-arithmetic 1d96a4928f74
 datetime.one-form dc361496f2b3
@@ -321,7 +339,7 @@ declaration.unspecified 5f4c3ab13a85
 declaration.written bd3669fb6801
 defaults bd88e26d6a9a tuple.default-trailing@c10bb8a9f820
 defaults.arg-hydrate 54df009dbca2
-defaults.element 2682cbf6ba4d
+defaults.element 26d0aaa7fa5a
 defaults.equality 59da62824e1e
 defaults.fill 1c3e396558aa assertion.unchanged@d5063326e3a7
 defaults.hydrated-type 7e897e168814
@@ -358,8 +376,8 @@ dict-literal.key-multi 99d579ef5d0e
 dict.bare 4a06680ac2db dict.key-duplicate@b6d0d4b31a32 dict.key-string@e24f644a5bdc list.bare@37dca8616609
 dict.empty-parens c8b91cfc3a0e
 dict.entries acca06da370f code-block.non-selecting@e02513284f66
-dict.entries-type 1694a66fcd0a
-dict.entries.order 0314cafc0224 dict.entries-type@1694a66fcd0a iteration.dict@574e84e3af53
+dict.entries-type 4dcae2c6e425 inference.union-element@8eeac61a0bfd
+dict.entries.order 0314cafc0224 dict.entries-type@4dcae2c6e425 iteration.dict@574e84e3af53
 dict.field-default 2d46c2d66ea8
 dict.field-equality 59a0c468bdd0
 dict.field-inner cd37b043f41b
@@ -381,6 +399,7 @@ dict.len.count 5c1514b3bc79
 dict.no-order 9806be8e66e9
 dict.no-outer 62f0b3f59f69
 dict.no-uniform bcc2baecc3e4
+dict.reserved-field 7ca72d9e6d79
 dict.type-key-duplicate 15dacb9fbd88
 dict.value-print d57857f13b69
 dict.values 8785b45ce6cb code-block.non-selecting@e02513284f66 inference.union-element@8eeac61a0bfd
@@ -391,6 +410,7 @@ dispatch.block-list 1e9e1042a47d
 dispatch.block-literal c42861d95d4a
 dispatch.empty-path 2af702fe9577
 dispatch.fn a115a855126a selection.property@a2c17ab01fb9
+dispatch.fn-uncalled cf6359290370
 dispatch.map-block a1b02dbb9d77
 dispatch.miss-message fa10b117b81a
 dispatch.multi-key f319180e4904
@@ -448,15 +468,17 @@ duration.years 9867c2f5c9ca
 duration.zero.value 32c8e47da975
 enumerate 1934adeadd77 code-block.non-selecting@e02513284f66 defaults.param-required@94b94909db07 invocation.excess@adc4936056b0 invocation.type@3b9d5f0b7e24 pipe.call-operand@3a33d5a45012
 enumerate.dict dc7046822fc8 iteration.dict@574e84e3af53
+enumerate.keyed 3727802431bc iteration.ordered@dbafe7a1811b map.order@1fdf622ec116
 enumerate.list 17ef79dbc0bf
+enumerate.sequence f69230e96b25
 equality 0bf7e8e2a0ec carried-type.equality@e57cad672ddc
 equality.atom 505ad5a65ec2
-equality.closed-set 8173ab218988 structural-typing.overlap-literal@ab0a5013ddfd
+equality.closed-set 5e55bbda5266 structural-typing.overlap-literal@ab0a5013ddfd
 equality.content 654a7056b375
-equality.function 780a229ffda3
+equality.function 343724afd543
 equality.iterator a0f36496ba8b
 equality.keyed d85d782acb49
-equality.kind 65342655309f equality.no-overlap@39f213f599cf
+equality.kind 90e3eda0eaf0 assertion.any@c486fea6b8eb equality.no-overlap@39f213f599cf
 equality.membership 1c4703573aa1
 equality.methods de4fddba65e2
 equality.nested 25b9a608b7d8
@@ -508,9 +530,11 @@ fan.result 7454c4d8b804
 filter e36ebf4e9d8c break.unsupported@2ea2eb802674 fan.concurrent@b60dacd43a31
 filter.bool 268fa5f27adf
 filter.element 9fc7495950e6
+filter.invalid b66d63e9b379 invalid-value.access@6b0c47fbf977
 filter.keep 4dfefc2f4747
 filter.map e33e5b705bac
 filter.options 9d8d2a71a7be fan.concurrency@da9c8948cfa0 fan.options-dict@6932795c473b fan.options-number@e1eb0f26d539 fan.options-positive@c5ec919ab770 fan.options-unknown@de8f23d23359
+fn 96b5c066e164 fn.empty-body@f62795b88895
 fn.bare c9f7a5dead8c
 fn.bare-literal da926d363944
 fn.block-check 4369a2fff0e4
@@ -521,6 +545,7 @@ fn.block-reads-pipe 6a6a984fb1a0
 fn.block-type 52e90c07026e
 fn.default-any 2d0f2ff24d9e
 fn.empty c49f1cdccf0d
+fn.empty-body f62795b88895
 fn.equality 92e467864033
 fn.inner-empty f593aa656d1e
 fn.inner-named 69c414fd83c9
@@ -544,6 +569,7 @@ fn.value 663ed76812c6
 fold 71beca5cc412 acc.result@0d21f65369ea break.unsupported@2ea2eb802674
 fold.accumulator e19bdd8e9418
 fold.arity cb3ad938d3ab
+fold.element-reads 36c9bf5e3b26
 fold.order 5265485c3760
 fold.result a5af7216b700
 fold.seed-required ce6ea3aae1d0
@@ -579,8 +605,9 @@ halt.parse 6d138afba141
 halt.probe-rule aae761a1ca84
 halt.signals 8be052dc02e2
 halt.table f8ef9cf52762
-halt.world-failure 9a17efa3732a
+halt.world-failure dbac494f6818 json.unsupported@8168ed89e1e1 regex.invalid@03f55fa85ba6
 host-timeout 114beb35e610 construct-options.timeout-total-expiry@591c1e9bdfd7 guard.catch@bf78f704cbc6 host-timeout.expiry@21b410386383
+host-timeout.built-in 9bb032b7340c host-timeout.expiry@21b410386383
 host-timeout.expiry 21b410386383
 host-timeout.script-function 93b9ca8e330d
 host-timeout.unset f5be937bfafe
@@ -628,7 +655,7 @@ introspection.defaults d73456d0a7d7
 introspection.defaults-halt 543634c5ed10
 introspection.defaults-leaf 88933d693ff1
 introspection.defaults-tuple 0e452d44afa7
-introspection.fallback 9c9b3e65af7d
+introspection.fallback 78db65bcb9a8 selection.default-last-step@bd0009760a8c
 introspection.inner e30db587ed95 fn.inner-type@1181c9f16830 union.canonical-order@f8185ab53429
 introspection.leaf c3102e0c1886
 introspection.literal-member cb977198d60f
@@ -643,6 +670,8 @@ invalid-value 4db11b845c80 error-code.status@6c04aa70d1af halt.catchable@929ad61
 invalid-value.access 6b0c47fbf977
 invalid-value.collection b164fa8d8e42
 invalid-value.hold 57118413b4f8
+invalid-value.host-code fb375954e2be
+invalid-value.host-throw 5f61c4bfaee3
 invalid-value.interpolate c5addb31436e
 invalid-value.map 0cf8609c4ce9
 invalid-value.origin f59e88d4cf82
@@ -650,7 +679,10 @@ invalid-value.probe 024c35ff18e2
 invalid-value.status 7d727ece29c6
 invalid-value.trace-access ce4f15dc4b3b
 invalid-value.trace-catch 297e7f66a14b
+invalid-value.trace-kind 82faaf02fcce
+invalid-value.trace-name 28b1fdca175b
 invalid-value.trace-order 53e4a23c153b
+invalid-value.unknown-field e6b22d5d95cc
 invalid-value.valid-status 413a1a114f6b
 invocation f9fc60ad111f defaults.param@4bd0a3bd35c5 defaults.param-required@94b94909db07 halt.non-catchable@8eb8c26644b7 keyword.other@11d39ac6f7d5 pipe.call-operand@3a33d5a45012 pipe.script-operand@6cce33562a21 scope.child@fb0f345c5707 scope.late-binding@80ad28cdc782 selection.property@a2c17ab01fb9 spread.arg-dict@60818904593b spread.arg-tuple@ca06a765a105
 invocation.arguments-first 506b39f747fd
@@ -659,7 +691,10 @@ invocation.before-body 248c16d5ba59
 invocation.excess adc4936056b0
 invocation.no-named 582e5e355d4d
 invocation.no-self-binding 7b59d21fdf8b
+invocation.not-function 51244897e4da
 invocation.positional 95d22ed507e2
+invocation.selected-pipe 2061f27eae25 pipe.call-dollar@1e84710e8b4d pipe.script-operand@6cce33562a21
+invocation.selected-spread 0f27a694e97c spread.one-argument@e60c846f1c3a
 invocation.type 3b9d5f0b7e24
 iterate a06fa15e1951 break.other-operators@8614ac07ec34 iteration.arity-single@34913319a6c3 iteration.expansion@a19b6b147ac0 iteration.halt@2165d687a3ac pipe.call-operand@3a33d5a45012
 iterate.function-type a02179a8f485 invocation.type@3b9d5f0b7e24
@@ -682,16 +717,24 @@ iteration.limit-first 2a445247e46c
 iteration.list b614df3f4a13
 iteration.ordered dbafe7a1811b
 iteration.other-source 5708ff8211d4
-iteration.sequential-limit f2ab28bfb904
+iteration.sequential-limit 044c86ce226b
 iteration.source-kinds 3049616c8e6f
 iteration.stream 6f2c2ae58f1d value.stream@840cdafa18cd
 iteration.string 89b1c92e7911
 iteration.tuple d651f9b75b66
+iterator 215279ccfd6b equality.iterator@a0f36496ba8b iteration.iterator@2d350f2e9dbe vacancy.empty@7af973a25353
+iterator.done 31c978ef53c1
+iterator.next 87f8738966d8
+iterator.next-function 7090985b4dcf
+iterator.value 368b5e9267c5
+iterator.value-done 37a3672398a0
 json 5e3bc23b5af6 defaults.param-required@94b94909db07 invocation.excess@adc4936056b0 json.unsupported@8168ed89e1e1 pipe.call-operand@3a33d5a45012
 json.bool 3ebd3aa7bbaa
 json.dict 19fee27a8ba9
 json.held-block 3ade1a0b1200 code-block.non-selecting@e02513284f66
+json.key-order 9dc5d8167c9a iteration.dict@574e84e3af53
 json.list 6de986ece090
+json.nested-scalar 676934250d65
 json.number 185754c1a07b number.print@48a1ee322f61 number.print-exponent@bbcacfa268f6
 json.string 4eb218fe1954
 json.text e62e37b8f642
@@ -734,7 +777,7 @@ list.unspecified 546466e216ff
 list.value-print 76033699edff
 log de084c1cc447 code-block.non-selecting@e02513284f66 defaults.param-required@94b94909db07 invocation.excess@adc4936056b0 pipe.call-operand@3a33d5a45012
 log.immediate dba8191c9880
-log.text 6e9778c2c735 interpolation.printed@fdb3073b6dba interpolation.string@00f9ba88f50f
+log.text f91e72231908 interpolation.printed@fdb3073b6dba interpolation.string@00f9ba88f50f
 log.value dcc95ccdd6b0
 logical f2236875f493 bool.no-truthiness@c07f38cffcdd
 logical.and 2db8f2af116a
@@ -803,7 +846,7 @@ method.no-parens 0e228280381b
 method.no-spread ab65d95e7b24
 method.receiver 3d9b0a69246b pipe.method@827cfdd62591
 method.unknown 2cbd5ef5cdac
-method.wrong-kind b7e4e1a3a243
+method.wrong-kind e3311aed25eb
 nesting-depth 9e9eb102450b nesting-depth.reject@9e74cc8277cf
 nesting-depth.limit 5bb07d4c25e2
 nesting-depth.reject 9e74cc8277cf halt.parse@6d138afba141
@@ -854,7 +897,7 @@ operator.precedence 0cc5008ea7a5
 ordered 07fc970c6b87 structural-typing.bare-ordered@194efa7a1fef structural-typing.exact-position@cb3617c378f1 type-form.unknown-name@f737b9a5e716 type-value.variable-halt@c06892807f3b
 ordered.empty-parens dee46359e906
 ordered.entries 838c0f07cf9f code-block.non-selecting@e02513284f66
-ordered.entries.order 4e39c64e6e02 dict.entries-type@1694a66fcd0a iteration.ordered@dbafe7a1811b
+ordered.entries.order 4e39c64e6e02 dict.entries-type@4dcae2c6e425 iteration.ordered@dbafe7a1811b
 ordered.field-inner 9b3eea08a977
 ordered.field-print 803005b1b1ef
 ordered.fields bbdc190c0dd6
@@ -871,15 +914,18 @@ ordered.not-dict efe035f5b624
 ordered.order 357de38d6895
 ordered.values 1e7c354b4869 code-block.non-selecting@e02513284f66 inference.union-element@8eeac61a0bfd
 ordered.values.order 39a211102379 iteration.ordered@dbafe7a1811b
-pass 2e3e00a889bb construct-options.dict@d1b7a83760a9 construct-options.parens@b2044d7d107a
-pass.async 71b97f7c7f40
+pass 867d8572b223 construct-options.dict@d1b7a83760a9 construct-options.parens@b2044d7d107a pass.empty-body@7ab1e7ef7831
+pass.async 31b1b263ca98
 pass.body cf196fd31151
-pass.halts 0d9009ce6827
+pass.empty-body 7ab1e7ef7831
+pass.halts 87f42d59b183
 pass.identity daaa2d6b9355
 pass.ignore 8ad8770f2b06
 pass.target-body 03087cb442a9
 pipe faaad1e8e067 conditional.piped@933b1fa68341 loop.seed@ece9a46ff7a0
+pipe-target.call-suffix f70946296898
 pipe-target.invoke 139b1a2ca846
+pipe-target.keyed-literal 74abd6b7da8d dispatch.ordered@3922f001c122 dispatch.tuple@2908349a89b3
 pipe-target.method-head 7b1cdab383dd
 pipe-target.no-minus 6a0b8318d3d6
 pipe-target.postfix e1ad01f14b99
@@ -921,8 +967,10 @@ retry.guard f0791b01e0d5
 retry.not-target ed7525e992c2
 retry.success b3ed4a875ec6
 retry.trace 53e7ac030c4d invalid-value.trace-catch@297e7f66a14b
+sample.first-interval f525bec4f218
 sample.interval c9743271705c time-domain.arrival@b3b9323e0554
 sample.last dcc7fb1157e3
+sample.zero 1b8b41a42e67
 scope 98320569dcef capture.rebind@d0ae2424696b loop.accumulate@7080c69b7e01 scope.no-rebind@0a3a0e588524
 scope.child fb0f345c5707
 scope.closure de41448c0bbd
@@ -933,16 +981,17 @@ scope.lexical 0bac241b5ec4
 scope.no-leak 71d815d76646
 scope.no-rebind 0a3a0e588524
 scope.parameter dd958f3cbfa5
+scope.parameter-rebind 7e4a3f847c29 capture.rebind@d0ae2424696b
 scope.read-outer 34cc09dd4252
 scope.recursion 2c74c0bb9aee
 scope.siblings b9765c9736cc
-selection 68aeaab03f1a carried-type.element@708e75eb72f7
+selection 68aeaab03f1a carried-type.element@dd112fc950aa
 selection.at 7ee8cd577174
 selection.bracket-default e8f2ed920b52 selection.key-no-mask@95ef94de5628 selection.key-type@29d9a1316d3a selection.map-default@a5157f804a91
 selection.computed 173483f7594b
 selection.default 40b9bbb857e8
 selection.default-last-step bd0009760a8c selection.key-no-mask@95ef94de5628
-selection.forms 1f1b2ebc0806
+selection.forms f135460a16f0
 selection.index-integer c6a1fc84549e
 selection.index-type 299ce26a41f9
 selection.key-no-mask 95ef94de5628
@@ -1003,27 +1052,31 @@ sort.incomparable f026ff930d01
 sort.key-callable 0c230a881f88
 sort.key-fn c7f037af6928
 sort.map 428e36e274ca map.iteration@2ea6aa6f3b16
+sort.no-order 4d75323eb633
+sort.options 0c37c201d9b2 fan.concurrency@da9c8948cfa0 fan.options-dict@6932795c473b fan.options-number@e1eb0f26d539 fan.options-positive@c5ec919ab770 fan.options-unknown@de8f23d23359
 sort.ordered-source debcf2259409 sort.dict@abbf3f2fa53e
 sort.stable fbea85ff9a18
 sort.temporal ab975c17dcb6 datetime.ordering@29064f640869 duration.ordering@ad0a26752d18 duration.ordering-disagree@2e306e152793
 sort.to-list 90ec9e8ab5af iteration.string@89b1c92e7911
 sort.vacant-key 80736937d5a9
-source-text b1d52407de14 source-text.bom-elsewhere@f17bc9bc5fdf source-text.charset@3d61ec59b868 statement.continuation@64a317c3fb8c string.single-line@4d4b9d77b5eb whitespace.blank@2e7dced23e0c
+source-text 46be612c0bb3 source-text.bom-elsewhere@f17bc9bc5fdf source-text.charset@3d61ec59b868 source-text.lone-return@f581b51243d2 statement.continuation@64a317c3fb8c string.single-line@4d4b9d77b5eb whitespace.blank@2e7dced23e0c
 source-text.bom 001bee70e496
 source-text.bom-elsewhere f17bc9bc5fdf
 source-text.charset 3d61ec59b868
 source-text.free-text e2c72af9a492
 source-text.line-end 3ddb381ffede
+source-text.lone-return f581b51243d2
 spread ed95d4813db8 map.no-spread@325cc72c6508
 spread.arg-dict 60818904593b
 spread.arg-ordered a60effbc023a
 spread.arg-other 265a1a1c71e1
 spread.arg-positional 8d42dd030662
+spread.arg-positional-first 736cd5afa55c
 spread.arg-tuple ca06a765a105
 spread.dict d0646332a6f3
 spread.dict-later dca48d858dcd
+spread.list-infer 0784c4432eb2 inference.literal-union@4b9f058d4366
 spread.list-source 5e7a131717ad
-spread.list-uniform 0fe0b7347088
 spread.one-argument e60c846f1c3a
 spread.operand c72f7d9eace7
 spread.piped 8148896d97d1
@@ -1037,15 +1090,19 @@ statement.block-dollar 35d308739644
 statement.continuation 64a317c3fb8c
 statement.empty becdea941ba2
 statement.leading-bracket 9ca93a8be55d
+statement.leading-form 3a71c155c3e0
+statement.leading-inside c7158c32c922 statement.leading-operator@a7ccbe804d60
 statement.leading-operator a7ccbe804d60
 statement.no-carry 4dadd2889ba7
 statement.order 98a74d8dbe9c
 statement.result 4c84cfa0816c
 statement.return 231d6a34b48f
 statement.same-line 8f05b22c7bb9
+statement.trailing-form f0cf6dacc1ce
 statement.trailing-operator 2500dddd9eaf
 statement.variables f7af6b5ed81e
 stop-when 0da7735916b0 break.other-operators@8614ac07ec34 iteration.arity-single@34913319a6c3 slicing.predicate-bool@17632aaf12df slicing.sources@15e39565f290 slicing.to-list@8325187ed509
+stop-when.element-reads a94801d86213
 stop-when.function-type 0c79e737cf50 invocation.type@3b9d5f0b7e24
 stop-when.no-match e44f759fd026
 stop-when.once 3e5150c103bc
@@ -1056,6 +1113,7 @@ stream.chunk 6198ae79278a
 stream.equality e4151d863b72
 stream.inner f8518bceccc5
 stream.no-conversion 2370eda89c72
+stream.one-argument 83ce91cc3bd8
 stream.outer 7be70875c978
 stream.position a7de75169539
 stream.print e93e733ddbe5
@@ -1086,6 +1144,7 @@ string.first.iterator 6b757815a1dc iteration.string@89b1c92e7911
 string.from-bool a2d54837dbaf
 string.from-collection 4778d11e7f7a conversion.no-string-nested@c8125a4057fe conversion.no-string-time@a74630140808 conversion.no-string-vector@bc4a6c616350
 string.from-datetime 976dba66f8fe
+string.from-datetime-text 8509c41263f5 datetime.print@df9f683980b7
 string.from-duration b53d038ff9af duration.print@24e5b6c7874c
 string.from-number aa4ac6bcf48e
 string.ge 46d8e4eb1ce7 string.cross-order@1ee5c4b8186e
@@ -1176,13 +1235,15 @@ throttle.zero 72f679cf3d03
 time-domain 8c8c17e44ee4 construct-options.timeout-fixed-duration@7407da20a63c invocation.type@3b9d5f0b7e24 iteration.expansion@a19b6b147ac0 iteration.stream@6f2c2ae58f1d pipe.call-operand@3a33d5a45012
 time-domain.arrival b3b9323e0554
 time-domain.empty 0ef7ff586c41
+time-domain.host-clock 9d148d0d2567
 time-domain.sources 0ac0d6066de2
 time-domain.subsequence 3a29b5d6c2f7
-token 92bf5ff3960b token.longest@587be0ba712e token.removed-sigil@fe4bc9eb9f7f token.split@1dd82dcb8ba4 token.stray-closer@53705d99f299
+token 7dc36c85e075 token.longest@587be0ba712e token.removed-sigil@fe4bc9eb9f7f token.split@1dd82dcb8ba4 token.stray-closer@53705d99f299 token.unclosed@1c0aa8adab59
 token.longest 587be0ba712e
 token.removed-sigil fe4bc9eb9f7f
 token.split 1dd82dcb8ba4
 token.stray-closer 53705d99f299
+token.unclosed 1c0aa8adab59
 tuple 8d68d4be46ed defaults.type-match@b099e1f33efb type-form.unknown-name@f737b9a5e716 type-value.variable-halt@c06892807f3b
 tuple.any-position 6a86bee75040
 tuple.bare ffddbd638c71
@@ -1191,6 +1252,7 @@ tuple.equality 64729ee2cb20
 tuple.inner b776a092093d
 tuple.len 073a01e4c74f
 tuple.no-outer d8b4910fd70c
+tuple.no-slot-order a83e1515117b
 tuple.no-uniform df1522a0607b
 tuple.not-list 919afe9ff7a9
 tuple.omitted-default 8751d4355571
@@ -1201,9 +1263,10 @@ tuple.positions bb00e8c41af5
 tuple.print b092b90502af
 tuple.unnamed 9aacc5fdf173
 tuple.unspecified 171dd6d58c4c
-type-form.argument-literal 81838b46aa46
+type-form.argument-literal de42830921d7
 type-form.name cc6585b990ac
 type-form.scalar-outer a3ebed516617
+type-form.scalar-parens 4c77a6a5a778
 type-form.slots cc274f2a4aab
 type-form.uniform e59801d69670
 type-form.unknown-name f737b9a5e716
@@ -1257,9 +1320,11 @@ union.position 103f75cebc9d
 union.reduce 0b805993ab3d
 union.single bb75e3563574
 union.variable 82407cbfe409
+use 671526e0cfc0 use.static-malformed@418a7a4dc9a6
 use.adjacent c8bb82d1cbb7
 use.cycle d1891cf82b4d
 use.each-time b41b41e7fcaf
+use.empty-resource ababa5ee9cbf
 use.id-kind 34e9f01a0f3e
 use.id-value fe8cdfdea67c
 use.member-cap 84a8f0a9af3d
@@ -1270,11 +1335,12 @@ use.resolver-failure 459c278f3614
 use.scheme 413764867770
 use.source 181e9efd02b6
 use.source-dollar 0525ba22f867
-use.static-id 6a1e1b1fbabc
+use.static-id e679c123fe6d
+use.static-malformed 418a7a4dc9a6 use.static-id@e679c123fe6d
 use.type 2ce99c38a8af
 use.value 36f7a7b25185
 vacancy 65b0e218fce5 carried-type.fallback@9a18ebc2b806 conditional.bool@e166d29a4597
-vacancy.empty 27f4cb6477e2
+vacancy.empty 7af973a25353
 vacancy.empty-probe 0604f14c1ffc
 vacancy.fallback a8ddb8c219f9
 vacancy.missing 037dd8f22fe9 selection.default@40b9bbb857e8 selection.default-last-step@bd0009760a8c
@@ -1286,8 +1352,8 @@ value-size.string 14bc76ba9599
 value.always 04f8d3b96b4e
 value.host-null 2d2c6edb085d
 value.immutable a8e731b73aa7
-value.kinds 6a08eff164f4
-value.no-alias 6913672db6e8
+value.kinds d3f71a1fed51
+value.no-alias 61b079ce31bb scope.late-binding@80ad28cdc782
 value.no-null a9093d28f071
 value.stream 840cdafa18cd
 value.valid-invalid be3776ad109d
@@ -1302,6 +1368,7 @@ variable.sigil fe7d31c54f54
 variable.undefined 85bf0064e8ab
 vector-operand.dimensions f732ab34c148
 vector-operand.model e8a15d159f76
+vector-operand.non-empty 80c2377650ca
 vector-operand.type a3eaca1df025
 vector.dimensions.count b4966146fe3c
 vector.distance bfd67419892e vector-operand.dimensions@f732ab34c148 vector-operand.type@a3eaca1df025

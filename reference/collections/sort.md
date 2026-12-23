@@ -3,7 +3,7 @@ id: sort
 title: sort
 status: normative
 since: 0.24.0
-issues: []
+issues: [736, 744]
 grammar: []
 errors: [INVALID_INPUT, RILL-R002, RILL-R010, TYPE_MISMATCH]
 depends: [iteration, duration, datetime]
@@ -48,11 +48,19 @@ r[sort.incomparable] Any other pair of keys halts
 Comparing two keys of different types, two bools, two atoms, two lists, two dicts, or tuples of
 different lengths MUST halt with `#TYPE_MISMATCH`.
 
+r[sort.no-order] Keys with no order halt RILL-R002 {pending #744}
+Comparing two keys that the ordering operators cannot compare MUST halt with RILL-R002.
+
 r[sort.vacant-key] A vacant key halts
 A `key_fn` result that is vacant MUST halt with `#INVALID_INPUT`.
 
 r[sort.key-callable] key_fn is callable
 A `key_fn` that is not callable MUST halt with `#TYPE_MISMATCH`.
+
+r[sort.options] sort takes fan's options {pending #736}
+`sort(key_fn, options)` MUST accept and check an options dict as `fan` does (`fan.concurrency`,
+`fan.options-dict`, `fan.options-number`, `fan.options-positive`, `fan.options-unknown`). Key calls MAY
+overlap.
 
 r[sort.to-list] A list, tuple, string, iterator, or stream sorts to a list
 `sort` over a list, a tuple, a string, an iterator, or a stream MUST yield a list. A string MUST sort its

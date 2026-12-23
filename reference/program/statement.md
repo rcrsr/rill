@@ -3,9 +3,9 @@ id: statement
 title: Statements
 status: normative
 since: 0.24.0
-issues: []
+issues: [729, 730]
 grammar: [script, statement]
-errors: [RILL-R005, RILL-R043, RILL-P001]
+errors: [RILL-P001, RILL-R005, RILL-R043]
 depends: [notation, halt, whitespace]
 tests: [block-scoping.test.ts, statement-boundaries.test.ts, whitespace-continuations.test.ts]
 ---
@@ -40,6 +40,10 @@ At the top level of a statement, a line that begins with `+`, `*`, `/`, `%`, `==
 `>`, `<=`, `>=`, `&&`, or `??` MUST be rejected with RILL-P001. A line that begins with `-` MUST
 start a new statement.
 
+r[statement.leading-inside] A leading operator inside brackets is rejected {pending #729}
+A line that begins with a binary operator inside `(...)` or `[...]` MUST be rejected with RILL-P001, as
+`statement.leading-operator` states for the top level.
+
 r[statement.leading-bracket] A line starting with a bracket starts a statement
 A line that begins with `[` or `(` MUST start a new statement. It MUST NOT index or call the
 value on the line before. `$l` then `[0]` yields `list[0]`.
@@ -60,6 +64,15 @@ enclosing `$`.
 r[statement.continuation] A leading arrow continues the chain
 A line that begins with `->` or `=>` MUST continue the previous statement's chain with its
 value.
+
+r[statement.trailing-form] A line ending in a member or fallback operator continues {pending #730}
+A line that ends with `??`, `.`, `.?`, or `.!` MUST continue onto the next line, whatever expression
+comes before it.
+
+r[statement.leading-form] A leading member or type form continues the expression {pending #730}
+A line that begins with `.name`, `.^name`, `.?`, `.!`, or `:` MUST continue the expression above it,
+unless that expression ends in a code block or a function literal. After either one, `.name` MUST
+start a new statement, and `:` MUST be rejected with RILL-P001.
 
 r[statement.result] A script or block yields its last statement
 A script and a block MUST yield the value of the last statement they run.
@@ -133,5 +146,4 @@ $
 ## Notes
 
 No guard can enclose a whole script, so RILL-R043 from an empty script is never caught. A line
-that begins with `||` reads the removed `||` function literal and halts RILL-P012. Which
-member, type, and coalescing forms continue across a line ending is unstated: see INCONSISTENCIES.md.
+that begins with `||` reads the removed `||` function literal and halts RILL-P012.

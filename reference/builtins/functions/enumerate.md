@@ -3,7 +3,7 @@ id: enumerate
 title: enumerate
 status: normative
 since: 0.24.0
-issues: []
+issues: [742]
 grammar: []
 errors: [RILL-R001, RILL-R044, RILL-R045, TYPE_MISMATCH]
 depends: [invocation, defaults, pipe, iteration, list, dict, code-block]
@@ -29,6 +29,14 @@ with `i` counting from 0. `enumerate(list[])` MUST yield `list[]`.
 r[enumerate.dict] A dict yields index, key, and value dicts in key order
 `enumerate(d)` on a dict MUST yield one `dict[index: i, key: k, value: v]` per key, in the order
 `iteration.dict` yields keys, with `i` counting from 0. `enumerate(dict[])` MUST yield `list[]`.
+
+r[enumerate.sequence] Other sequences yield index and value dicts {pending #742}
+`enumerate` on a tuple, a string, an iterator, or a stream MUST yield one `dict[index: i, value: v]`
+per element, in the order `iteration` states for that source.
+
+r[enumerate.keyed] An ordered or a map yields index, key, and value dicts {pending #742}
+`enumerate` on an ordered or a map MUST yield one `dict[index: i, key: k, value: v]` per entry, in its
+own iteration order (`iteration.ordered`, `map.order`).
 
 ## Interactions
 

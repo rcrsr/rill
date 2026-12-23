@@ -3,9 +3,9 @@ id: use
 title: use
 status: normative
 since: 0.24.0
-issues: []
+issues: [731]
 grammar: [use-expr, use-id]
-errors: [RILL-P007, RILL-P022, RILL-R002, RILL-R005, RILL-R054, RILL-R055, RILL-R056, RILL-R057, RILL-R058, RILL-R090, TYPE_MISMATCH]
+errors: [RILL-P007, RILL-P020, RILL-P021, RILL-P022, RILL-R002, RILL-R005, RILL-R054, RILL-R055, RILL-R056, RILL-R057, RILL-R058, RILL-R090, TYPE_MISMATCH]
 depends: [pipe, scope]
 tests: [use-expr.test.ts, declarations.test.ts]
 ---
@@ -37,14 +37,23 @@ r[use.adjacent] use touches its bracket
 `use <...>` MUST be rejected with RILL-P007.
 
 r[use.static-id] A static identifier is scheme, colon, and dotted path
-A static identifier MUST be an identifier, a `:`, and one or more identifiers joined by `.`.
-Any other text MUST be rejected with RILL-P022.
+A static identifier MUST be an identifier, a `:`, and one or more identifiers joined by `.`. An
+identifier with no `:` after it MUST be rejected with RILL-P020, and a `:` with nothing after it with
+RILL-P021.
+
+r[use.static-malformed] Other malformed static text halts RILL-P022 {pending #731}
+Any malformed static text that `use.static-id` gives no error of its own MUST be rejected with
+RILL-P022, such as `use<:a>` and `use<host:a.>`. Text the lexer rejects MUST keep its lexer error.
 
 ## Evaluation
 
 r[use.id-value] A variable or computed identifier is a string with a scheme
 A variable or computed identifier MUST evaluate to a string containing `:`. A string without
 one MUST halt with RILL-R058.
+
+r[use.empty-resource] A computed identifier names a resource {pending #731}
+A variable or computed identifier with no text after its first `:` MUST halt with `#INVALID_INPUT`, and
+the resolver MUST NOT be called. Any other resource text MUST reach the resolver unchanged.
 
 r[use.id-kind] A variable or computed identifier that is not a string halts
 A variable or computed identifier that evaluates to a value other than a string MUST halt with
@@ -108,7 +117,9 @@ included.
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
 | A space between `use` and `<` | RILL-P007 | No |
-| A malformed static identifier | RILL-P022 | No |
+| A static identifier has no `:` | RILL-P020 | No |
+| A static identifier has no resource | RILL-P021 | No |
+| Any other malformed static identifier (`use.static-malformed`) | RILL-P022 | No |
 | An identifier that is not a string | RILL-R057 | Yes |
 | An identifier string without `:` | RILL-R058 | Yes |
 | No resolver for the scheme | RILL-R054 | Yes |

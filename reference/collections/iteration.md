@@ -65,8 +65,9 @@ r[iteration.expansion] An iterator or stream past 10,000 elements halts
 Reading an iterator or a stream MUST halt with RILL-R010 when it would yield a 10,001st element.
 
 r[iteration.sequential-limit] seq, fold, and acc call at most 10,000 times
-`seq`, `fold`, and `acc` MUST halt with RILL-R010 when the source holds more than 10,000
-elements, whatever its kind.
+`seq` and `acc` MUST read an iterator or a stream one element at a time, and MUST halt with RILL-R010
+when they need the 10,001st, so an earlier `break` ends them without a halt. `fold` MUST halt with
+RILL-R010 when its source holds more than 10,000 elements.
 
 r[iteration.ceiling] fan, filter, and sort share the 10,000-element ceiling
 `fan`, `filter`, and `sort` MUST halt with RILL-R010 when the source holds more than 10,000

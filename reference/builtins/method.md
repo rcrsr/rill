@@ -41,8 +41,10 @@ r[method.unknown] A name no kind defines halts
 A method name that no value kind defines MUST halt with RILL-R007.
 
 r[method.wrong-kind] A method the receiver's kind lacks halts
-A method that another value kind defines, called on a receiver whose kind does not define it,
-MUST halt with RILL-R003.
+A method that another value kind defines, called on a receiver
+whose kind does not define it, MUST halt with RILL-R003. A scalar, a list, a tuple, a dict, an ordered,
+a map, an iterator, and a stream define `.lt`, `.gt`, `.le`, and `.ge`, which MUST halt as the ordering
+operators do when the operands have no order.
 
 r[method.name-form] The name decides the error in every form {pending #689}
 On a list, a tuple, a map, a scalar, or a function, `v.m`, `v.m()`, and `v -> .m` MUST halt alike:

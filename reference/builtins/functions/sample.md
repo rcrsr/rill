@@ -24,6 +24,12 @@ For a nonzero `d`, `sample(d)` MUST divide the time the source runs into consecu
 length `d` and keep the last chunk that arrives in each (`time-domain.arrival`). An interval in
 which no chunk arrives MUST add nothing.
 
+r[sample.first-interval] The first interval starts at the first arrival {pending #685}
+The first interval MUST start when the first chunk arrives.
+
+r[sample.zero] A zero duration keeps every chunk {pending #685}
+`sample(duration("0ms"))` MUST yield every chunk of the source.
+
 ## Interactions
 
 The sources, the result, and the duration argument are stated in `time-domain`.

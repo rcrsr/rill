@@ -3,9 +3,9 @@ id: break
 title: Break and return
 status: normative
 since: 0.24.0
-issues: [686]
+issues: [686, 701]
 grammar: [chain-terminator]
-errors: [RILL-R002]
+errors: [RILL-P006, RILL-R002]
 depends: [loop]
 tests: [loops.test.ts]
 ---
@@ -25,6 +25,7 @@ chain-terminator = "break" | "return" | "yield" ;
 break           end the loop, with the current $
 v -> break      end the loop, with v
 v -> return     end the body, with v
+v -> yield      emit v as a chunk of the stream function
 ```
 
 ## Evaluation
@@ -49,13 +50,26 @@ passed to an operator is that operator's body (`break.seq`), and a held block is
 r[break.unsupported] break is rejected where nothing can catch it
 `break` inside `fan`, `filter`, or `fold`, or outside any loop, MUST halt with RILL-R002.
 
+r[break.no-dollar] A misplaced break halts before $ is read {pending #701}
+`break` where nothing can catch it MUST halt with RILL-R002 whether or not `$` is bound.
+
+r[break.yield] yield emits a chunk of the enclosing stream function
+`v -> yield` MUST emit `v` as the next chunk of the stream function whose body holds it, from inside a
+block, a loop, or an operator's block argument too, and the body MUST continue.
+
+r[break.yield-outside] yield outside a stream function is rejected
+`yield` in a script, or in a function that does not declare a stream outer, MUST be rejected with
+RILL-P006. A function literal inside a stream function is a function of its own.
+
 r[break.other-operators] break is rejected in the other operator functions
 `break` inside a function passed to `sort`, `start_when`, `stop_when`, or `iterate` MUST halt with
 RILL-R002.
 
 r[break.return-body] return ends the innermost body
-`v -> return` MUST end the innermost code block, function body, or collection operator call
-with `v`. At the top level it ends the script (`statement.return`).
+`v -> return` MUST end the innermost function body, collection operator call, held block, or pipe
+target, head, or parenthesized block with `v`. A construct body (`code-block.construct`) MUST pass it
+on, so `true ? { 1 -> return } ! 2` ends the body around the conditional. At the top level it ends the
+script (`statement.return`).
 
 r[break.return-each] return in an operator function ends one call
 `return` inside a function passed to `seq`, `fan`, or another collection operator MUST end that
@@ -71,6 +85,7 @@ the construct they end.
 |-----------|-------|-----------|
 | `break` in `fan`, `filter`, `fold`, or outside a loop | RILL-R002 | No |
 | `break` in `sort`, `start_when`, `stop_when`, or `iterate` | RILL-R002 | No |
+| `yield` outside a stream function | RILL-P006 | No |
 
 ## Examples
 

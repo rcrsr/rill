@@ -5,7 +5,7 @@ status: normative
 since: 0.24.0
 issues: []
 grammar: []
-errors: [INVALID_INPUT, TYPE_MISMATCH, RILL-P012, RILL-R002, RILL-R003, RILL-R005, RILL-R009]
+errors: [INVALID_INPUT, RILL-P012, RILL-R002, RILL-R003, RILL-R005, RILL-R009, TYPE_MISMATCH]
 depends: [dict, ordered, list, tuple, map, string, carried-type]
 tests: [property-access.test.ts, dynamic-field-access.test.ts, list-dispatch.test.ts, unified-dispatch.test.ts, ordered-access.test.ts, access-halt.test.ts, default-value-operator.test.ts, map-selection.test.ts, map-membership.test.ts]
 ---
@@ -29,7 +29,7 @@ A container MUST accept only the forms its row allows, and dispatch is stated in
 | Container | `.name` | `.$k`, `[sel]` | Dispatch `sel -> $c` |
 |-----------|---------|----------------|----------------------|
 | dict | yes | string key | yes |
-| ordered | yes | string key | yes |
+| ordered | yes | string key or number index | yes |
 | list | no | number index | yes |
 | tuple | no | number index | yes |
 | map | no | key of the map's key type | yes |
@@ -186,8 +186,11 @@ $d[1] ?? 0
 The 0.23.0 forms `$c.(expr)` and `$c.?(expr)` are removed in 0.24.0 (#607). Write `$c[expr]`
 and `$c.?[expr]`.
 
-On 0.23.0 an ordered also selects by number position: `$o[0]`, `$o[-1]`, `$o.(1)`, and `$o.?(0)`
-yields true. A bool selector on an ordered halts RILL-R002.
+A number on an ordered selects by position, as on a list, and a string selects by key. A bool selector
+on an ordered halts RILL-R002.
+
+Until #723 is built, a host function made with `callable(fn, true)` runs when it is selected
+(`selection.property`), and `dispatch.fn-uncalled` replaces that rule.
 
 On 0.23.0 a dict selector that is a number matches a number key, so `1 -> dict[1: "n"]` yields
 `"n"`, and a wrong dict selector in dispatch halts RILL-R009 and `??` masks it. `$l.("a") ?? 0`
