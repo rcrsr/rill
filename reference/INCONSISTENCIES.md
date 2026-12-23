@@ -62,6 +62,29 @@ is filed, and keep it after the row is removed, so the link from a decision to i
 | [#688](https://github.com/rcrsr/rill/issues/688) | A datetime holds whole milliseconds; `unix:` and `.add` halt `#INVALID_INPUT` on a fraction | Decided I-38 and I-86, now removed; the rules are `datetime.whole-ms` and `datetime.add.whole-ms`. Unblocks D-24 |
 | [#689](https://github.com/rcrsr/rill/issues/689) | An unknown `.name` halts RILL-R007 in every form; RILL-R003 is for a method of another kind | Decided I-12, now removed; the rule is `method.name-form`, which replaces `selection.no-name` and `selection.map-name` when built |
 | [#690](https://github.com/rcrsr/rill/issues/690) | Every read and iteration keeps the declared type of the part it returns | Decided I-42, now removed; the rules are `carried-type.entry` and `carried-type.map-value`. The tuple case breaks `carried-type.element` |
+| [#691](https://github.com/rcrsr/rill/issues/691) | A wrong-type built-in argument halts RILL-R001 for every operator | D-28, D-37, D-38 |
+| [#692](https://github.com/rcrsr/rill/issues/692) | `datetime(unix:)` skips the range check and ignores other components | D-03, D-34 |
+| [#693](https://github.com/rcrsr/rill/issues/693) | Annotations are accepted in places and shapes the reference rejects | D-30, D-31, D-35 |
+| [#694](https://github.com/rcrsr/rill/issues/694) | `docs/llm/` states five things the language does not do | D-06, D-07, D-08, D-09, D-10 |
+| [#695](https://github.com/rcrsr/rill/issues/695) | Three error texts give wrong advice | D-11, D-12, D-24 |
+| [#696](https://github.com/rcrsr/rill/issues/696) | The reference checker drops a production, and the examples mock host ignores `model` | D-15, D-27 |
+| [#697](https://github.com/rcrsr/rill/issues/697) | The host `timeout` option accepts values a timer cannot hold | D-02 |
+| [#698](https://github.com/rcrsr/rill/issues/698) | RILL-P015 fires at 75 nested levels, not 150 | D-04 |
+| [#699](https://github.com/rcrsr/rill/issues/699) | `.eq` and `.has` accept streams and iterators that `==` rejects | D-13 |
+| [#700](https://github.com/rcrsr/rill/issues/700) | A stream type compares its parts by equality, not by acceptance | D-14 |
+| [#701](https://github.com/rcrsr/rill/issues/701) | A construct with no `$` bound reads a missing value instead of halting RILL-R005 | D-17 |
+| [#702](https://github.com/rcrsr/rill/issues/702) | An invalid value used as a condition hides the halt it holds | D-18 |
+| [#703](https://github.com/rcrsr/rill/issues/703) | A stored `iterate` iterator counts steps across separate reads | D-19 |
+| [#704](https://github.com/rcrsr/rill/issues/704) | A `use<>` source module sees its caller's variables and `$` | D-20 |
+| [#705](https://github.com/rcrsr/rill/issues/705) | A string past the maximum length raises a raw error with no code | D-21 |
+| [#706](https://github.com/rcrsr/rill/issues/706) | `.local_offset` accepts any receiver | D-23 |
+| [#707](https://github.com/rcrsr/rill/issues/707) | An `ordered` options argument to `batch` exposes an internal key | D-25 |
+| [#708](https://github.com/rcrsr/rill/issues/708) | An empty spread into a zero-parameter built-in halts | D-26 |
+| [#709](https://github.com/rcrsr/rill/issues/709) | `destruct <` and `slice <` halt RILL-P001, not RILL-P007 | D-29 |
+| [#710](https://github.com/rcrsr/rill/issues/710) | A duplicate key in a dict or ordered literal is silently overwritten | D-32 |
+| [#711](https://github.com/rcrsr/rill/issues/711) | An outer type on a scalar halts RILL-P001, not RILL-P006 | D-33 |
+| [#712](https://github.com/rcrsr/rill/issues/712) | A malformed frontmatter delimiter is accepted | D-36 |
+| [#713](https://github.com/rcrsr/rill/issues/713) | `json` reports a held code block as a function | D-39 |
 
 ## Host property functions and `self`
 
