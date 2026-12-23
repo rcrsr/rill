@@ -65,7 +65,7 @@ r[break.other-operators] break is rejected in the other operator functions
 `break` inside a function passed to `sort`, `start_when`, `stop_when`, or `iterate` MUST halt with
 RILL-R002.
 
-r[break.return-body] return ends the innermost body
+r[break.return-target] return ends the innermost body
 `v -> return` MUST end the innermost function body, collection operator call, held block, or pipe
 target, head, or parenthesized block with `v`. A construct body (`code-block.construct`) MUST pass it
 on, the body of an async `pass` aside, so `true ? { 1 -> return } ! 2` ends the body around the
@@ -120,3 +120,7 @@ fn(x) { $x -> break } => $f
 # Error: break does not leave the function
 0 -> while (true) do { $f(7) }
 ```
+
+## Notes
+
+`break.return-body` is superseded by `break.return-target`, which no longer ends a construct body.

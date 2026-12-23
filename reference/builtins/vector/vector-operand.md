@@ -5,7 +5,7 @@ status: normative
 since: 0.24.0
 issues: [741]
 grammar: []
-errors: [INVALID_INPUT, TYPE_MISMATCH]
+errors: [INVALID_INPUT, RILL-R074, TYPE_MISMATCH]
 depends: [method]
 tests: [vectors.test.ts, builtin-duration-vector.test.ts]
 ---
@@ -39,6 +39,7 @@ script.
 |-----------|-------|-----------|
 | The argument is not a vector | `#TYPE_MISMATCH` | Yes |
 | The argument has a different number of components | `#INVALID_INPUT` | Yes |
+| A host value holds a vector with no components (`vector-operand.non-empty`) | RILL-R074 | No |
 
 ## Examples
 

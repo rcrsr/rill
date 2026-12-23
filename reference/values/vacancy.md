@@ -3,7 +3,7 @@ id: vacancy
 title: Vacancy
 status: normative
 since: 0.24.0
-issues: []
+issues: [754]
 grammar: [default-value]
 errors: [RILL-R003]
 depends: [value]
@@ -28,8 +28,12 @@ empty. A number, bool, atom, datetime, duration, function, type value, iterator,
 never be empty, so `??` yields an iterator that has no values unchanged.
 
 r[vacancy.empty-probe] .empty reports emptiness
-`.empty` MUST yield whether its receiver is empty. On a value that cannot be empty, it MUST halt
-with RILL-R003.
+`.empty` MUST yield whether its receiver is empty. On a value that cannot be empty, it
+MUST halt with RILL-R003, except as `.empty` without parentheses on an iterator or a stream
+read from a variable, `$`, or a selection.
+
+r[vacancy.empty-variable] .empty without parentheses halts alike {pending #754}
+`$v.empty`, `$.empty`, and `$d.x.empty` MUST halt with RILL-R003 on an iterator and a stream.
 
 r[vacancy.vacant] A vacant value is empty or invalid
 A value MUST be vacant exactly when it is empty or invalid.

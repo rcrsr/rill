@@ -69,3 +69,8 @@ dict[b: 1, a: 2] -> enumerate
 # Error: items expects union(dict, list), got string
 enumerate("ab")
 ```
+
+## Notes
+
+When #742 is built, the parameter accepts every source `enumerate.sequence` and `enumerate.keyed` name,
+and `enumerate("ab")` yields a list.

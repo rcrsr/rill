@@ -5,7 +5,7 @@ status: normative
 since: 0.24.0
 issues: [693, 738]
 grammar: [annotation, annotated-expr]
-errors: [RILL-P001, RILL-R002, RILL-R081]
+errors: [INVALID_INPUT, RILL-P001, RILL-R002, RILL-R081]
 depends: [notation, halt, statement]
 tests: [annotations.test.ts, closure-annotation-defaults.test.ts, dict-field-annotations.test.ts]
 ---
@@ -112,6 +112,7 @@ annotations are read from the type (`introspection.annotations`), and a tuple ty
 |-----------|-------|-----------|
 | A reserved, numeric, or string key, a `list` element annotation, or no target | RILL-P001 | No |
 | A spread value that is not a dict (`annotation.spread-dict`) | RILL-R002 | Yes |
+| A spread holds a reserved key (`annotation.reserved-spread`) | `#INVALID_INPUT` | Yes |
 | `^(limit: N)` before a function argument | RILL-R081 | No |
 
 ## Examples

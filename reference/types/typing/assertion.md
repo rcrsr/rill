@@ -34,8 +34,8 @@ In `"abc":string.len`, the assertion MUST apply to `"abc"` and `.len` MUST apply
 In `"abc":number.len`, the assertion MUST halt before `.len` runs.
 
 r[assertion.trailing-bracket] A bracket after a postfix assertion is rejected {pending #732}
-A `[` that follows a postfix `:T` or `:?T` MUST be rejected with RILL-P001. `($l:list)[0]` indexes the
-asserted value.
+A `[` that follows a postfix `:T` or `:?T` on the same line MUST be rejected with RILL-P001.
+`($l:list)[0]` indexes the asserted value. A `[` on the next line follows `statement.leading-bracket`.
 
 ## Evaluation
 

@@ -118,7 +118,7 @@ One row per PR. Tick a row when its PR merges.
 
 At the start, on `main` at 3e0f88f7: 68 files, 837 rules, 606 uncited. After slice 19: 197 files,
 1,199 rules, 50 of them pending, and 10 built rules uncited. D-01 to D-47 are filed, and
-D-48 is fixed. After slice 20: 198 files, 1,271 rules, 115 of them pending, 17 built rules uncited, and
+D-48 is fixed. After slice 20: 198 files, 1,275 rules, 116 of them pending, 20 built rules uncited, and
 no undecided row in [INCONSISTENCIES.md](INCONSISTENCIES.md).
 
 ## Files
@@ -471,7 +471,7 @@ script.
 - CLI and config: RILL-C001 to RILL-C004.
 - Extension packages: RILL-R017 to RILL-R035.
 - Host registration and policy: RILL-R059, RILL-R061, RILL-R068 to RILL-R073, RILL-R075,
-  RILL-R077, RILL-R086 to RILL-R089, RILL-R091. RILL-R011 rejects an `autoExceptions` pattern in `createRuntimeContext`. RILL-R074 is raised by the host API `createVector`; a script sees it only through a host function (INCONSISTENCIES.md, Built-ins). A script parameter default of the wrong type halts
+  RILL-R077, RILL-R086 to RILL-R089, RILL-R091. RILL-R011 rejects an `autoExceptions` pattern in `createRuntimeContext`. RILL-R074 is raised by the host API `createVector`; a script sees it only through a host function (`vector-operand.non-empty`, #741). A script parameter default of the wrong type halts
   `#TYPE_MISMATCH` instead (`defaults.type-match`). RILL-R091 fires in `createRuntimeContext`,
   before any script runs.
 - Built-in resolver failures: RILL-R050 to RILL-R053, RILL-R062, RILL-R063. Under `use<>` each

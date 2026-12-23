@@ -389,7 +389,7 @@ annotation-access = "." , "^" , identifier ;
    Tests stored annotations only: $fn.?^type and $fn.?^effective are false
    unless the function stores those keys, although .^type and .^effective read.
    On a value that is not a function the result is false; it never halts. *)
-annotation-existence = ".?" , "^" , identifier , [ "&" , type-name ] ;
+annotation-existence = ".?" , "^" , identifier , [ "&" , type-ref ] ;
 
 use-expr      = "use" "<" use-id ">" [ ":" , type-ref ] ;
               (* Semantic: resolves a module by scheme and path.
@@ -652,7 +652,7 @@ default-value = "??" , body ;
 existence-check = ".?" , ( identifier
                          | "$" , identifier              (* variable key *)
                          | "[" , pipe-chain , "]" )      (* computed expression *)
-                , [ "&" , type-name ] ;
+                , [ "&" , type-ref ] ;
 
 digits        = digit , { digit } ;
 

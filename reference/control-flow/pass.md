@@ -51,7 +51,8 @@ With `ignore_halts: true`, a catchable halt in the body MUST be discarded, and `
 
 r[pass.async] async runs the body without waiting
 With `async: true`, `pass` MUST yield `v` without waiting for the body to finish. A halt in the body
-MUST NOT reach the script; it goes to the host, which awaits the body at `dispose()`.
+MUST NOT reach the script; it goes to the host, which awaits the body at `dispose()` for
+a bounded time.
 
 r[pass.async-boundary] An async body bounds return and break {pending #751}
 In a body with `async: true`, `return` MUST end that body only, its value MUST be discarded, and the
@@ -95,6 +96,8 @@ A `pass` body that holds no statement MUST be rejected with RILL-P004.
 ```
 
 ## Notes
+
+`dispose()` waits at most 5000 ms for the bodies of async passes.
 
 On 0.23.0 the options are written `pass<on_error: #IGNORE>` and `pass<async: true>`, and that form
 now halts RILL-P025.

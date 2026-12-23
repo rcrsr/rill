@@ -5,7 +5,7 @@ status: normative
 since: 0.24.0
 issues: [731]
 grammar: [use-expr, use-id]
-errors: [RILL-P007, RILL-P020, RILL-P021, RILL-P022, RILL-R002, RILL-R005, RILL-R054, RILL-R055, RILL-R056, RILL-R057, RILL-R058, RILL-R090, TYPE_MISMATCH]
+errors: [INVALID_INPUT, RILL-P007, RILL-P020, RILL-P021, RILL-P022, RILL-R002, RILL-R005, RILL-R054, RILL-R055, RILL-R056, RILL-R057, RILL-R058, RILL-R090, TYPE_MISMATCH]
 depends: [pipe, scope]
 tests: [use-expr.test.ts, declarations.test.ts]
 ---
@@ -122,6 +122,7 @@ included.
 | Any other malformed static identifier (`use.static-malformed`) | RILL-P022 | No |
 | An identifier that is not a string | RILL-R057 | Yes |
 | An identifier string without `:` | RILL-R058 | Yes |
+| An identifier string with nothing after `:` (`use.empty-resource`) | `#INVALID_INPUT` | Yes |
 | No resolver for the scheme | RILL-R054 | Yes |
 | A resource that uses itself | RILL-R055 | No |
 | The resolver fails, returns a non-rill value, or a source module does not parse | RILL-R056 | Yes |
@@ -140,6 +141,9 @@ $app.search("rill")
 ```
 
 ## Notes
+
+The resource of a variable or computed identifier is script data, and it reaches the resolver unchecked. A
+resolver that builds a path or a URL from it checks it first, so that text such as `../` cannot escape.
 
 On 0.23.0 a type after `use<...>` was parsed and never checked.
 

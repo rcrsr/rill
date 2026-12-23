@@ -5,7 +5,7 @@ status: normative
 since: 0.24.0
 issues: []
 grammar: []
-errors: [RILL-R009]
+errors: [RILL-R007, RILL-R009]
 depends: [iteration, value, vacancy]
 tests: [iterators.test.ts]
 ---
@@ -40,6 +40,10 @@ iterator that is done, it MUST yield an iterator that is done.
 r[iterator.next-function] .next without parentheses is a function
 `$i.next` MUST yield the function that `$i.next()` calls, and MUST NOT call it.
 
+r[iterator.fields] .value and .done are fields, not methods
+`$i.value` and `$i.done` MUST be read without parentheses. Parentheses after either MUST call the value
+the field holds, so `$i.done()` halts with RILL-R007.
+
 ## Interactions
 
 Operators read an iterator as `iteration.iterator` states. An iterator is never empty
@@ -50,6 +54,7 @@ Operators read an iterator as `iteration.iterator` states. An iterator is never 
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
 | `.value` on an iterator that is done | RILL-R009 | Yes |
+| Parentheses follow `.done`, or a `.value` that holds no function | RILL-R007 | Yes |
 
 ## Examples
 
@@ -64,3 +69,7 @@ list[$i.value, $i.next().value, $i.done]
 range(0, 0) => $i
 $i.value
 ```
+
+## Notes
+
+When #689 is built, `invocation.not-function` changes the halt of `$i.done()` to RILL-R002.

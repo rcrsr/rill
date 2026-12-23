@@ -137,6 +137,9 @@ dict[a: 1] -> $f()
 
 ## Notes
 
+`defaults.element` reaches a stream's return type through the spelling `stream(string, number = 1)`, which
+`stream.one-argument` removes when #732 is built. `stream(string):number = 1` raises RILL-P001.
+
 Defaults live in the type, so changing one changes the type. Reading a default from a type value is
 stated by `introspection`. The `|x: number = 3|` closure parameter form is removed in 0.24.0 and
 replaced by the `fn` form.

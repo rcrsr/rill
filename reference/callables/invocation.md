@@ -5,7 +5,7 @@ status: normative
 since: 0.24.0
 issues: [689, 723]
 grammar: [fn-call, host-call, host-name, arguments, argument]
-errors: [RILL-P001, RILL-R001, RILL-R006, RILL-R045]
+errors: [RILL-P001, RILL-R001, RILL-R002, RILL-R006, RILL-R045]
 depends: [keyword, fn, defaults, scope]
 tests: [args.test.ts, functions.test.ts, closure-semantics.test.ts, pipe-targets.test.ts, property-access.test.ts]
 ---
@@ -93,6 +93,7 @@ A parameter without an argument takes its default (`defaults.param`), or the cal
 |-----------|-------|-----------|
 | An argument fails its parameter's type | RILL-R001 | No |
 | More arguments than parameters | RILL-R045 | No |
+| A selection or a variable that holds no function is called (`invocation.not-function`) | RILL-R002 | Yes |
 | An argument written `name: value` | RILL-P001 | No |
 | A bare name names no function (`keyword.other`) | RILL-R006 | Yes |
 
@@ -117,6 +118,9 @@ $f("x")
 ```
 
 ## Notes
+
+When #689 is built, `invocation.not-function` narrows `method.unknown`: `$d.name()` halts RILL-R002 when
+`$d` holds a value that is not a function under `name`.
 
 On 0.23.0 a function called from a dict reads that dict as `$` (#627).
 

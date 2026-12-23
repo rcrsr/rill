@@ -176,6 +176,10 @@ $v.^type -> .signature
 
 ## Notes
 
+When #734 is built, `conversion.union-fill` narrows `conversion.union`: a value that has a member still
+passes, with its omitted defaults filled. When #726 is built, `string.from-datetime-text` and
+`datetime.from-pipe` join the routes `conversion.scalar` lists.
+
 On 0.23.0 a pipe into a parameterized type converts the outer kind and asserts the inner types, so
 `list[1, 2] -> list(string)` halts `#TYPE_MISMATCH`. On 0.23.0 a pipe into a union halts
 RILL-R036.

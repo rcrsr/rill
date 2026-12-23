@@ -20,7 +20,7 @@ The existence check `.?` yields whether a selection exists, as a bool, without h
 existence-check = ".?" , ( identifier
                          | "$" , identifier
                          | "[" , pipe-chain , "]" )
-                , [ "&" , type-name ] ;
+                , [ "&" , type-ref ] ;
 ```
 
 ```text

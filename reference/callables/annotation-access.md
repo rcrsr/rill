@@ -18,7 +18,7 @@ tests: [annotations.test.ts, type-inner-outer.test.ts]
 
 ```ebnf
 annotation-access = "." , "^" , identifier ;
-annotation-existence = ".?" , "^" , identifier , [ "&" , type-name ] ;
+annotation-existence = ".?" , "^" , identifier , [ "&" , type-ref ] ;
 ```
 
 ```text

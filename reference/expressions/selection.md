@@ -72,6 +72,7 @@ A non-integer index at `[]`, `.$k`, `.at`, or dispatch on a list, a tuple, an or
 
 r[selection.negative] A negative index counts from the end
 On a list and a tuple, `[]`, `.$k`, and `.at` MUST read `-1` as the last element, as do list dispatch and a string `.at`.
+On an ordered, `[]`, `.$k`, and dispatch MUST read `-1` as the value of the last entry.
 
 r[selection.range] An index out of range halts
 An index outside `-len` to `len - 1` MUST halt with RILL-R009.

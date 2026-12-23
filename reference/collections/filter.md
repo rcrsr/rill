@@ -76,3 +76,7 @@ dict[a: 1, b: 5] -> filter({ $.value > 2 })
 # Error: filter: predicate must return bool, got number
 list[1, 2] -> filter({ $ })
 ```
+
+## Notes
+
+When #702 is built, `filter.invalid` narrows `filter.bool`, which then covers valid values only.

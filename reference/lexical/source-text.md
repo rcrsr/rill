@@ -75,4 +75,7 @@ follows `whitespace.blank`. A carriage return inside a one-line string follows
 
 ## Notes
 
+When #729 is built, `source-text.lone-return` narrows `source-text.free-text`: a string or a comment
+accepts any character but a lone carriage return.
+
 On 0.23.0 a lone carriage return outside a string reads as a space, and a comment runs past it.

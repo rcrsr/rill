@@ -5,7 +5,7 @@ status: normative
 since: 0.24.0
 issues: [732]
 grammar: []
-errors: [RILL-P006, RILL-R036, TYPE_MISMATCH]
+errors: [INVALID_INPUT, RILL-P006, RILL-R036, TYPE_MISMATCH]
 depends: [type-value, structural-typing]
 tests: [stream-type-parsing.test.ts, streams.test.ts, type-inner-outer.test.ts, unspecified-type-args.test.ts, type-form-outer.test.ts, type-constructors.test.ts]
 ---
@@ -80,6 +80,7 @@ a collection type, such as `list(string)`, MUST halt with RILL-R036.
 | Assertion value is not a stream of the asserted type | `#TYPE_MISMATCH` | Yes |
 | Pipe of a stream into a collection type | RILL-R036 | Yes |
 | Outer on a type that takes none | RILL-P006 | No |
+| A second or a named argument (`stream.one-argument`) | `#INVALID_INPUT` | Yes |
 
 ## Examples
 

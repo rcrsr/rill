@@ -41,8 +41,9 @@ At the top level of a statement, a line that begins with `+`, `*`, `/`, `%`, `==
 start a new statement.
 
 r[statement.leading-inside] A leading operator inside brackets is rejected {pending #729}
-A line that begins with a binary operator inside `(...)` or `[...]` MUST be rejected with RILL-P001, as
-`statement.leading-operator` states for the top level.
+Inside `(...)` or `[...]`, a line that begins with an operator `statement.leading-operator` lists, or
+with `||` or `-`, after a complete expression MUST be rejected with RILL-P001. After a comma or the opener,
+`-` begins a negative value.
 
 r[statement.leading-bracket] A line starting with a bracket starts a statement
 A line that begins with `[` or `(` MUST start a new statement. It MUST NOT index or call the
@@ -105,7 +106,7 @@ statement reads as a blank line (`whitespace.comment`).
 |-----------|-------|-----------|
 | `$` read at the top level of a script | RILL-R005 | Yes |
 | A script with no statement (`statement.empty`) | RILL-R043 | No |
-| A line that begins with a binary operator (`statement.leading-operator`) | RILL-P001 | No |
+| A line that begins with a binary operator (`statement.leading-operator`, `statement.leading-inside`) | RILL-P001 | No |
 | A line that begins with a member or type form other than `.name`, after a code block or function literal (`statement.leading-form`) | RILL-P001 | No |
 
 ## Examples

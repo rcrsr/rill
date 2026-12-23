@@ -20,13 +20,13 @@ r[equality.no-overlap] Equality halts when the types do not overlap
 `a == b` and `a != b` MUST halt with `#TYPE_MISMATCH` when the types the operands carry do not
 overlap (`structural-typing`). Each operand is judged on its carried type (`carried-type`).
 
-r[equality.closed-set] A declared set of literals halts on a value outside it
+r[equality.closed-set] A type that declares a literal halts on a literal it cannot hold
 When an operand carries a type from an assertion or a declaration that is a union holding a literal,
 and the other operand is a literal that no member overlaps, `==`, `!=`, `.eq`, `.ne`, `.has`,
 `.has_any`, and `.has_all` MUST halt with `#TYPE_MISMATCH`, as `structural-typing.overlap-literal`
 states. Two declared sets with no common member MUST halt. `.has`, `.has_any`, and `.has_all`
 MUST judge each sought value. Two operands that carry only inferred types are never narrowed, so
-`"a" == "b"` and `#TIMEOUT == #TIMEUOT` MUST yield false. The set holds strings, numbers, bools, or atoms.
+`"a" == "b"` and `#TIMEOUT == #TIMEUOT` MUST yield false. The literals MAY be strings, numbers, bools, or atoms.
 
 ## Evaluation
 
@@ -104,7 +104,7 @@ A carried type decides whether a comparison halts, never its result (`carried-ty
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
 | The operands' types do not overlap | `#TYPE_MISMATCH` | Yes |
-| A declared literal set is compared with a literal outside it | `#TYPE_MISMATCH` | Yes |
+| A declared type that holds a literal is compared with a literal no member overlaps | `#TYPE_MISMATCH` | Yes |
 | An operand is a stream | RILL-R002 | Yes |
 | An operand is an iterator | RILL-R002 | Yes |
 

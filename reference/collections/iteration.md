@@ -5,7 +5,7 @@ status: normative
 since: 0.24.0
 issues: [691]
 grammar: []
-errors: [RILL-R002, RILL-R010, RILL-R044, RILL-R045, TYPE_MISMATCH]
+errors: [RILL-R001, RILL-R002, RILL-R010, RILL-R044, RILL-R045, TYPE_MISMATCH]
 depends: [scope, pipe, break]
 tests: [collection-operators.test.ts, iterators.test.ts, streams.test.ts, map-iteration.test.ts, sort.test.ts]
 ---
@@ -125,6 +125,7 @@ A map's entries are stated in `map.iteration`.
 | A list, tuple, string, dict, ordered, or map source holds more than 10,000 elements | RILL-R010 | No |
 | An argument past the operator's last parameter | RILL-R045 | No |
 | The function argument is not callable | `#TYPE_MISMATCH` | Yes |
+| The function argument is not callable, once #691 is built (`iteration.function-type`) | RILL-R001 | No |
 | `seq`, `fan`, `filter`, or `sort` calls a function that takes no argument | RILL-R045 | No |
 | `seq`, `fan`, `filter`, or `sort` calls a function that requires a second argument | RILL-R044 | No |
 | `start_when`, `stop_when`, `iterate`, or `chain` calls a function that takes no argument | RILL-R045 | No |

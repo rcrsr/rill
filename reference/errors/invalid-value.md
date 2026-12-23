@@ -5,7 +5,7 @@ status: normative
 since: 0.24.0
 issues: [687, 740, 745]
 grammar: [status-probe]
-errors: []
+errors: [RILL-P001, RILL-R084]
 depends: []
 tests: [status-probe.test.ts, guard-retry.test.ts, vacancy-coerce.test.ts, invalid-value-use.test.ts, map-literal.test.ts, trace-frames.test.ts]
 ---
@@ -92,6 +92,13 @@ When `guard` catches a halt, it MUST append one frame whose `kind` is `"guard-ca
 of `.!code` is `union(error_code, #ok)` (`error-code.status`). Which halts become invalid
 values is stated in `guard` and `halt.catchable`.
 
+## Errors
+
+| Condition | Error | Catchable |
+|-----------|-------|-----------|
+| `.!` is followed by an unknown field name (`invalid-value.unknown-field`) | RILL-P001 | No |
+| A host invalidates with a code outside the general codes (`invalid-value.host-code`) | RILL-R084 | No |
+
 ## Examples
 
 ```rill
@@ -123,3 +130,8 @@ guard { 1 / 0 } => $r
 guard { 1 / 0 } => $r
 list[$r]
 ```
+
+## Notes
+
+The first line of the message of an error a host function throws reaches the script as `.!message`,
+unredacted, so a host keeps secrets out of the errors it throws.

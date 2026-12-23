@@ -5,7 +5,7 @@ status: normative
 since: 0.24.0
 issues: [691, 737]
 grammar: []
-errors: []
+errors: [RILL-R001]
 depends: [slicing, iteration, break]
 tests: [collection-operators.test.ts, collection-slicing.test.ts, builtin-functions-slicing.test.ts]
 ---
@@ -45,6 +45,12 @@ A `stop_when` predicate that is not callable MUST halt with RILL-R001, as `invoc
 The sources and the result kind are stated in `slicing.sources` and `slicing.to-list`, and a
 predicate that yields a non-bool in `slicing.predicate-bool`. The predicate's arity is stated
 in `iteration.arity-single`, and `break` in it in `break.other-operators`.
+
+## Errors
+
+| Condition | Error | Catchable |
+|-----------|-------|-----------|
+| The predicate is not callable (`stop-when.function-type`) | RILL-R001 | No |
 
 ## Examples
 

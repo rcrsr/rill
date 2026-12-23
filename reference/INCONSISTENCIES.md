@@ -116,7 +116,7 @@ is filed, and keep it after the row is removed, so the link from a decision to i
 | [#743](https://github.com/rcrsr/rill/issues/743) | Every runtime halt carries an error id | I-17 |
 | [#744](https://github.com/rcrsr/rill/issues/744) | Operands with no order halt RILL-R002 everywhere | I-29, I-80 |
 | [#745](https://github.com/rcrsr/rill/issues/745) | An unknown status field is rejected, and trace frames name their real origin | I-72, I-74 |
-| [#746](https://github.com/rcrsr/rill/issues/746) | Reference amendments from the audit: rules that match the runtime | I-09, I-53, I-23, I-24, I-96, I-35, I-99, I-20, I-21, I-22, I-36, I-25, I-28, I-81, I-32, I-47, I-52, I-56, I-58, I-101, I-102 |
+| [#746](https://github.com/rcrsr/rill/issues/746) | Reference amendments from the audit: rules that match the runtime | I-09, I-37, I-53, I-23, I-24, I-96, I-35, I-99, I-20, I-21, I-22, I-36, I-25, I-28, I-81, I-32, I-47, I-52, I-56, I-58, I-101, I-102 |
 
 ## Open rows
 
