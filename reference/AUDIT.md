@@ -112,7 +112,7 @@ One row per PR. Tick a row when its PR merges.
 | 16 | `limits` (write) | 5 | 14 | 0 | #676 |
 | 17 | `host-boundary` | 1 | 16 | 3 | #676 |
 | 18 | `builtins` (write) | 111 | 204 | 0 | #676 |
-| 19 | Decide the blocking rows, then group and file defects | | | | #684, and a second PR not opened yet |
+| 19 | Decide the blocking rows, then group and file defects | | | | #684, #714 |
 | 20 | Decide the inconsistencies | | | | |
 | 21 | Close the audit | | | | |
 
