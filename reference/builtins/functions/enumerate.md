@@ -3,9 +3,9 @@ id: enumerate
 title: enumerate
 status: normative
 since: 0.24.0
-issues: [742]
+issues: [742, 755]
 grammar: []
-errors: [RILL-R001, RILL-R044, RILL-R045, TYPE_MISMATCH]
+errors: [RILL-R001, RILL-R010, RILL-R044, RILL-R045, TYPE_MISMATCH]
 depends: [invocation, defaults, pipe, iteration, list, dict, code-block]
 tests: [extraction.test.ts, code-block.test.ts, builtin-functions-core.test.ts]
 ---
@@ -38,6 +38,10 @@ r[enumerate.keyed] An ordered or a map yields index, key, and value dicts {pendi
 `enumerate` on an ordered or a map MUST yield one `dict[index: i, key: k, value: v]` per entry, in its
 own iteration order (`iteration.ordered`, `map.order`).
 
+r[enumerate.limit] A source over 10,000 elements halts {pending #755}
+`enumerate` on a list, tuple, string, dict, ordered, or map that holds more than 10,000 elements MUST
+halt with RILL-R010. An iterator and a stream follow `iteration.expansion`.
+
 ## Interactions
 
 A value of any other kind fails the parameter type (`invocation.type`). A held code block as an
@@ -50,6 +54,7 @@ argument (`pipe.call-operand`).
 |-----------|-------|-----------|
 | The argument is not a list or a dict (`invocation.type`) | RILL-R001 | No |
 | An element or entry is a held code block (`code-block.non-selecting`) | `#TYPE_MISMATCH` | Yes |
+| The source holds more than 10,000 elements (`enumerate.limit`) | RILL-R010 | No |
 | No argument is passed (`defaults.param-required`) | RILL-R044 | No |
 | More than one argument is passed (`invocation.excess`) | RILL-R045 | No |
 

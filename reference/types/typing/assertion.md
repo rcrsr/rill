@@ -33,8 +33,9 @@ r[assertion.binding] A postfix assertion binds tighter than a method call
 In `"abc":string.len`, the assertion MUST apply to `"abc"` and `.len` MUST apply to the result.
 In `"abc":number.len`, the assertion MUST halt before `.len` runs.
 
-r[assertion.trailing-bracket] A bracket after a postfix assertion is rejected {pending #732}
-A `[` that follows a postfix `:T` or `:?T` on the same line MUST be rejected with RILL-P001.
+r[assertion.trailing-bracket] A bracket after an assertion is rejected {pending #732}
+A `[` that follows `:T` or `:?T` on the same line, postfix or after `->`, MUST be rejected with
+RILL-P001, so `$l -> :list(number)[0]` is rejected.
 `($l:list)[0]` indexes the asserted value. A `[` on the next line follows `statement.leading-bracket`.
 
 ## Evaluation
@@ -99,7 +100,7 @@ in `:T` and in `:?T`.
 |-----------|-------|-----------|
 | The operand does not have the type in `:T` | `#TYPE_MISMATCH` | Yes |
 | A leaf type carries arguments | `#INVALID_INPUT` | Yes |
-| A `[` follows a postfix assertion (`assertion.trailing-bracket`) | RILL-P001 | No |
+| A `[` follows an assertion or a check (`assertion.trailing-bracket`) | RILL-P001 | No |
 
 ## Examples
 

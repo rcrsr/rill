@@ -3,7 +3,7 @@ id: break
 title: Break and return
 status: normative
 since: 0.24.0
-issues: [686, 701]
+issues: [686, 701, 756]
 grammar: [chain-terminator]
 errors: [RILL-P006, RILL-R002]
 depends: [loop]
@@ -56,6 +56,10 @@ r[break.no-dollar] A misplaced break halts before $ is read {pending #701}
 r[break.yield] yield emits a chunk of the enclosing stream function
 `v -> yield` MUST emit `v` as the next chunk of the stream function whose body holds it, from inside a
 block, a loop, or an operator's block argument too, and the body MUST continue.
+
+r[break.yield-ahead] A stream body runs at most one chunk ahead {pending #756}
+A stream function body MUST wait at each `yield` until the reader takes that chunk, and then MUST run
+no further than the next `yield`. A reader that stops early MUST NOT let the body run on.
 
 r[break.yield-outside] yield outside a stream function is rejected
 `yield` in a script, or in a function that does not declare a stream outer, MUST be rejected with

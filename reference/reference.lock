@@ -56,7 +56,7 @@ assert.fail 8b58b422606f
 assert.message-string a54418ecae1a
 assert.non-catchable 6a005e13d63e halt.non-catchable@8eb8c26644b7
 assert.pass f9943a52d133
-assertion 51016c46165b assertion.trailing-bracket@0a93437ebc35
+assertion 5f675819086a assertion.trailing-bracket@33ffb806e4b6
 assertion.any c486fea6b8eb
 assertion.bare-fn ddccb3b2a613
 assertion.bare-kind ce7953cbeae7
@@ -72,7 +72,7 @@ assertion.pass 1a0a1da3896c
 assertion.pipe-target 1fa5fedc33b4
 assertion.position 2e7c23efe386
 assertion.short-form 7918b0e30fad
-assertion.trailing-bracket 0a93437ebc35 statement.leading-bracket@9ca93a8be55d
+assertion.trailing-bracket 33ffb806e4b6 statement.leading-bracket@9ca93a8be55d
 assertion.unchanged d5063326e3a7
 assertion.variable fed79d94d6d4 type-form.unknown-name@f737b9a5e716 type-value.variable-halt@c06892807f3b
 atom 7fbf3ef26194 equality.atom@505ad5a65ec2 equality.closed-set@bd65b688fc3a equality.no-overlap@39f213f599cf
@@ -124,6 +124,7 @@ break.return-target 3eedddbc160a code-block.construct@70936e7ddf4a statement.ret
 break.seq e47b3a30461b
 break.unsupported 2ea2eb802674
 break.yield 7d0d9eb0597e
+break.yield-ahead 795a199f5239
 break.yield-outside d04682de1bde
 call-depth 36f19edba939 call-depth.in-flight@111bca8471d3 call-depth.nesting@b5fdf6565224 code-block.head@50fc507875b8 fan.concurrency@da9c8948cfa0
 call-depth.host-setting 56968a614ca1 call-depth.in-flight@111bca8471d3 call-depth.nesting@b5fdf6565224
@@ -470,9 +471,10 @@ duration.unknown-key 69aa6a35ba5d
 duration.value 27f61a90f6a3
 duration.years 9867c2f5c9ca
 duration.zero.value 32c8e47da975
-enumerate 1934adeadd77 code-block.non-selecting@e02513284f66 defaults.param-required@94b94909db07 invocation.excess@adc4936056b0 invocation.type@3b9d5f0b7e24 pipe.call-operand@3a33d5a45012
+enumerate 76b1316b1bb1 code-block.non-selecting@e02513284f66 defaults.param-required@94b94909db07 enumerate.limit@101e59eb83ac invocation.excess@adc4936056b0 invocation.type@3b9d5f0b7e24 pipe.call-operand@3a33d5a45012
 enumerate.dict dc7046822fc8 iteration.dict@574e84e3af53
 enumerate.keyed 3727802431bc iteration.ordered@dbafe7a1811b map.order@1fdf622ec116
+enumerate.limit 101e59eb83ac iteration.expansion@a19b6b147ac0
 enumerate.list 17ef79dbc0bf
 enumerate.sequence f69230e96b25
 equality 2fd68de32a10 carried-type.equality@e57cad672ddc
