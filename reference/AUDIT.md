@@ -112,7 +112,7 @@ One row per PR. Tick a row when its PR merges.
 | 16 | `limits` (write) | 5 | 14 | 0 | #676 |
 | 17 | `host-boundary` | 1 | 16 | 3 | #676 |
 | 18 | `builtins` (write) | 111 | 204 | 0 | #676 |
-| 19 | Group and file defects | | | | |
+| 19 | Group and file defects (in progress) | | | | #684 |
 | 20 | Decide the inconsistencies | | | | |
 | 21 | Close the audit | | | | |
 
@@ -427,10 +427,10 @@ Tick a column with `x` when the file meets that check. A file added by a PR gets
 
 | File | Rules | Uncited | Correct | Consistent | Complete | Cited |
 |------|-------|---------|---------|------------|----------|-------|
-| `builtins/functions/batch.md` | 6 | 0 | x | x | x | x |
+| `builtins/functions/batch.md` | 7 | 0 | x | x | x | x |
 | `builtins/functions/chain.md` | 3 | 0 | x | x | x | x |
 | `builtins/functions/cycle.md` | 2 | 0 | x | x | x | x |
-| `builtins/functions/debounce.md` | 2 | 0 | x | x | x | x |
+| `builtins/functions/debounce.md` | 3 | 0 | x | x | x | x |
 | `builtins/functions/enumerate.md` | 2 | 0 | x | x | x | x |
 | `builtins/functions/identity.md` | 1 | 0 | x | x | x | x |
 | `builtins/functions/iterate.md` | 2 | 0 | x | x | x | x |
@@ -439,14 +439,14 @@ Tick a column with `x` when the file meets that check. A file added by a PR gets
 | `builtins/functions/now.md` | 2 | 0 | x | x | x | x |
 | `builtins/functions/range.md` | 5 | 0 | x | x | x | x |
 | `builtins/functions/repeat.md` | 3 | 0 | x | x | x | x |
-| `builtins/functions/sample.md` | 1 | 0 | x | x | x | x |
+| `builtins/functions/sample.md` | 2 | 0 | x | x | x | x |
 | `builtins/functions/skip.md` | 3 | 0 | x | x | x | x |
 | `builtins/functions/slicing.md` | 5 | 0 | x | x | x | x |
 | `builtins/functions/start-when.md` | 3 | 0 | x | x | x | x |
 | `builtins/functions/stop-when.md` | 3 | 0 | x | x | x | x |
 | `builtins/functions/take.md` | 3 | 0 | x | x | x | x |
-| `builtins/functions/throttle.md` | 2 | 0 | x | x | x | x |
-| `builtins/functions/time-domain.md` | 3 | 0 | x | x | x | x |
+| `builtins/functions/throttle.md` | 3 | 0 | x | x | x | x |
+| `builtins/functions/time-domain.md` | 4 | 0 | x | x | x | x |
 | `builtins/functions/window.md` | 4 | 0 | x | x | x | x |
 
 ## Backlog
@@ -491,7 +491,7 @@ and `See` follow "Ids and edges" in that file, and `Group` names rows that share
 | Id | File | Finding | Upstream | Outcome |
 |----|------|---------|----------|---------|
 | D-01 | `expressions/selection.md`, `builtins` | RILL-R003 catchability differs by site: `list[1] -> .keys` halts RILL-R003 and escapes `guard`; `$l.a` halts RILL-R003 and `guard` catches it Direction under #681, 2026-11-25: a wrong-kind read is a script error a `:?type` probe rules out, so escaping `guard` is correct. The caught sites are the defect, and the 9 RILL-R003 Errors rows that say Yes change to No. | None. Group: D-16, D-22. See: D-23, I-12. | Collected |
-| D-02 | `limits` | The 2147483647 ms timer ceiling applies to `timeout(...)` only. `range(0, 2) -> debounce(duration(...dict[ms: 2147483648]))` returns; `throttle`, `sample`, and `batch(idle_flush:)` also skip the check. At 93e55c14, the host `timeout` option skips it too: at 2147483648, 0, or -5, `sleep(10)` halts RILL-R012 within 1 ms, and Node.js warns TimeoutOverflowWarning | I-89 (the time-domain part only; the host `timeout` option part has none). See: D-11, I-75. | Collected |
+| D-02 | host `timeout` option | The 2147483647 ms timer ceiling is not checked. At 93e55c14, with the option at 2147483648, 0, or -5, `sleep(10)` halts RILL-R012 within 1 ms, and Node.js warns TimeoutOverflowWarning. `debounce`, `throttle`, `sample`, and `batch(idle_flush:)` also skip the check, which breaks no rule: `construct-options.timeout-ceiling` covers `timeout` only, and #685 needs no timer | None. See: D-11, I-75. | Collected |
 | D-03 | `limits/value-size.md`, `types/scalars/datetime.md` | `value-size.datetime`: a unix count outside the range must halt `#INVALID_INPUT`. `datetime(...dict[unix: 8640000000000001])` builds and returns `.unix`; interpolating it halts `#INVALID_INPUT`. At 93e55c14 its `.year` is `NaN` and `.iso` is `+000NaN-NaN-NaNTNaN:NaN:NaNZ`, while components, ISO strings, and `.add` past the bound halt | None. See: I-38, I-85. | Collected |
 | D-04 | `limits/nesting-depth.md`, `error-registry.ts` RILL-P015 | `MAX_NESTING` is 150 and the registry example nests 151 parentheses, but RILL-P015 fires at 75 nested parentheses, `list[`, `dict[a: `, or blocks; 74 parse. Probed at 93e55c14 | None. | Collected |
 | D-05 | `docs/llm/cheatsheet.txt:55` | Says failures are "uncatchable"; `guard { 1 == "1" }` catches `#TYPE_MISMATCH` (`halt.catchable`) Direction under #681, 2026-11-25: a type error escapes `guard`, so the cheatsheet line holds for script errors and must name the exception for host failures. The defect becomes `guard` catching `#TYPE_MISMATCH`. | None. | Collected |

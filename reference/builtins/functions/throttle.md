@@ -3,7 +3,7 @@ id: throttle
 title: throttle
 status: normative
 since: 0.24.0
-issues: []
+issues: [685]
 grammar: []
 errors: []
 depends: [time-domain]
@@ -22,6 +22,10 @@ The result of `throttle` over a source with chunks MUST begin with the source's 
 
 r[throttle.zero] A zero duration keeps every chunk
 `throttle(duration("0ms"))` MUST yield every chunk of the source.
+
+r[throttle.interval] throttle keeps a chunk once the duration has passed {pending #685}
+After the first chunk, `throttle(d)` MUST keep a chunk that arrives `d` or more after the last
+kept chunk (`time-domain.arrival`), and MUST drop one that arrives sooner.
 
 ## Interactions
 

@@ -3,10 +3,10 @@ id: batch
 title: batch
 status: normative
 since: 0.24.0
-issues: []
+issues: [685]
 grammar: []
 errors: [INVALID_INPUT, TYPE_MISMATCH]
-depends: [slicing, slicing-limit, construct-options, duration]
+depends: [slicing, slicing-limit, construct-options, duration, time-domain]
 tests: [collection-operators.test.ts, throttling.test.ts, builtin-functions-slicing.test.ts]
 ---
 
@@ -46,6 +46,11 @@ An options dict with a key other than `drop_partial` and `idle_flush` MUST halt 
 r[batch.option-types] Each option has its type
 A `drop_partial` that is not a bool, and an `idle_flush` that is not a duration, MUST halt with
 `#TYPE_MISMATCH`.
+
+r[batch.idle-flush] idle_flush ends a short chunk after a quiet period {pending #685}
+On an iterator or a stream, a nonzero `idle_flush: d` MUST end the current chunk short of `n` when
+`d` or more elapses after its latest element arrives and before the next one does
+(`time-domain.arrival`). On any other source the option MUST NOT change the result.
 
 ## Interactions
 

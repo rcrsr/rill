@@ -84,6 +84,7 @@ atom.value 63c1b13148ff
 batch 54995e45ab40 construct-options.timeout-fixed-duration@7407da20a63c slicing-limit.output@fb3ea2c818d8 slicing.integer@07099125c258 slicing.sources@15e39565f290 slicing.to-list@8325187ed509
 batch.chunks 196c6a779b8d
 batch.drop-partial 543acebdba8a
+batch.idle-flush dc1f397b4e67 time-domain.arrival@b3b9323e0554
 batch.option-types 79c19f912817
 batch.options-kind 593f400bb70a
 batch.size b57b00492112
@@ -293,6 +294,7 @@ datetime.wrong-type 9585caa1d5dd
 datetime.year.utc 39919e580055 datetime-calendar.gregorian@494c40465873
 datetime.zero.epoch daff0dfc281e
 debounce.last b089f6f7e05c
+debounce.quiet 7ac5852634f3 time-domain.arrival@b3b9323e0554
 debounce.zero 0b5985371c3c
 declaration.atom a0c9e14d04a7
 declaration.form 52273994b70b number.negative@28b80927e50e
@@ -898,6 +900,7 @@ retry.guard f0791b01e0d5
 retry.not-target ed7525e992c2
 retry.success b3ed4a875ec6
 retry.trace 53e7ac030c4d invalid-value.trace-catch@297e7f66a14b
+sample.interval c9743271705c time-domain.arrival@b3b9323e0554
 sample.last dcc7fb1157e3
 scope 98320569dcef capture.rebind@d0ae2424696b loop.accumulate@7080c69b7e01 scope.no-rebind@0a3a0e588524
 scope.child fb0f345c5707
@@ -1144,8 +1147,10 @@ take.first 32b5ba81d4e6
 take.negative f598046d7d6f
 take.short 1a06c66afc29
 throttle.first 208800b9bf75
+throttle.interval 23745afb2430 time-domain.arrival@b3b9323e0554
 throttle.zero 72f679cf3d03
 time-domain 8c8c17e44ee4 construct-options.timeout-fixed-duration@7407da20a63c invocation.type@3b9d5f0b7e24 iteration.expansion@a19b6b147ac0 iteration.stream@6f2c2ae58f1d pipe.call-operand@3a33d5a45012
+time-domain.arrival b3b9323e0554
 time-domain.empty 0ef7ff586c41
 time-domain.sources 0ac0d6066de2
 time-domain.subsequence 3a29b5d6c2f7
