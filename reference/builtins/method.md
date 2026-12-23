@@ -92,4 +92,5 @@ $r.!code
 ## Notes
 
 `.keys`, `.values`, and `.entries` on a receiver without them, and `.at` on a dict or an ordered,
-halt RILL-R003 that `guard` cannot catch, a runtime defect against `method.wrong-kind`.
+halt RILL-R003 that `guard` cannot catch, while `5 -> .trim` halts one it can. #681 makes every
+such halt non-catchable.

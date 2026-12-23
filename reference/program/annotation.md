@@ -47,7 +47,7 @@ r[annotation.shorthand] A leading string is the description
 A string written first in `^(...)` MUST mean `description: <string>`.
 
 r[annotation.shorthand-first] A later bare string is rejected {pending #693}
-A bare string after the first argument of `^(...)` MUST be rejected at parse time.
+A bare string after the first argument of `^(...)` MUST be rejected with RILL-P001.
 
 r[annotation.positions] Annotations precede a statement, function, parameter, or field
 `^(...)` MUST be accepted before a statement, a function literal, a function parameter, and a
@@ -133,6 +133,6 @@ $f.^k
 
 On 0.23.0 field annotations are visible only to the host. A code block written after `^(...)`
 runs as a block and keeps no annotation. The core reads
-`description`, and the older `doc` key, when it describes a host function. Which type
-arguments take an annotation, a string written after the first argument, and a reserved key
-reached through a spread are unstated: see INCONSISTENCIES.md.
+`description`, and the older `doc` key, when it describes a host function. On 0.23.0
+a reserved key reached through a spread, a string written after the first argument, and an
+annotation before a stream or nested list argument are accepted (#693).

@@ -86,5 +86,5 @@ $r.!code
 
 ## Notes
 
-Which text an atom, a datetime, or a duration serializes as, the order of a dict's members, and
-the halt for a held code block are undecided: see INCONSISTENCIES.md.
+Which text an atom, a datetime, or a duration serializes as, and the order of a dict's members,
+are undecided: see INCONSISTENCIES.md.

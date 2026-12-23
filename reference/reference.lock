@@ -28,7 +28,7 @@ annotation.repeat-key baba8a6ebf2f
 annotation.reserved 1c783a27813a
 annotation.reserved-spread 8b07038b74e2
 annotation.shorthand 775a2d4447b1
-annotation.shorthand-first c38f676ace1b
+annotation.shorthand-first 004eaa8f0cc0
 annotation.spread 4d9983deb3dd annotation.repeat-key@baba8a6ebf2f
 annotation.spread-dict 4e60ef06a20c
 annotation.stack 2490423f9120
@@ -986,7 +986,7 @@ slice.separator a6cbc69b9ff1
 slice.sources 89b31e045c6b
 slice.step-zero 41308f1e5ca4
 slicing 85b3551440e5 break.other-operators@8614ac07ec34 invocation.type@3b9d5f0b7e24 iteration.arity-single@34913319a6c3 iteration.stream@6f2c2ae58f1d pipe.call-operand@3a33d5a45012
-slicing-limit 0e95ef92fb54 iteration.expansion@a19b6b147ac0 iteration.limit-first@2a445247e46c slicing-limit.list-source@fcfa671492b1 slicing-limit.output@fb3ea2c818d8 slicing-limit.step-walk@2cffdf54e08a
+slicing-limit 6a159ba805b7 iteration.expansion@a19b6b147ac0 iteration.limit-first@2a445247e46c slicing-limit.list-source@fcfa671492b1 slicing-limit.output@fb3ea2c818d8 slicing-limit.step-walk@2cffdf54e08a
 slicing-limit.list-source fcfa671492b1 slicing-limit.output@fb3ea2c818d8
 slicing-limit.output fb3ea2c818d8
 slicing-limit.step-walk 2cffdf54e08a

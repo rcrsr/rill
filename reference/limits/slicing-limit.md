@@ -43,8 +43,8 @@ source, which `slicing-limit.list-source` does not.
 
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
-| A slicing result would hold more than 10,000 elements (`slicing-limit.output`) | RILL-R010 | Undecided |
-| `take` or `skip` reads 10,000 elements and needs more (`slicing-limit.step-walk`) | RILL-R010 | Undecided |
+| A slicing result would hold more than 10,000 elements (`slicing-limit.output`) | RILL-R010 | Yes |
+| `take` or `skip` reads 10,000 elements and needs more (`slicing-limit.step-walk`) | RILL-R010 | Yes |
 
 ## Examples
 
@@ -61,7 +61,7 @@ range(0, 20000) -> take(10001)
 ## Notes
 
 `guard` catches each halt in the Errors table, while it cannot catch RILL-R010 from
-`iteration.expansion`. Whether these halts are catchable is undecided: see INCONSISTENCIES.md.
+`iteration.expansion`. `halt.limit-fatal` makes both non-catchable when built.
 
 `iterate` also counts the calls of its function and halts RILL-R010 "iterate: iteration exceeded
 10000 limit" on the 10,001st, which `iteration.expansion` already bounds for a single read.
