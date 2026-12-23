@@ -3,7 +3,7 @@ id: debounce
 title: debounce
 status: normative
 since: 0.24.0
-issues: []
+issues: [685]
 grammar: []
 errors: []
 depends: [time-domain]
@@ -22,6 +22,10 @@ The result of `debounce` over a source with chunks MUST end with the source's la
 
 r[debounce.zero] A zero duration keeps every chunk
 `debounce(duration("0ms"))` MUST yield every chunk of the source.
+
+r[debounce.quiet] debounce keeps a chunk that quiet follows {pending #685}
+`debounce(d)` MUST keep a chunk when the next chunk arrives `d` or more after it
+(`time-domain.arrival`), and MUST drop a chunk that another follows sooner.
 
 ## Interactions
 

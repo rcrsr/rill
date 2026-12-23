@@ -3,7 +3,7 @@ id: annotation
 title: Annotations
 status: normative
 since: 0.24.0
-issues: []
+issues: [693]
 grammar: [annotation, annotated-expr]
 errors: [RILL-P001, RILL-R002, RILL-R081]
 depends: [notation, halt, statement]
@@ -40,13 +40,23 @@ RILL-P001.
 r[annotation.reserved] type and effective are reserved
 The keys `type` and `effective` MUST be rejected with RILL-P001.
 
+r[annotation.reserved-spread] A spread of a reserved key halts {pending #693}
+A spread whose dict holds the key `type` or `effective` MUST halt with `#INVALID_INPUT`.
+
 r[annotation.shorthand] A leading string is the description
 A string written first in `^(...)` MUST mean `description: <string>`.
+
+r[annotation.shorthand-first] A later bare string is rejected {pending #693}
+A bare string after the first argument of `^(...)` MUST be rejected with RILL-P001.
 
 r[annotation.positions] Annotations precede a statement, function, parameter, or field
 `^(...)` MUST be accepted before a statement, a function literal, a function parameter, and a
 field or position of a `dict`, `ordered`, or `tuple` type. Before a `list` element type it MUST
 be rejected with RILL-P001.
+
+r[annotation.type-argument] An annotation before a stream or nested list argument is rejected {pending #693}
+`^(...)` before the chunk type of a `stream`, and before a `list` element type nested inside another
+type, MUST be rejected with RILL-P001.
 
 r[annotation.target] An annotation needs a target
 `^(...)` with no statement, function, parameter, or field after it MUST be rejected with
@@ -123,6 +133,6 @@ $f.^k
 
 On 0.23.0 field annotations are visible only to the host. A code block written after `^(...)`
 runs as a block and keeps no annotation. The core reads
-`description`, and the older `doc` key, when it describes a host function. Which type
-arguments take an annotation, a string written after the first argument, and a reserved key
-reached through a spread are unstated: see INCONSISTENCIES.md.
+`description`, and the older `doc` key, when it describes a host function. On 0.23.0
+a reserved key reached through a spread, a string written after the first argument, and an
+annotation before a stream or nested list argument are accepted (#693).

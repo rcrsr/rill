@@ -3,7 +3,7 @@ id: break
 title: Break and return
 status: normative
 since: 0.24.0
-issues: []
+issues: [686]
 grammar: [chain-terminator]
 errors: [RILL-R002]
 depends: [loop]
@@ -39,6 +39,12 @@ results collected before the breaking element. The value piped into `break` MUST
 
 r[break.nested] break passes through code blocks
 A `break` inside a code block nested in a loop body MUST end that loop.
+
+r[break.function] break stops at a function call {pending #686}
+A `break` in a function body that no loop, `seq`, or `acc` inside that body catches MUST halt with
+RILL-R002 when the function is called, and MUST NOT end a loop outside the function. A function
+passed to an operator is that operator's body (`break.seq`), and a held block is a code block
+(`break.nested`).
 
 r[break.unsupported] break is rejected where nothing can catch it
 `break` inside `fan`, `filter`, or `fold`, or outside any loop, MUST halt with RILL-R002.
@@ -91,4 +97,10 @@ list[1, 2] -> seq({ $ -> return })
 ```rill
 # Error: break not supported in fan
 list[1, 2] -> fan({ break })
+```
+
+```rill pending=686
+fn(x) { $x -> break } => $f
+# Error: break does not leave the function
+0 -> while (true) do { $f(7) }
 ```

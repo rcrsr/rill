@@ -3,7 +3,7 @@ id: type-form
 title: Type forms
 status: normative
 since: 0.24.0
-issues: []
+issues: [711]
 grammar: [type-name, type-ref, type-ref-member]
 errors: [RILL-P001, RILL-P003, RILL-P006]
 depends: [notation, halt]
@@ -54,6 +54,10 @@ The rule holds inside an inner as well.
 r[type-form.argument-literal] An inner holds type forms, not values
 A literal or any other non-type expression inside an inner MUST raise RILL-P001, unless the
 type's concept admits a literal there.
+
+r[type-form.scalar-outer] A scalar type takes no outer {pending #711}
+An outer written after a scalar type name, such as `number:string`, MUST raise RILL-P006 naming the
+type.
 
 ## Interactions
 

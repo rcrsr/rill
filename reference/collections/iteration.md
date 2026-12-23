@@ -3,7 +3,7 @@ id: iteration
 title: Iteration
 status: normative
 since: 0.24.0
-issues: []
+issues: [691]
 grammar: []
 errors: [RILL-R002, RILL-R010, RILL-R044, RILL-R045, TYPE_MISMATCH]
 depends: [scope, pipe, break]
@@ -25,6 +25,10 @@ op(source, fn, ...)
 The operators are `seq`, `fan`, `filter`, `fold`, `acc`, and `sort`.
 
 ## Evaluation
+
+r[iteration.function-type] A non-function argument is a parameter type mismatch {pending #691}
+A function argument of `seq`, `fan`, `filter`, `fold`, `acc`, or `sort` that is not callable MUST halt
+with RILL-R001, as `invocation.type` states.
 
 r[iteration.source-kinds] A list, tuple, string, dict, ordered, map, iterator, or stream is a source
 A list, a tuple, a string, a dict, an ordered, a map, an iterator, and a stream MUST be accepted

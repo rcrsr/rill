@@ -3,7 +3,7 @@ id: nesting-depth
 title: Nesting depth
 status: normative
 since: 0.24.0
-issues: []
+issues: [698]
 grammar: []
 errors: [RILL-P015]
 depends: [halt, token]
@@ -24,6 +24,10 @@ implementation limit.
 r[nesting-depth.shallow] Moderate nesting parses
 Forty levels of parentheses, of `list[`, or of blocks MUST parse and evaluate.
 
+r[nesting-depth.limit] The parser supports 150 levels {pending #698}
+A source nested 150 levels deep MUST parse, and one nested 151 levels deep MUST be rejected with
+RILL-P015. Each enclosing parenthesis, collection literal, or block MUST count as one level.
+
 ## Errors
 
 | Condition | Error | Catchable |
@@ -40,4 +44,4 @@ Forty levels of parentheses, of `list[`, or of blocks MUST parse and evaluate.
 ## Notes
 
 Probed at 93e55c14, 74 nested parentheses, `list[`, `dict[a: `, or blocks parse, and 75 halt
-RILL-P015. The registry example for RILL-P015 nests 151 parentheses.
+RILL-P015, because one written level counts twice against the limit of 150.

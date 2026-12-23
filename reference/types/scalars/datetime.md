@@ -3,7 +3,7 @@ id: datetime
 title: Datetimes
 status: normative
 since: 0.24.0
-issues: []
+issues: [688, 692]
 grammar: []
 errors: [RILL-R001, RILL-R002, INVALID_INPUT, TYPE_MISMATCH]
 depends: [notation, halt, type-value]
@@ -42,6 +42,10 @@ default to 0.
 r[datetime.from-unix] datetime of a unix count reads milliseconds
 `datetime(...dict[unix: 0])` MUST yield the instant at the epoch. The count is in milliseconds.
 
+r[datetime.whole-ms] A datetime holds a whole number of milliseconds {pending #688}
+A unix count that is not an integer MUST halt with `#INVALID_INPUT`. `datetime(...dict[unix: 1.5])`
+halts.
+
 r[datetime.invalid] A string that is not ISO 8601 halts
 `datetime("nope")` MUST halt with `#INVALID_INPUT`.
 
@@ -68,6 +72,10 @@ A named component or a unix count that is not a number MUST halt with `#TYPE_MIS
 r[datetime.one-form] A call takes one form of input
 A string argument followed by a second argument, a string with named components, and a unix
 count with `year`, `month`, or `day` MUST halt with `#INVALID_INPUT`.
+
+r[datetime.unix-alone] A unix count takes no other component {pending #692}
+A unix count with any other component, `hour`, `minute`, `second`, and `ms` included, MUST halt with
+`#INVALID_INPUT`.
 
 r[datetime.print] A datetime prints as UTC ISO 8601
 A datetime MUST print as `YYYY-MM-DDTHH:MM:SS.mmmZ`, with milliseconds always present.
@@ -117,6 +125,12 @@ datetime(...dict[year: 2026, month: 3, day: 13]) == datetime("2026-03-13")
 ```rill
 datetime("2026-03-13") < datetime("2026-03-14")
 # Result: true
+```
+
+```rill pending=688
+guard { datetime(...dict[unix: 1.5]) } => $r
+$r.!code
+# Result: #INVALID_INPUT
 ```
 
 ```rill

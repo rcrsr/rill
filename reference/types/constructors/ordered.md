@@ -3,7 +3,7 @@ id: ordered
 title: Ordered types
 status: normative
 since: 0.24.0
-issues: []
+issues: [710]
 grammar: [ordered, ordered-element]
 errors: [RILL-P006, RILL-P012, RILL-R002, TYPE_MISMATCH]
 depends: [type-value, type-form, dict]
@@ -44,6 +44,10 @@ An ordered type written with an outer, such as `ordered(a: number):string`, MUST
 r[ordered.key-spelling] An ordered type accepts every key spelling a literal accepts
 A named field MUST be written as `dict.key-spelling` states, and a signature prints keys as
 `dict.key-print` states.
+
+r[ordered.key-duplicate] An ordered literal rejects a duplicate key as a dict does {pending #710}
+A duplicate key in an `ordered[...]` literal MUST be rejected or halt as `dict.key-duplicate-list` and
+`dict.key-duplicate-run` state.
 
 ## Evaluation
 

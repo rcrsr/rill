@@ -3,7 +3,7 @@ id: slice
 title: Slice
 status: normative
 since: 0.24.0
-issues: []
+issues: [709]
 grammar: [slice, slice-bound]
 errors: [INVALID_INPUT, RILL-P001, RILL-R002]
 depends: [pipe, selection]
@@ -29,6 +29,9 @@ v -> slice<::-1>    reversed
 ```
 
 ## Static rules
+
+r[slice.adjacent] slice touches its bracket {pending #709}
+`slice <...>` MUST be rejected with RILL-P007.
 
 r[slice.separator] A slice has at least one colon
 `slice<>` and a slice with no `:` MUST be rejected with RILL-P001.

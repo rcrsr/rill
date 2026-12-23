@@ -3,7 +3,7 @@ id: dict
 title: Dict types
 status: normative
 since: 0.24.0
-issues: []
+issues: [710]
 grammar: [field-key]
 errors: [RILL-P006, RILL-P012, RILL-P027, RILL-R002, TYPE_MISMATCH]
 depends: [type-value, type-form]
@@ -54,6 +54,13 @@ equals `dict["1": "n"]`.
 r[dict.key-duplicate] A key written twice in one literal is rejected
 A literal that spells one key twice, including a number and the string with the same text,
 MUST be rejected at parse time with RILL-P027.
+
+r[dict.key-duplicate-list] A key repeated in a multi-key list is rejected {pending #710}
+A literal element of a multi-key list counts as a written key: `dict[["a", "b"]: 1, a: 2]` MUST be
+rejected at parse time with RILL-P027.
+
+r[dict.key-duplicate-run] A duplicate computed key halts {pending #710}
+Two equal keys in one literal, not both written as literals, MUST halt with `#INVALID_INPUT`.
 
 r[dict.type-key-duplicate] A type that names one key twice is rejected
 A dict or ordered type that names one key twice, in any spelling, MUST be rejected at parse time

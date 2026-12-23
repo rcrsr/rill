@@ -46,7 +46,7 @@ any catchable halt (`guard.catch`).
 ## Notes
 
 The host option is `timeout` on the runtime options. Probed at 93e55c14, a value above
-2147483647, a zero, or a negative value makes every host call halt RILL-R012 within 1 ms.
+2147483647, a zero, or a negative value makes every host call halt RILL-R012 within 1 ms (#697).
 
 The host timeout also bounds built-in functions such as `seq`, `fold`, and `take`, but not
 loops, methods, or script functions. Which calls it bounds is undecided: see INCONSISTENCIES.md.

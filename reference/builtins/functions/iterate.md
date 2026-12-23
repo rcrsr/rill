@@ -3,7 +3,7 @@ id: iterate
 title: iterate
 status: normative
 since: 0.24.0
-issues: []
+issues: [691]
 grammar: []
 errors: []
 depends: [iteration, pipe, break, slicing-limit]
@@ -32,6 +32,9 @@ r[iterate.lazy] The body runs only when a later element is read
 Creating the iterator MUST NOT call `f`. Reading the first `k` elements MUST call `f` `k - 1`
 times, so `take(1)` yields the seed without calling `f`.
 
+r[iterate.function-type] A body that is not callable halts {pending #691}
+An `iterate` body that is not callable MUST halt with RILL-R001, as `invocation.type` states.
+
 ## Interactions
 
 `seed -> iterate(f)` passes the seed as the first argument (`pipe.call-operand`). The body's
@@ -53,5 +56,4 @@ iterate(0, fn(x: string) { $x }) -> take(1)
 
 ## Notes
 
-A `body` that is not callable halts RILL-R006 when `iterate` is called, not `#TYPE_MISMATCH` as
-`iteration.callable` states for the operators: see INCONSISTENCIES.md.
+On 0.23.0 a `body` that is not callable halts RILL-R006, catchable, when `iterate` is called.

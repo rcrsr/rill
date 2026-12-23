@@ -3,7 +3,7 @@ id: carried-type
 title: Carried types
 status: normative
 since: 0.24.0
-issues: []
+issues: [690]
 grammar: []
 errors: [RILL-P001]
 depends: [type-value, structural-typing, any, union, inference, assertion]
@@ -53,6 +53,14 @@ r[carried-type.element] An element of a labeled collection carries the collectio
 Reading an element or field from a collection with an asserted type MUST give the element the
 asserted element or field type. This holds for `[i]`, `.name`, `.$k`, and iteration.
 
+r[carried-type.entry] An iterated entry's value carries the field type {pending #690}
+Iterating a dict, an ordered, or a map with a carried type MUST give each entry's `value` the type
+of that field, or the map's value type.
+
+r[carried-type.map-value] A map selection carries the value type {pending #690}
+`$m[sel]`, `$m.$k`, and `sel -> $m` on a map with a carried type MUST give the selected value the
+map's value type.
+
 r[carried-type.own-element] An element of a collection with no carried type carries its own type
 Reading an element or field from a collection with no carried type MUST give the element no carried
 type, so `.^type` and `equality.no-overlap` judge its own type. This holds for `[i]`, `.name`,
@@ -101,6 +109,12 @@ $x.^type -> .signature
 42 => $x:union(string, number)
 $x.^effective -> .signature
 # Result: "number"
+```
+
+```rill pending=690
+dict[a: 1] => $d:dict(a: union(number, string))
+$d -> seq({ $.value == "x" })
+# Result: list[false]
 ```
 
 ```rill

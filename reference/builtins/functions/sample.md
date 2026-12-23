@@ -3,7 +3,7 @@ id: sample
 title: sample
 status: normative
 since: 0.24.0
-issues: []
+issues: [685]
 grammar: []
 errors: []
 depends: [time-domain]
@@ -18,6 +18,11 @@ tests: [throttling.test.ts]
 
 r[sample.last] sample keeps the last chunk
 The result of `sample` over a source with chunks MUST end with the source's last chunk.
+
+r[sample.interval] sample keeps the last chunk of each interval {pending #685}
+For a nonzero `d`, `sample(d)` MUST divide the time the source runs into consecutive intervals of
+length `d` and keep the last chunk that arrives in each (`time-domain.arrival`). An interval in
+which no chunk arrives MUST add nothing.
 
 ## Interactions
 

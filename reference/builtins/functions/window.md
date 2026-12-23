@@ -3,7 +3,7 @@ id: window
 title: window
 status: normative
 since: 0.24.0
-issues: []
+issues: [691]
 grammar: []
 errors: [INVALID_INPUT]
 depends: [slicing, slicing-limit]
@@ -37,6 +37,9 @@ An `n` below 1 MUST halt with `#INVALID_INPUT`.
 r[window.step-positive] A step below 1 halts
 A number `step` below 1 MUST halt with `#INVALID_INPUT`.
 
+r[window.step-type] A step that is not a number halts {pending #691}
+A `step` that is not a number MUST halt with RILL-R001, as `invocation.type` states for `n`.
+
 ## Interactions
 
 The sources and the result kind are stated in `slicing.sources` and `slicing.to-list`, a
@@ -63,5 +66,4 @@ list[1, 2] -> window(2, 0)
 
 ## Notes
 
-A `step` that is not a number halts `#INVALID_INPUT`, catchable, while an `n` that is not a
-number halts RILL-R001, uncatchable. Which is intended is undecided: see INCONSISTENCIES.md.
+On 0.23.0 a `step` that is not a number halts `#INVALID_INPUT`, catchable.

@@ -3,7 +3,7 @@ id: time-domain
 title: Time-domain functions
 status: normative
 since: 0.24.0
-issues: []
+issues: [685]
 grammar: []
 errors: [INVALID_INPUT, RILL-R001]
 depends: [iteration, duration, construct-options, invocation, pipe]
@@ -37,6 +37,10 @@ each at most once, in source order.
 r[time-domain.empty] An empty source yields an empty list
 A source with no chunks MUST yield `list[]`.
 
+r[time-domain.arrival] Durations measure real time between arrivals {pending #685}
+A chunk arrives when the source delivers it. `debounce`, `throttle`, and `sample` MUST compare
+their duration with the real time that elapses between arrivals.
+
 ## Interactions
 
 `source -> debounce(d)` passes the source as the first argument (`pipe.call-operand`). A `dur`
@@ -66,6 +70,5 @@ $r.!code
 
 ## Notes
 
-Which chunks pass does not depend on when they arrive: a stream that waits 60 ms between chunks
-yields `list[3]` from `debounce(duration("10ms"))`. Whether that is intended is undecided: see
-INCONSISTENCIES.md.
+When the first `sample` interval starts, what a zero duration means for `sample`, and whether a
+host's fixed clock affects arrival are undecided: see INCONSISTENCIES.md.

@@ -3,7 +3,7 @@ id: method
 title: Built-in methods
 status: normative
 since: 0.24.0
-issues: []
+issues: [689]
 grammar: []
 errors: [RILL-P006, RILL-R001, RILL-R003, RILL-R007, RILL-R044, RILL-R045]
 depends: [access, pipe, invocation, defaults, halt]
@@ -43,6 +43,11 @@ A method name that no value kind defines MUST halt with RILL-R007.
 r[method.wrong-kind] A method the receiver's kind lacks halts
 A method that another value kind defines, called on a receiver whose kind does not define it,
 MUST halt with RILL-R003.
+
+r[method.name-form] The name decides the error in every form {pending #689}
+On a list, a tuple, a map, a scalar, or a function, `v.m`, `v.m()`, and `v -> .m` MUST halt alike:
+with RILL-R007 when no value kind defines `m`, and with RILL-R003 when only another kind does.
+`v` MAY be a variable or a literal.
 
 r[method.arguments] Method arguments bind as call arguments do
 A method's arguments MUST bind to its parameters as `invocation.positional`,
@@ -87,4 +92,5 @@ $r.!code
 ## Notes
 
 `.keys`, `.values`, and `.entries` on a receiver without them, and `.at` on a dict or an ordered,
-halt RILL-R003 that `guard` cannot catch, a runtime defect against `method.wrong-kind`.
+halt RILL-R003 that `guard` cannot catch, while `5 -> .trim` halts one it can. #681 makes every
+such halt non-catchable.
