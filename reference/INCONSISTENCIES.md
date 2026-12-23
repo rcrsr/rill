@@ -85,6 +85,14 @@ is filed, and keep it after the row is removed, so the link from a decision to i
 | [#711](https://github.com/rcrsr/rill/issues/711) | An outer type on a scalar halts RILL-P001, not RILL-P006 | D-33 |
 | [#712](https://github.com/rcrsr/rill/issues/712) | A malformed frontmatter delimiter is accepted | D-36 |
 | [#713](https://github.com/rcrsr/rill/issues/713) | `json` reports a held code block as a function | D-39 |
+| [#715](https://github.com/rcrsr/rill/issues/715) | A null host variable reaches the script | D-40 |
+| [#716](https://github.com/rcrsr/rill/issues/716) | An annotation inside parentheses drops the value's declared type | D-41 |
+| [#717](https://github.com/rcrsr/rill/issues/717) | Function equality counts annotations and the defining scope | D-42 |
+| [#718](https://github.com/rcrsr/rill/issues/718) | A union keeps a tuple or ordered member that another member accepts | D-43 |
+| [#719](https://github.com/rcrsr/rill/issues/719) | `$h -> $(1)` halts when `$h` is a host function | D-44 |
+| [#720](https://github.com/rcrsr/rill/issues/720) | The contributor guide and the lock script call the locked tests the specification | D-45 |
+| [#721](https://github.com/rcrsr/rill/issues/721) | A method on a parenthesized invalid value does not halt | D-46 |
+| [#722](https://github.com/rcrsr/rill/issues/722) | `$s()` reads a stream past 10,000 chunks | D-47 |
 
 ## Host property functions and `self`
 
