@@ -118,7 +118,7 @@ One row per PR. Tick a row when its PR merges.
 
 At the start, on `main` at 3e0f88f7: 68 files, 837 rules, 606 uncited. After slice 19: 197 files,
 1,199 rules, 50 of them pending, and 10 built rules uncited. [INCONSISTENCIES.md](INCONSISTENCIES.md)
-holds 80 undecided rows. D-01 to D-47 are filed, and D-48 is private.
+holds 80 undecided rows. D-01 to D-47 are filed, and D-48 is fixed.
 
 ## Files
 
@@ -574,4 +574,4 @@ names the issue.
 | D-45 | `CONTRIBUTING.md`, `scripts/check-test-lock.sh` | Both call `packages/core/tests/language/` the specification and allow a change only for a language spec change. `reference/` is the specification, and a lock change may also cite a built rule or add a test for an untested one. Read at c8b0a744 | None. | Filed, [#720](https://github.com/rcrsr/rill/issues/720) |
 | D-46 | `errors/invalid-value.md` | `invalid-value.access`: a method call on an invalid value raises the halt it holds. With `guard { 1 / 0 } => $r`, `$r.keys` halts RILL-R002 "Division by zero", while `($r).keys` yields `list[]` and `($r).len` yields 0. `(guard { 1 / 0 }).keys` yields `list[]` too. Probed at 872fba71 | None. See: D-18. | Filed, [#721](https://github.com/rcrsr/rill/issues/721) |
 | D-47 | `collections/iteration.md` | `iteration.expansion`: reading a stream halts RILL-R010 when it would yield a 10,001st element. On a host stream of 20,000 chunks, `$s -> seq({ $ })` halts RILL-R010, and `$s()` reads every chunk and yields the resolution value. Probed at 872fba71 | None. See: #681. | Filed, [#722](https://github.com/rcrsr/rill/issues/722) |
-| D-48 | `docs/integration-host.md`, host API | A host policy finding, outside `reference/`. Handled as `SECURITY.md` describes, not as a public issue | None. | Private |
+| D-48 | `docs/integration-host.md`, host API | A host policy finding, outside `reference/`: a function a policed extension method yields from an iterator, or passes to a script function, ran unpoliced | None. | Fixed, [#714](https://github.com/rcrsr/rill/pull/714) |

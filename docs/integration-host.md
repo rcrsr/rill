@@ -366,6 +366,8 @@ const ctx = createRuntimeContext({
 | `"client()"` | A callable returned by calling `client` |
 | `"client().search"` | A member of a value returned by calling `client` |
 | `"client()[0]"` | A list or tuple element of a value returned by calling `client` |
+| `"iter().value"` | The first element of an iterator returned by calling `iter` |
+| `"each(callback)[0]"` | The first argument `each` passes to a script function |
 | `"()"` | A callable returned by an extension whose root is itself a callable |
 | `"*"` | Default for methods on this extension with no exact rule |
 
@@ -419,7 +421,11 @@ Every callable reachable from a resolved `use<>` value is policed, including tho
 When the resolver polices the calling extension, values returned from a branded call inherit that extension, including the output of `out` transforms. A method `open` that returns `dict[purge: <callable>]` therefore yields a `purge` addressable as `"open().purge"`, and it is denied by `"*"` unless a rule allows it. Not every callable is branded:
 
 - Script functions, built-ins, and callables registered through `functions` keep no extension identity.
-- A stream is skipped whole at call time, and the `value` an iterator yields is skipped, because those elements do not exist until consumed. A callable consumed from a stream is therefore not policed. An iterator's own callable members, such as `next`, are branded.
+- A stream is skipped whole at call time, because its elements do not exist until consumed. A callable consumed from a stream is therefore not policed.
+
+An iterator is branded step by step: the first element of `iter()` is `"iter().value"`, and each later step adds `.next()`, as in `"iter().next().value"`. Under a `"*"` deny, name each `next` and each callable element the script may use.
+
+A callable that a policed method passes to a script function is branded by argument position. When `each` calls its callback through `invokeCallable` with the context it received, a callable first argument is `"each(callback)[0]"`, and a `purge` member of it is `"each(callback)[0].purge"`. Use the context passed to the method, or a child of it: with any other context the arguments are not branded. The context a policed method receives is a child of the script's context that shares its variables.
 
 A callable that already carries a `use<>` identity keeps it, and the first call-time identity wins over later ones. The call-time walk has no member budget, so its cost is paid on every call to a branded callable whose extension the resolver polices. The walk is skipped when `policesExtension(extension)` returns false, and a resolver without that method keeps walking. The hint affects only call-time branding; `use<>` branding and the `RILL-R090` budget are unchanged.
 

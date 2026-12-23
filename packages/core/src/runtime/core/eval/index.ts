@@ -33,7 +33,11 @@ import {
   checkAutoExceptions as checkAutoExceptionsState,
 } from './shared.js';
 import { executeStatement as executeStatementState } from './handlers/annotations.js';
-import { invokeCallable as invokeCallableState } from './handlers/closures.js';
+import {
+  createHostRegisteredCheck,
+  invokeCallable as invokeCallableState,
+} from './handlers/closures.js';
+import { brandCallbackArgs } from '../policy/identity.js';
 
 /**
  * Check if execution has been aborted via AbortSignal.
@@ -76,6 +80,10 @@ export async function executeStatement(
  * - ScriptCallable: executes the Rill closure body in a new scope
  * - ApplicationCallable: calls the native fn with optional validation
  *
+ * Called by a policed extension method on a script function, the callables
+ * in `args` inherit that extension's identity, so the script cannot run one
+ * its policy denies.
+ *
  * @param callable - The callable to invoke
  * @param args - Positional arguments
  * @param ctx - The runtime context
@@ -87,6 +95,9 @@ export async function invokeCallable(
   ctx: RuntimeContext,
   location?: SourceLocation
 ): Promise<RillValue> {
+  if (callable.kind === 'script') {
+    brandCallbackArgs(ctx, args, createHostRegisteredCheck(ctx));
+  }
   const state = getEvalState(ctx);
   return await invokeCallableState(state, callable, args, location);
 }

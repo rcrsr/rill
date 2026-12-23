@@ -12,17 +12,23 @@ import { createConfigFilterResolver } from '../../../src/runtime/core/policy/res
 import { extResolver } from '../../../src/runtime/core/resolvers.js';
 import { toCallable } from '../../../src/runtime/core/callable.js';
 import { anyTypeValue } from '../../../src/runtime/core/values.js';
-import type { FilterResolver } from '../../../src/index.js';
+import type {
+  FilterResolver,
+  RillCallable,
+  RuntimeContext,
+} from '../../../src/index.js';
 import type { PolicyConfig } from '../../../src/runtime/core/policy/types.js';
 import type { RillValue } from '../../../src/runtime/core/types/structures.js';
 import type { RillParam } from '../../../src/runtime/core/callable.js';
 import { expectHalt } from '../../helpers/halt.js';
 import {
+  createChildContext,
   createConfigFilterResolver as publicCreateResolver,
   createMap,
   createRillStream,
   createVector,
   getExtensionIdentity,
+  invokeCallable,
   resolvePolicy as publicResolvePolicy,
   toCallable as publicToCallable,
 } from '../../../src/index.js';
@@ -1553,5 +1559,194 @@ describe('filter integration: callables returned at call time', () => {
       () => execute(parse('use<ext:kb> => $kb\n$kb.make().b.purge()'), ctx),
       { code: 'RILL_R088' }
     );
+  });
+
+  describe('functions that reach a script through an iterator or a callback', () => {
+    /** Iterator-shaped step yielding `values` in turn. */
+    function steps(values: readonly RillValue[], i = 0): RillValue {
+      const next = producer(() => steps(values, i + 1));
+      return (
+        i < values.length
+          ? { done: false, value: values[i], next }
+          : { done: true, next }
+      ) as RillValue;
+    }
+
+    /** Method that calls its argument with `args`. */
+    function caller(
+      args: () => RillValue[],
+      derive: (ctx: RuntimeContext) => RuntimeContext = (ctx) => ctx
+    ): RillValue {
+      return publicToCallable({
+        fn: (fnArgs, ctx) =>
+          invokeCallable(fnArgs['0'] as RillCallable, args(), derive(ctx)),
+        params: ONE_ARG,
+        returnType: anyTypeValue,
+      });
+    }
+
+    const DENIED = { code: 'RILL_R088', messagePattern: /denied by policy/ };
+
+    it('denies a function an iterator yields first', async () => {
+      const ctx = buildContext(
+        { kb: { '*': { access: 'deny' }, iter: { access: 'allow' } } },
+        { kb: { iter: producer(() => steps([method('ran')])) } }
+      );
+      await expectHalt(
+        () =>
+          execute(
+            parse('use<ext:kb> => $kb\n$kb.iter() => $i\n$i.value()'),
+            ctx
+          ),
+        DENIED
+      );
+    });
+
+    it('denies a function a later iterator step yields', async () => {
+      const ctx = buildContext(
+        {
+          kb: {
+            '*': { access: 'deny' },
+            iter: { access: 'allow' },
+            'iter().next': { access: 'allow' },
+            'iter().next().next': { access: 'allow' },
+          },
+        },
+        { kb: { iter: producer(() => steps([1, { purge: method('ran') }])) } }
+      );
+      await expectHalt(
+        () =>
+          execute(
+            parse(
+              'use<ext:kb> => $kb\n$kb.iter() -> seq({ $ }) => $all\n$all[1].purge()'
+            ),
+            ctx
+          ),
+        DENIED
+      );
+    });
+
+    it('runs an iterator element its exact rule allows', async () => {
+      const ctx = buildContext(
+        {
+          kb: {
+            '*': { access: 'deny' },
+            iter: { access: 'allow' },
+            'iter().value': { access: 'allow' },
+          },
+        },
+        { kb: { iter: producer(() => steps([method('ran')])) } }
+      );
+      const result = await execute(
+        parse('use<ext:kb> => $kb\n$kb.iter() => $i\n$i.value()'),
+        ctx
+      );
+      expect(result.result).toBe('ran');
+    });
+
+    it('denies a function passed to a script callback', async () => {
+      const ctx = buildContext(
+        { kb: { '*': { access: 'deny' }, each: { access: 'allow' } } },
+        { kb: { each: caller(() => [method('ran')]) } }
+      );
+      await expectHalt(
+        () =>
+          execute(parse('use<ext:kb> => $kb\n$kb.each(fn(g) { $g() })'), ctx),
+        DENIED
+      );
+    });
+
+    it('denies a function nested in a callback argument, through a child context', async () => {
+      const ctx = buildContext(
+        { kb: { '*': { access: 'deny' }, each: { access: 'allow' } } },
+        {
+          kb: {
+            each: caller(
+              () => [[{ purge: method('ran') }]],
+              (c) => createChildContext(c)
+            ),
+          },
+        }
+      );
+      await expectHalt(
+        () =>
+          execute(
+            parse('use<ext:kb> => $kb\n$kb.each(fn(l) { $l[0].purge() })'),
+            ctx
+          ),
+        DENIED
+      );
+    });
+
+    it('names a callback argument by method and position', async () => {
+      const passed = method('ran');
+      const ctx = buildContext(
+        {
+          kb: {
+            '*': { access: 'deny' },
+            each: { access: 'allow' },
+            'each(callback)[1]': { access: 'allow' },
+          },
+        },
+        { kb: { each: caller(() => [1, passed]) } }
+      );
+      const result = await execute(
+        parse('use<ext:kb> => $kb\n$kb.each(fn(a, g) { $g() })'),
+        ctx
+      );
+      expect(result.result).toBe('ran');
+      expect(getExtensionIdentity(passed as never)).toEqual({
+        extension: 'kb',
+        method: 'each(callback)[1]',
+      });
+    });
+
+    it('leaves script and host functions unpoliced inside a callback', async () => {
+      const ctx = buildContext(
+        { kb: { '*': { access: 'deny' }, each: { access: 'allow' } } },
+        { kb: { each: caller(() => [2]) } },
+        {
+          functions: {
+            hostFn: {
+              params: [],
+              returnType: anyTypeValue,
+              fn: () => 'host ok',
+            },
+          },
+        }
+      );
+      const result = await execute(
+        parse(
+          'use<ext:kb> => $kb\nfn(n) { $n + 1 } => $inc\n$kb.each(fn(n) { list[$inc($n), hostFn()] })'
+        ),
+        ctx
+      );
+      expect(result.result).toEqual([3, 'host ok']);
+    });
+
+    it('lets a policed method capture into the variables of its caller', async () => {
+      const seen: unknown[] = [];
+      const ctx = buildContext(
+        { kb: { '*': { access: 'deny' }, peek: { access: 'allow' } } },
+        {
+          kb: {
+            peek: publicToCallable({
+              fn: (_args, c) => {
+                seen.push(c.getVariable('x'));
+                c.variables.set('y', 2);
+                return 'ok';
+              },
+              ...noArgs,
+            }),
+          },
+        }
+      );
+      const result = await execute(
+        parse('use<ext:kb> => $kb\n1 => $x\n$kb.peek()\n$y'),
+        ctx
+      );
+      expect(seen).toEqual([1]);
+      expect(result.result).toBe(2);
+    });
   });
 });

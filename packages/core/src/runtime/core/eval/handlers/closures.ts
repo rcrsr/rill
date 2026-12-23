@@ -29,6 +29,7 @@ import {
 } from '../../callable.js';
 import { markExtensionThrow } from '../../extension-throw.js';
 import type { RuntimeContext } from '../../types/runtime.js';
+import { createChildContext } from '../../context.js';
 import type {
   RillValue,
   RillStream,
@@ -70,6 +71,7 @@ import {
 } from '../../policy/registry.js';
 import { applyTransforms } from '../../policy/transforms.js';
 import {
+  bindCallingExtension,
   getExtensionIdentity,
   propagateExtensionIdentity,
 } from '../../policy/identity.js';
@@ -517,7 +519,7 @@ const hostFunctionTables = new WeakMap<
 >();
 
 /** Predicate for callables the host registered directly as `functions`. */
-function createHostRegisteredCheck(
+export function createHostRegisteredCheck(
   ctx: DispatchContext
 ): (callable: RillCallable) => boolean {
   return (callable) => {
@@ -531,6 +533,34 @@ function createHostRegisteredCheck(
     }
     return cached.table.has(callable);
   };
+}
+
+/**
+ * Context to hand a native function. A policed extension method gets a
+ * child of the script's context, bound to its identity, so a callable it
+ * passes to a script callback can be branded. The child shares the
+ * script's variables. Every other function gets the context itself.
+ */
+function contextForNative(
+  s: EvalState,
+  callable: ApplicationCallable
+): RuntimeContext {
+  const identity = getExtensionIdentity(callable);
+  if (identity === undefined) return s.ctx;
+  const resolver = getFilterResolver(s.ctx);
+  if (
+    resolver === undefined ||
+    resolver.policesExtension?.(identity.extension) === false
+  ) {
+    return s.ctx;
+  }
+  const ctx = createChildContext(s.ctx, {
+    variables: s.ctx.variables,
+    variableTypes: s.ctx.variableTypes,
+    declaredLocks: s.ctx.declaredLocks,
+  });
+  bindCallingExtension(ctx, identity);
+  return ctx;
 }
 
 /** Invoke an application callable (native function). */
@@ -570,7 +600,11 @@ async function invokeFnCallable(
     // catch: the raw builder call, the Promise wrapping, and the inflight
     // tracking all live inside this try so a synchronous host throw enters
     // the same enrichment/reshape path as an async rejection.
-    const raw = callable.fn(fnArgs, s.ctx, callLocation);
+    const raw = callable.fn(
+      fnArgs,
+      contextForNative(s, callable),
+      callLocation
+    );
     const dispatchPromise = raw instanceof Promise ? raw : Promise.resolve(raw);
     s.ctx.trackInflight(dispatchPromise);
     result = await dispatchPromise;

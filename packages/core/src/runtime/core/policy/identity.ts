@@ -20,6 +20,11 @@
  * callables reachable from a policed call's result in a second WeakMap,
  * with the method path extended by `()` (`client().search`). A `use<>`
  * brand always wins over a call-time brand.
+ *
+ * A policed method can also hand a script a callable by passing it to a
+ * script callback. {@link bindCallingExtension} records which method a
+ * context was given to, and {@link brandCallbackArgs} brands what that
+ * method passes.
  */
 
 import { ERROR_IDS, ERROR_ATOMS } from '../../../error-registry.js';
@@ -32,7 +37,6 @@ import {
   isDatetime,
   isDict,
   isDuration,
-  isIterator,
   isMap,
   isOrdered,
   isStream,
@@ -40,6 +44,7 @@ import {
   isVector,
   mapKeyId,
 } from '../types/guards.js';
+import type { RuntimeContext } from '../types/runtime.js';
 import type { RillValue } from '../types/structures.js';
 import type { ExtensionIdentity } from './types.js';
 
@@ -129,7 +134,7 @@ export function brandExtensionValue(
  * yields `()`, which is non-empty so it is never treated as unidentified.
  *
  * Skipped: script and runtime callables, callables the host registered
- * directly (`isHostRegistered`), streams, and an iterator's `value`.
+ * directly (`isHostRegistered`), and streams.
  * There is no member budget and this never halts. A callable that already
  * carries either brand keeps it. Values are never copied or rebuilt.
  *
@@ -152,6 +157,61 @@ export function propagateExtensionIdentity(
     `${identity.method}()`,
     { isHostRegistered }
   );
+}
+
+/**
+ * Context -> the policed method it was handed to. Module-private for the
+ * same reason as {@link identities}.
+ */
+const callingExtensions = new WeakMap<RuntimeContext, ExtensionIdentity>();
+
+/** False until a policed method runs, so unpoliced hosts skip the lookup. */
+let hasCallingExtension = false;
+
+/** Record that `ctx` is the context a policed method runs with. */
+export function bindCallingExtension(
+  ctx: RuntimeContext,
+  identity: ExtensionIdentity
+): void {
+  callingExtensions.set(ctx, identity);
+  hasCallingExtension = true;
+}
+
+/**
+ * Brand the callables a policed method passes to a script function.
+ *
+ * The path is the method extended by `(callback)` and the argument's
+ * position: `each(callback)[0]`, or `each(callback)[0].purge` for a dict
+ * member. Skips what {@link propagateExtensionIdentity} skips.
+ *
+ * The parent chain is walked so a child context the method derives still
+ * counts. It cannot reach script code: a function body's context has the
+ * defining scope as its parent, not its caller's context.
+ *
+ * @param ctx - The context the caller supplied
+ * @param args - Positional arguments for the script function
+ */
+export function brandCallbackArgs(
+  ctx: RuntimeContext,
+  args: RillValue[],
+  isHostRegistered: (callable: RillCallable) => boolean
+): void {
+  if (!hasCallingExtension) return;
+  let current: RuntimeContext | undefined = ctx;
+  while (current !== undefined) {
+    const identity = callingExtensions.get(current);
+    if (identity !== undefined) {
+      walkAndBrand(
+        derivedIdentities,
+        args,
+        identity.extension,
+        `${identity.method}(callback)`,
+        { isHostRegistered }
+      );
+      return;
+    }
+    current = current.parent;
+  }
 }
 
 interface WalkOptions {
@@ -229,11 +289,10 @@ function walkAndBrand(
     if (seen.has(member)) continue;
     seen.add(member);
 
-    // An iterator is a dict, so its callable members (`next` and any
-    // sibling) are branded; only `value`, the yielded element, is skipped.
-    // Each `next()` goes through the policed dispatch, which brands what it
-    // yields.
-    members(member, entry, pending, callTime && isIterator(member));
+    // An iterator is a dict, so `value`, `next` and any sibling are branded.
+    // Each `next()` goes through the policed dispatch, which brands the step
+    // it returns.
+    members(member, entry, pending);
   }
 }
 
@@ -274,14 +333,12 @@ function buildPath(entry: PendingEntry): string {
  * Push the direct children of a container onto `out`, each linked to
  * `parent` so its path can be rebuilt on demand. Anything that is not a
  * container pushes nothing. Primitive children are dropped before an entry
- * is allocated. `skipValue` drops the child keyed `value` (an iterator's
- * yielded element).
+ * is allocated.
  */
 function members(
   value: RillValue,
   parent: PendingEntry,
-  out: PendingEntry[],
-  skipValue: boolean
+  out: PendingEntry[]
 ): void {
   // A list or tuple element's segment is its own index, as a script writes
   // it. Primitives are skipped but keep their position.
@@ -335,7 +392,6 @@ function members(
   for (const key of Object.keys(value)) {
     const child = value[key];
     if (child === undefined || !isWalkable(child)) continue;
-    if (skipValue && key === 'value') continue;
     out.push({ value: child, parent, segment: key, dotted: true });
   }
 }
