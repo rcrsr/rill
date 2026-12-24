@@ -118,7 +118,7 @@ One row per PR. Tick a row when its PR merges.
 
 At the start, on `main` at 3e0f88f7: 68 files, 837 rules, 606 uncited. After slice 19: 197 files,
 1,199 rules, 50 of them pending, and 10 built rules uncited. D-01 to D-47 are filed, and
-D-48 is fixed. After slice 20: 198 files, 1,279 rules, 120 of them pending, 20 built rules uncited, and
+D-48 is fixed. After slice 20: 198 files, 1,281 rules, 122 of them pending, 20 built rules uncited, and
 no undecided row in [INCONSISTENCIES.md](INCONSISTENCIES.md).
 
 ## Files

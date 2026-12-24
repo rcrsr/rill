@@ -3,7 +3,7 @@ id: iteration
 title: Iteration
 status: normative
 since: 0.24.0
-issues: [691]
+issues: [691, 722]
 grammar: []
 errors: [RILL-R001, RILL-R002, RILL-R010, RILL-R044, RILL-R045, TYPE_MISMATCH]
 depends: [scope, pipe, break]
@@ -62,7 +62,11 @@ A stream MUST yield its chunks in arrival order, and iterating it MUST consume i
 (`value.stream`).
 
 r[iteration.expansion] An iterator or stream past 10,000 elements halts
-Reading an iterator or a stream MUST halt with RILL-R010 when it would yield a 10,001st element.
+Reading an iterator or a stream, except by `$s()`, MUST halt with RILL-R010 when it would yield a
+10,001st element.
+
+r[iteration.invoke-expansion] Invoking a stream has the same ceiling {pending #722}
+`$s()` MUST halt with RILL-R010 when it would read a 10,001st chunk to reach the resolution value.
 
 r[iteration.sequential-limit] seq, fold, and acc call at most 10,000 times
 `seq` and `acc` MUST read an iterator or a stream one element at a time, and MUST halt with RILL-R010

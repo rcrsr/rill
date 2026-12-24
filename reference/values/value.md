@@ -3,7 +3,7 @@ id: value
 title: Values
 status: normative
 since: 0.24.0
-issues: []
+issues: [715]
 grammar: []
 errors: [RILL-R085]
 depends: [statement]
@@ -28,6 +28,10 @@ A script MUST NOT be able to write, receive, or observe a null or undefined valu
 
 r[value.host-null] A host null halts at the boundary
 A host function that returns null or undefined MUST halt with RILL-R085.
+
+r[value.host-variable] A null host variable is rejected at creation {pending #715}
+A host variable that is null, or that holds a null at any depth, MUST be rejected when the host creates
+the runtime, with a message that names the variable, whether or not a script reads it.
 
 r[value.immutable] A value never changes
 A script operation MUST NOT change a value after it is created. An operation that yields a changed
