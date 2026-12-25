@@ -38,7 +38,8 @@ share a concept. When a row is added, decided, or removed, update the rows that 
 ## Deciding a row
 
 1. Bring the question to the owner with the rules involved, the evidence, and a proposed amendment.
-2. File the issue that records the decision.
+2. File the issue that records the decision. While the audit is open, make it a sub-issue of
+   [#683](https://github.com/rcrsr/rill/issues/683) and add it to the "Order of work" table there.
 3. Write the decided behavior as a `{pending #N}` rule in the owning concept, and add the issue to
    "Issues filed".
 4. Remove the row. Remove the heading when no row remains under it.
@@ -53,7 +54,7 @@ is filed, and keep it after the row is removed, so the link from a decision to i
 
 | Issue | Records | Rows and findings |
 |-------|---------|-------------------|
-| [#683](https://github.com/rcrsr/rill/issues/683) | The order of every decision and defect below; update its checklists as rows are decided | All |
+| [#683](https://github.com/rcrsr/rill/issues/683) | The order of every decision and defect below; each issue is a sub-issue of it, and it closes when they all close | All |
 | [#681](https://github.com/rcrsr/rill/issues/681) | A halt is catchable only when no probe could have ruled it out; step, depth, and in-flight limits and host contract violations always escape `guard` | Decided I-98, I-97, I-07, now removed; the rules are `halt.probe-rule`, `halt.limit-fatal`, `halt.host-contract`, and `halt.world-failure`. Sets the direction of D-01, D-05, D-16, D-22, D-28, D-37, D-38, and of every row whose `Affects` says `After: #681` |
 | [#682](https://github.com/rcrsr/rill/issues/682) | A conversion probe, `=?type` | Decided the conversion part of I-99; the rules are in `conversion-probe`. The regex and `json` probes in I-99 are not filed |
 | [#685](https://github.com/rcrsr/rill/issues/685) | `debounce`, `throttle`, `sample`, and `idle_flush` measure real arrival time | Decided I-89, now removed; the rules are `time-domain.arrival`, `debounce.quiet`, `throttle.interval`, `sample.interval`, and `batch.idle-flush`. Removed the time-domain part of D-02. I-100, the details left open, is decided there too |

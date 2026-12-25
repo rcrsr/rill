@@ -487,7 +487,7 @@ script.
 Defects and decisions found during the audit. An omission or inconsistency fixed in a PR needs no
 row; the PR names it. A defect stays `Collected` until slice 19 files it, then its Outcome names
 the issue. Slice 19 filed D-01 to D-47 by 2026-12-22; a later defect takes the next id and starts as
-`Collected`. Each row carries enough evidence to file without probing again. Rows below were probed
+`Collected`. Each filed issue is a sub-issue of [#683](https://github.com/rcrsr/rill/issues/683). Each row carries enough evidence to file without probing again. Rows below were probed
 at a897cfc3 unless they say otherwise.
 
 A `Collected` row has a `D-nn` id. Its `Upstream` cell names the rows in
