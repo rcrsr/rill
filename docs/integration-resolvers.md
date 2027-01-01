@@ -445,7 +445,7 @@ The `NativeResult` interface was redesigned. Hosts consuming `toNative()` must u
 
 ### serializeValue
 
-The built-in `json` function (used inside scripts as `value -> json`) halts with `#INVALID_INPUT` on a type JSON does not carry: ordered, tuple, map, fn, type value, iterator, stream, or vector. The halt applies to the value itself and at any depth inside a list or dict. Use `toNative()` at the host boundary for safe, non-throwing conversion with type metadata.
+The built-in `json` function (used inside scripts as `value -> json`) halts with `#INVALID_INPUT` on types JSON does not carry. Those are ordered, tuple, map, fn, type value, iterator, stream, and vector. The halt applies to the value itself and at any depth inside a list or dict. Host code calling `serializeValue` directly gets a thrown `RILL-R067`. Use `toNative()` at the host boundary for safe, non-throwing conversion with type metadata.
 
 ---
 

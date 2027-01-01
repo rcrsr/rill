@@ -643,13 +643,13 @@ fn: async (args, ctx) => {
   return ctx.catch(
     () => riskyOperation(args.input),
     (err) => err instanceof NetworkError
-      ? { code: 'UNAVAILABLE', provider: 'my-ext', raw: { message: err.message } }
-      : null
+      ? { code: 'UNAVAILABLE', provider: 'my-ext', raw: { message: 'Network request failed' } }
+      : { code: 'R999', provider: 'my-ext', raw: { message: 'Operation failed' } }
   );
 }
 ```
 
-`ctx.catch` returns the thunk's result on success. On a matching throw, it returns an invalid `RillValue`. A detector that returns `null` yields an invalid `#R999` value.
+`ctx.catch` returns the thunk's result on success. On a matching throw, it returns an invalid `RillValue`. A detector that returns `null` yields an invalid `#R999` value whose `.!message` is the first line of the thrown error's message.
 
 Unhandled throws are reshaped to `#R999` at the extension boundary automatically.
 

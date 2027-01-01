@@ -12,8 +12,8 @@
  * Every registration has protocol.format
  * deepEquals on two iterators returns false (no protocol.eq)
  * serializeValue on closure throws Error with 'functions are not JSON-serializable'
- * deserializeValue with unrecognized type name raises RILL-R004
- * deserializeValue(null, 'number') raises RILL-R004
+ * deserializeValue with unrecognized type name halts #INVALID_INPUT
+ * deserializeValue(null, 'number') halts #INVALID_INPUT
  *
  * Integration tests (rill script execution):
  * json built-in serializes dict, list, string, number, bool correctly
@@ -21,7 +21,7 @@
  * true > false raises RILL-R002 via script execution (breaking change)
  * -> unsupported target raises RILL-R036 via script execution
  * "abc" -> number raises RILL-R038 via script execution
- * json(closure) raises RILL-R004 via script execution
+ * json(closure) halts #INVALID_INPUT via script execution
  * BC-3:  list eq works, list ordering raises RILL-R002 via script execution
  * BC-4:  type with undefined convertTo has no conversions (field_descriptor)
  * BC-5:  Derived collections frozen after context creation
@@ -429,7 +429,7 @@ describe('types/registrations', () => {
     });
   });
 
-  // deserializeValue with invalid data raises RILL-R004
+  // deserializeValue with invalid data halts #INVALID_INPUT
   describe('deserialize invalid data', () => {
     it('halts typed-atom for unrecognized type name', () => {
       expectHaltSync(() => deserializeValue('bad', 'nonexistent_type'), {

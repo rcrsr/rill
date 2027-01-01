@@ -128,7 +128,7 @@ fn: async (args, ctx) => {
         raw: { message: 'Card declined', reason: 'CARD_DECLINED' },
       });
     }
-    throw e; // re-throw unexpected errors
+    throw new Error('payment: charge failed', { cause: e });
   }
 },
 ```
@@ -143,14 +143,14 @@ fn: async (args, ctx) => {
       if (e instanceof CardDeclinedError) {
         return { code: 'INVALID_INPUT', provider: 'payment', raw: { message: 'Card declined', reason: 'CARD_DECLINED' } };
       }
-      if (e instanceof TimeoutError) return { code: 'TIMEOUT', provider: 'payment' };
-      return null; // unclassified errors become #R999
+      if (e instanceof TimeoutError) return { code: 'TIMEOUT', provider: 'payment', raw: { message: 'Payment timed out' } };
+      return { code: 'R999', provider: 'payment', raw: { message: 'Charge failed' } };
     }
   );
 },
 ```
 
-Both approaches produce an invalid value the script can recover from without halting. A code outside the core error set, or `ok`, makes `ctx.invalidate` throw at the call. `ctx.catch` rejects the same way when the detector returns one.
+Both approaches produce an invalid value the script can recover from without halting. Without a `raw.message`, both copy the first line of the error's message into `.!message`. A `ctx.catch` detector that returns `null` does the same, with code `#R999`. A code outside the core error set, or `ok`, makes `ctx.invalidate` throw at the call. `ctx.catch` rejects the same way when the detector returns one.
 
 ---
 
@@ -480,10 +480,10 @@ fn: async (args, ctx) => {
     emitExtensionEvent(ctx, {
       event: 'my-ext:error',
       subsystem: 'extension:my-ext',
-      error: error instanceof Error ? error.message : 'Unknown',
+      error: 'my-ext: operation failed',
       duration: Date.now() - start,
     });
-    throw error;
+    throw new Error('my-ext: operation failed', { cause: error });
   }
 },
 ```
@@ -541,13 +541,16 @@ function mapSDKError(error: unknown, provider: string): InvalidateMeta | null {
 
   const message = error.message.toLowerCase();
 
+  // Numeric HTTP status, as set on the SDK's error object
+  const status = 'status' in error ? error.status : undefined;
+
   // HTTP 401 authentication failure
-  if (message.includes('401') || message.includes('unauthorized')) {
+  if (status === 401) {
     return { code: 'AUTH', provider, raw: { message: `${provider}: authentication failed (401)` } };
   }
 
   // Rate limit (429)
-  if (message.includes('429') || message.includes('rate limit')) {
+  if (status === 429) {
     return { code: 'RATE_LIMIT', provider, raw: { message: `${provider}: rate limit exceeded` } };
   }
 
@@ -565,23 +568,23 @@ fn: async (args, ctx) => {
     const result = await sdkClient.operation(args.input);
     return result;
   } catch (error) {
+    const meta = mapSDKError(error, 'myext');
     emitExtensionEvent(ctx, {
       event: 'myext:error',
       subsystem: 'extension:myext',
-      error: error instanceof Error ? error.message : 'Unknown',
+      error: meta?.raw?.['message'] ?? 'myext: operation failed',
     });
-    const meta = mapSDKError(error, 'myext');
     if (meta !== null) {
       return ctx.invalidate(error, meta);
     }
-    throw error;
+    throw new Error('myext: operation failed', { cause: error });
   }
 },
 ```
 
-A mapped failure reaches the script as an invalid value with `.!code`, `.!provider`, and `.!message`. A `raw.message` you supply reaches `.!message` whole and unredacted, so write fixed messages. An unexpected error is thrown, and the first line of its message can also reach the script unredacted. Keep secrets out of both.
+A mapped failure reaches the script as an invalid value with `.!code`, `.!provider`, and `.!message`. A `raw.message` you supply reaches `.!message` whole and unredacted, so write fixed messages. Every other `raw` field is script-visible through `.!<key>`. A thrown `Error` passes the first line of its message to the script, so rethrow with a fixed message. A non-`Error` throw is converted with `String()` and reaches `.!original` untruncated. The runtime discards `cause`, so record vendor detail in a redacted, host-only log if you need it.
 
-**Examples:** The qdrant, pinecone, and chroma extensions in [rill-ext](https://github.com/rcrsr/rill-ext) show this pattern for vector database operations. Each maps SDK errors to core codes: collection not found to `#NOT_FOUND`, dimension mismatch to `#TYPE_MISMATCH`, and authentication failure to `#AUTH`.
+**Examples:** The qdrant, pinecone, and chroma extensions in [rill-ext](https://github.com/rcrsr/rill-ext) show this code mapping for vector database operations. Each maps SDK errors to core codes: collection not found to `#NOT_FOUND`, dimension mismatch to `#TYPE_MISMATCH`, and authentication failure to `#AUTH`.
 
 ## Testing Extensions
 
@@ -601,7 +604,7 @@ const context = createTestContext({
   }
 });
 
-const result = await execute(parse('myExt.greet("World")'), context);
+const result = await execute(parse('use<ext:myExt> => $ext\n$ext.greet("World")'), context);
 // result.result === "Hello, World!"
 ```
 

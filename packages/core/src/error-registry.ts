@@ -2070,16 +2070,16 @@ const ERROR_DEFINITIONS: ErrorDefinition[] = [
   {
     errorId: ERROR_IDS.RILL_R067,
     category: 'runtime',
-    description: 'Retired: value is not JSON-serializable',
+    description: 'Value is not JSON-serializable',
     messageTemplate: '{typeName} are not JSON-serializable',
     cause:
-      'This error was raised when a value that cannot be represented in JSON, such as a function, was serialized.',
+      'A value that cannot be represented in JSON, such as a function, was serialized. Host code calling serializeValue gets a thrown RILL-R067. Scripts do not see this code: the json built-in halts with #INVALID_INPUT instead.',
     resolution:
-      'This error code is no longer thrown. Serializing such a value now halts with #INVALID_INPUT. Convert the value to a serializable type (string, number, bool, list, or dict) before serializing; extract data from functions or iterators first.',
+      'Convert the value to a serializable type (string, number, bool, list, or dict) before serializing; extract data from functions or iterators first. Scripts check for #INVALID_INPUT; host code catches RILL-R067 from serializeValue.',
     examples: [
       {
         description:
-          'Function in JSON context (no longer raised; now #INVALID_INPUT)',
+          'Function passed to json (the script halts with #INVALID_INPUT)',
         code: 'fn(x) { $x + 1 } => $f\n$f -> json  # Functions are not serializable',
       },
     ],

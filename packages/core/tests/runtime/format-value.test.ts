@@ -15,7 +15,7 @@
  * AC-7: formatValue on shape → "shape(name: string, age?: number)"
  * AC-8: formatValue on fn → "type(fn)"
  * AC-9: Script returns closure → returns as RillValue
- * AC-10: json(closure) throws RuntimeError RILL-R004
+ * AC-10: json(closure) halts #INVALID_INPUT
  * AC-11: json([1, closure, 3]) throws RuntimeError
  * AC-12: json(tuple(a:1)) throws RuntimeError
  * AC-13: json(vector(...)) throws RuntimeError
