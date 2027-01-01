@@ -724,7 +724,7 @@ See [Closure Annotations](topic-closure-annotations.md) for parameter annotation
 
 ## Return Type Assertions
 
-The `:type-target` postfix after the closing `}` declares and enforces the function's return type. The runtime validates the return value on every call; a mismatch halts with `RILL-R004`.
+The `:type-target` after the parameter list declares and enforces the function's return type. The runtime validates the return value on every call; a mismatch halts with `#TYPE_MISMATCH`.
 
 **Syntax:** `fn(params):returnType { body }`
 

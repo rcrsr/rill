@@ -441,12 +441,16 @@ return {
         { name: 'message', type: { kind: 'string' }, defaultValue: undefined, annotations: {} },
         { name: 'options', type: { kind: 'dict' }, defaultValue: {}, annotations: {} },
       ],
-      fn: async (args) => {
+      fn: async (args, ctx) => {
         const message = args.message as string;
         // Runtime guarantees message is a string
         // Additional domain validation here
         if (message.trim().length === 0) {
-          throw new RuntimeError('RILL-R004', 'message cannot be empty');
+          return ctx.invalidate(new Error('message cannot be empty'), {
+            code: 'INVALID_INPUT',
+            provider: 'my-ext',
+            raw: { message: 'message cannot be empty' },
+          });
         }
         return await doSend(message);
       },
@@ -525,35 +529,34 @@ function createMyExtension(): ExtensionFactoryResult {
 }
 ```
 
-### 5. Map SDK Errors to RuntimeError
+### 5. Map SDK Errors to Core Error Codes
 
-Extensions that wrap third-party SDKs map errors to `RuntimeError` with consistent messages:
+Extensions that wrap third-party SDKs map expected failures to core error codes:
 
 ```typescript
-function mapSDKError(error: unknown, namespace: string): RuntimeError {
-  if (error instanceof Error) {
-    const message = error.message;
+import { emitExtensionEvent, type InvalidateMeta } from '@rcrsr/rill';
 
-    // HTTP 401 authentication failure
-    if (message.includes('401') || message.toLowerCase().includes('unauthorized')) {
-      return new RuntimeError('RILL-R004', `${namespace}: authentication failed (401)`);
-    }
+function mapSDKError(error: unknown, provider: string): InvalidateMeta | null {
+  if (!(error instanceof Error)) return null;
 
-    // Rate limit (429)
-    if (message.includes('429') || message.toLowerCase().includes('rate limit')) {
-      return new RuntimeError('RILL-R004', `${namespace}: rate limit exceeded`);
-    }
+  const message = error.message.toLowerCase();
 
-    // Timeout/AbortError
-    if (error.name === 'AbortError' || message.toLowerCase().includes('timeout')) {
-      return new RuntimeError('RILL-R004', `${namespace}: request timeout`);
-    }
-
-    // Generic error with SDK message
-    return new RuntimeError('RILL-R004', `${namespace}: ${message}`);
+  // HTTP 401 authentication failure
+  if (message.includes('401') || message.includes('unauthorized')) {
+    return { code: 'AUTH', provider, raw: { message: `${provider}: authentication failed (401)` } };
   }
 
-  return new RuntimeError('RILL-R004', `${namespace}: unknown error`);
+  // Rate limit (429)
+  if (message.includes('429') || message.includes('rate limit')) {
+    return { code: 'RATE_LIMIT', provider, raw: { message: `${provider}: rate limit exceeded` } };
+  }
+
+  // Timeout/AbortError
+  if (error.name === 'AbortError' || message.includes('timeout')) {
+    return { code: 'TIMEOUT', provider, raw: { message: `${provider}: request timeout` } };
+  }
+
+  return null;
 }
 
 // Use in host function implementation
@@ -562,18 +565,23 @@ fn: async (args, ctx) => {
     const result = await sdkClient.operation(args.input);
     return result;
   } catch (error) {
-    const rillError = mapSDKError(error, 'myext');
     emitExtensionEvent(ctx, {
       event: 'myext:error',
       subsystem: 'extension:myext',
-      error: rillError.message,
+      error: error instanceof Error ? error.message : 'Unknown',
     });
-    throw rillError;
+    const meta = mapSDKError(error, 'myext');
+    if (meta !== null) {
+      return ctx.invalidate(error, meta);
+    }
+    throw error;
   }
 },
 ```
 
-**Examples:** The qdrant, pinecone, and chroma extensions in [rill-ext](https://github.com/rcrsr/rill-ext) show this pattern for vector database operations. Each maps SDK-specific errors (collection not found, dimension mismatch, authentication) to consistent `RuntimeError` messages with namespace prefixes.
+A mapped failure reaches the script as an invalid value with `.!code`, `.!provider`, and `.!message`. A `raw.message` you supply reaches `.!message` whole and unredacted, so write fixed messages. An unexpected error is thrown, and the first line of its message can also reach the script unredacted. Keep secrets out of both.
+
+**Examples:** The qdrant, pinecone, and chroma extensions in [rill-ext](https://github.com/rcrsr/rill-ext) show this pattern for vector database operations. Each maps SDK errors to core codes: collection not found to `#NOT_FOUND`, dimension mismatch to `#TYPE_MISMATCH`, and authentication failure to `#AUTH`.
 
 ## Testing Extensions
 

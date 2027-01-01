@@ -460,7 +460,7 @@ fn-literal = fn-type , block ;
                  number param. Any other identifier names the param: fn(x) is
                  fn(x: any).
                  A ^(...) annotation may precede a fn literal and a fn param.
-                 Declared return type (outer) is enforced at runtime (RILL-R004 on mismatch)
+                 Declared return type (outer) is enforced at runtime (#TYPE_MISMATCH on mismatch)
                  and readable via $fn.^type.outer; .^type.inner reads the parameters.
                  fn(x = 5) gives x the type any: a default does not infer the type.
                  The removed |x: T|:R type literal and `closure` type name raise RILL-P012.
