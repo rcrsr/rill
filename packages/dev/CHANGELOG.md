@@ -12,6 +12,10 @@ the language version. Language changes are recorded in the
 
 ## Unreleased
 
+### Changed
+
+- **Development tooling:** Corrected the halt-builder example in the lint rules README. ([#769](https://github.com/rcrsr/rill/pull/769))
+
 ## 0.4.0 - 2026-11-23
 
 ### Added
