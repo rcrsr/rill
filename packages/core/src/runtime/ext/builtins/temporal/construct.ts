@@ -1,5 +1,9 @@
 import type { SourceLocation } from '../../../../types.js';
-import { throwTypeHalt } from '../../../core/types/halt.js';
+import {
+  accessHaltGate,
+  throwCatchableTypeHalt,
+  throwTypeHalt,
+} from '../../../core/types/halt.js';
 import {
   durationFromText,
   requireDurationInRange,
@@ -71,7 +75,7 @@ export function componentsToUnix(
   d.setUTCHours(hour, minute, second, ms);
   const unix = d.getTime();
   if (Number.isNaN(unix)) {
-    throwTypeHalt(
+    throwCatchableTypeHalt(
       { location, fn: 'datetime' },
       'INVALID_INPUT',
       `Invalid datetime components: year=${year}, month=${month}, day=${day}`,
@@ -103,13 +107,14 @@ function validateComponent(
 ): void {
   const message = componentError(name, value, min, max);
   if (message !== undefined) {
-    throwTypeHalt(
-      { location, fn: 'datetime' },
-      'INVALID_INPUT',
-      message,
-      'runtime',
-      { component: name }
-    );
+    // A year past the datetime range is caught; a non-integer year is not.
+    const halt =
+      name === 'year' && Number.isInteger(value)
+        ? throwCatchableTypeHalt
+        : throwTypeHalt;
+    halt({ location, fn: 'datetime' }, 'INVALID_INPUT', message, 'runtime', {
+      component: name,
+    });
   }
 }
 
@@ -182,6 +187,7 @@ function optionalComponent(
 ): number {
   if (value === undefined || value === null) return 0;
   if (typeof value !== 'number') {
+    accessHaltGate(value, { location, fn: 'datetime' });
     throwTypeHalt(
       { location, fn: 'datetime' },
       'TYPE_MISMATCH',
@@ -273,7 +279,7 @@ export function constructDatetime(
   if (hasInput && typeof input === 'string') {
     const parsed = parseIsoDatetime(input);
     if (typeof parsed !== 'number') {
-      throwTypeHalt(
+      throwCatchableTypeHalt(
         { location, fn: 'datetime' },
         'INVALID_INPUT',
         parsed.message,
@@ -288,6 +294,7 @@ export function constructDatetime(
 
   // Form 1 non-string: halt
   if (hasInput) {
+    accessHaltGate(input, { location, fn: 'datetime' });
     throwTypeHalt(
       { location, fn: 'datetime' },
       'TYPE_MISMATCH',
@@ -300,10 +307,20 @@ export function constructDatetime(
   if (hasUnix) {
     const unix = args['unix'];
     if (typeof unix !== 'number' || !Number.isFinite(unix)) {
+      accessHaltGate(unix ?? null, { location, fn: 'datetime' });
       throwTypeHalt(
         { location, fn: 'datetime' },
         typeof unix === 'number' ? 'INVALID_INPUT' : 'TYPE_MISMATCH',
         `Invalid datetime component unix: ${formatValue(unix ?? null)}`,
+        'runtime',
+        { component: 'unix' }
+      );
+    }
+    if (Number.isNaN(new Date(unix).getTime())) {
+      throwCatchableTypeHalt(
+        { location, fn: 'datetime' },
+        'INVALID_INPUT',
+        `Invalid datetime component unix: ${unix}`,
         'runtime',
         { component: 'unix' }
       );
@@ -317,6 +334,7 @@ export function constructDatetime(
   const day = args['day'];
 
   if (typeof year !== 'number') {
+    accessHaltGate(year ?? null, { location, fn: 'datetime' });
     throwTypeHalt(
       { location, fn: 'datetime' },
       'TYPE_MISMATCH',
@@ -335,6 +353,7 @@ export function constructDatetime(
     );
   }
   if (typeof month !== 'number') {
+    accessHaltGate(month, { location, fn: 'datetime' });
     throwTypeHalt(
       { location, fn: 'datetime' },
       'TYPE_MISMATCH',
@@ -353,6 +372,7 @@ export function constructDatetime(
     );
   }
   if (typeof day !== 'number') {
+    accessHaltGate(day, { location, fn: 'datetime' });
     throwTypeHalt(
       { location, fn: 'datetime' },
       'TYPE_MISMATCH',
@@ -410,6 +430,7 @@ function validateDurationParam(
   requireInteger = false
 ): number {
   if (typeof value !== 'number') {
+    accessHaltGate(value, { location, fn: 'duration' });
     throwTypeHalt(
       { location, fn: 'duration' },
       'TYPE_MISMATCH',
@@ -579,7 +600,9 @@ export function validateIsoOffset(
   // would render as the invalid "+24:00" suffix.
   const totalMinutes = Math.round(Math.abs(offsetHours) * 60);
   if (!Number.isFinite(offsetHours) || totalMinutes >= 24 * 60) {
-    throwTypeHalt(
+    // The host timezone behind `.local_iso` is caught; a script argument is not.
+    const halt = fn === 'local_iso' ? throwCatchableTypeHalt : throwTypeHalt;
+    halt(
       { location, fn },
       'INVALID_INPUT',
       `Invalid timezone offset: ${offsetHours} hours (must be less than 24 in magnitude)`,

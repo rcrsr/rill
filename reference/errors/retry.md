@@ -72,7 +72,7 @@ retry(attempts: 3) { 7 }
 ```
 
 ```rill
-retry(attempts: 3) { 1 / 0 } => $r
+retry(attempts: 3) { json(tuple[1]) } => $r
 $r.!
 # Result: true
 ```

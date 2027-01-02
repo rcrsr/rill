@@ -30,7 +30,7 @@ r[number.le.operator] .le yields what <= yields
 
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
-| The argument is not a number (`number.no-coercion`) | RILL-R002 | Yes |
+| The argument is not a number (`number.no-coercion`) | RILL-R002 | No |
 
 ## Examples
 

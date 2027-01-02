@@ -103,10 +103,10 @@ A carried type decides whether a comparison halts, never its result (`carried-ty
 
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
-| The operands' types do not overlap | `#TYPE_MISMATCH` | Yes |
-| A declared type that holds a literal is compared with a literal no member overlaps | `#TYPE_MISMATCH` | Yes |
-| An operand is a stream | RILL-R002 | Yes |
-| An operand is an iterator | RILL-R002 | Yes |
+| The operands' types do not overlap | `#TYPE_MISMATCH` | No |
+| A declared type that holds a literal is compared with a literal no member overlaps | `#TYPE_MISMATCH` | No |
+| An operand is a stream | RILL-R002 | No |
+| An operand is an iterator | RILL-R002 | No |
 
 ## Examples
 

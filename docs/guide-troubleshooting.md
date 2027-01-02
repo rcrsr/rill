@@ -471,17 +471,26 @@ $s -> seq({ $ -> log })
 
 ## My Script Halted at an Access
 
-An access on an invalid value halts execution. Common causes: a host function returned an error, a type assertion failed, or a field did not exist.
+An access on an invalid value halts execution. A common cause is a host function that returned an error.
+
+A failed type assertion or a missing field also halts, and `guard` does not catch either one.
 
 **Symptom:** Script stops mid-execution with no apparent syntax error.
 
-**Fix:** Wrap the risky access in `guard` to catch the halt and inspect the result.
+**Fix:** For a failure no check could rule out, wrap the operation in `guard` and inspect the result.
 
 ```rill
-"hello" => $val
-guard { $val.upper } => $out
+guard { json(tuple[1]) } => $out
 $out.! ? "halted: {$out.!message}" ! $out
-# Result: "HELLO"
+# Result: "halted: tuples are not JSON-serializable"
+```
+
+For a missing field or a wrong type, check before the access with `.?field` or `:?type`:
+
+```rill
+dict[name: "alice"] => $user
+$user.?age ? $user.age ! "unknown"
+# Result: "unknown"
 ```
 
 To find which operation halted, read `.!trace`:
@@ -492,7 +501,7 @@ guard { $app.fetch("https://api.example.com") } => $result
 $result.!trace -> seq({ log("{$.kind} at {$.site}") })
 ```
 
-Access halts are catchable. Halts from non-catchable sources (for example `error "..."` and `assert`) propagate through `guard`.
+Access halts on an invalid value are catchable. Script mistakes, `error "..."`, and `assert` propagate through `guard`; see [What Guard Catches](topic-error-handling.md#what-guard-catches).
 
 ## Why Is My Comment a Parse Error?
 
@@ -524,7 +533,7 @@ A lone `#todo` on its own line runs silently as a discarded atom statement. The 
 Atoms compare by name, and names are case-sensitive. `#MY_CODE` is a valid atom, but no halt carries a code outside the core error set, so a comparison against it halts instead of returning false.
 
 ```rill
-guard { 1 / 0 } => $r
+guard { json(tuple[1]) } => $r
 # Error: #TYPE_MISMATCH
 ($r.!code == #MY_CODE)
 ```
@@ -558,7 +567,7 @@ To convert an atom to its string name:
 
 ## Guard Did Not Catch My Error
 
-`guard` catches **catchable** halts only. Halts from non-catchable sources (for example `error "..."` and `assert`) are not caught.
+`guard` catches **catchable** halts only: those no probe, comparison, or reading of the source could have ruled out. Limit halts, `error`, and `assert` are also never caught. See [What Guard Catches](topic-error-handling.md#what-guard-catches).
 
 ```text
 # Non-catchable halt — propagates through guard
@@ -566,9 +575,16 @@ guard { error "fatal" }
 # Error: non-catchable halt from 'error' propagates
 ```
 
-**Cause 1:** The halt originated from `error "..."` or `assert`. These are intentional escalations, not recoverable failures.
+**Cause 1:** The script has a mistake, such as a type error, a missing field, or division by zero:
 
-**Cause 2:** A filtered `guard(on: #CODE)` or `guard(on: list[#CODE, ...])` did not match the actual error code. Non-matching codes propagate.
+```rill
+# Error: RILL-R002
+guard { 1 / 0 }
+```
+
+**Cause 2:** The halt originated from `error "..."` or `assert`. These are intentional escalations, not recoverable failures. Limit halts and host contract violations also escape.
+
+**Cause 3:** A filtered `guard(on: #CODE)` or `guard(on: list[#CODE, ...])` did not match the actual error code. Non-matching codes propagate.
 
 ```text
 use<ext:app> => $app
@@ -578,9 +594,17 @@ guard(on: #TIMEOUT) {
 }
 ```
 
-**Fix for cause 1:** Remove `guard` — the script must stop. If the error is expected, do not use `error "..."` to produce it. Use `ctx.invalidate` from the host instead.
+**Fix for cause 1:** Check before the operation runs:
 
-**Fix for cause 2:** Widen the filter or remove it to catch all catchable codes.
+```rill
+0 => $n
+($n == 0) ? 0 ! (10 / $n)
+# Result: 0
+```
+
+**Fix for cause 2:** Remove `guard` — the script must stop. If the failure is expected, do not use `error "..."` to produce it. Use `ctx.invalidate` from the host instead.
+
+**Fix for cause 3:** Widen the filter or remove it to catch all catchable codes.
 
 ```rill
 "hello" => $val

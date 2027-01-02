@@ -11,6 +11,7 @@
  * unaffected.
  */
 
+/* oxlint-disable vitest/no-standalone-expect -- tests are registered through rule(...).it, which the plugin does not recognise */
 import { describe, expect, it } from 'vitest';
 import {
   createRuntimeContext,
@@ -19,7 +20,8 @@ import {
   TOKEN_TYPES,
   tokenize,
 } from '@rcrsr/rill';
-import { isInvalid } from '../../src/runtime/core/types/status.js';
+import { expectHalt } from '../helpers/halt.js';
+import { rule } from '../helpers/rule.js';
 
 async function run(code: string) {
   const ctx = createRuntimeContext({});
@@ -66,10 +68,14 @@ describe('identifiers named after Object.prototype members', () => {
     expect(result).toBe(1);
   });
 
-  it('$d.valueOf halts on a missing field, not a parse error', async () => {
-    const result = await run('dict[a: 1] => $d\nguard { $d.valueOf }');
-    expect(isInvalid(result as never)).toBe(true);
-  });
+  rule('selection.missing').it(
+    'halts on $d.valueOf at runtime, not at parse, and guard does not catch it',
+    async () => {
+      await expectHalt(() => run('dict[a: 1] => $d\nguard { $d.valueOf }'), {
+        code: 'RILL_R009',
+      });
+    }
+  );
 
   it('fn(constructor) { $constructor } => $f defines an fn usable as $f(3)', async () => {
     const result = await run('fn(constructor) { $constructor } => $f\n$f(3)');
@@ -86,5 +92,38 @@ describe('identifiers named after Object.prototype members', () => {
   it('dict["toString": 1] still works with a quoted key', async () => {
     const result = await run('dict["toString": 1] => $d\n$d.toString');
     expect(result).toBe(1);
+  });
+});
+
+describe('printing a dict whose keys name object methods', () => {
+  const DICT = 'dict[toString: 1, valueOf: 2, toJSON: 3] => $d\n';
+  const PRINTED = 'dict[toJSON: 3, toString: 1, valueOf: 2]';
+
+  rule('interpolation.printed').it.each([
+    '"{$d}"',
+    '$d -> string',
+    'list[$d] -> .join(",")',
+  ])('prints the dict through %s', async (use) => {
+    expect(await run(DICT + use)).toBe(PRINTED);
+  });
+
+  it('carries the printed dict in an error message', async () => {
+    await expectHalt(() => run(`${DICT}error "x {$d}"`), {
+      code: 'RILL_R016',
+      messagePattern: /^x dict\[toJSON: 3, toString: 1, valueOf: 2\]/,
+    });
+  });
+
+  it('logs the printed dict', async () => {
+    const logs: string[] = [];
+    const ctx = createRuntimeContext({
+      callbacks: {
+        onLog: (message) => {
+          logs.push(String(message));
+        },
+      },
+    });
+    await execute(parse(`${DICT}log($d)`), ctx);
+    expect(logs).toEqual([PRINTED]);
   });
 });

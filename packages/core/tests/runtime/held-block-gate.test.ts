@@ -26,6 +26,7 @@ import { RuntimeHaltSignal } from '../../src/runtime/core/types/halt.js';
 import { getStatus } from '../../src/runtime/core/types/status.js';
 import { atomName } from '../../src/runtime/core/types/atom-registry.js';
 import { hostFn } from '../helpers/host.js';
+import { expectHalt } from '../helpers/halt.js';
 import { run } from '../helpers/runtime.js';
 
 const SITE = { fn: 'test' };
@@ -82,7 +83,7 @@ describe('rejectHeldEntries', () => {
     expect(atomName(status.code)).toBe('TYPE_MISMATCH');
     expect(String(status.raw['message'])).toContain('seq');
     expect(String(status.raw['message'])).toContain("'b'");
-    expect(halt.catchable).toBe(true);
+    expect(halt.catchable).toBe(false);
   });
 
   it('direct halts on a held list entry naming the index', () => {
@@ -125,39 +126,35 @@ describe('rejectHeldEntries', () => {
     expect(String(getStatus(halt.value).raw['message'])).toContain("'f'");
   });
 
-  it('halts catchably so guard can recover it', () => {
+  it('halts non-catchably', () => {
     const halt = captureHalt(() =>
       rejectHeldEntries({ a: makeCallable(true) }, 'op', SITE, 'direct')
     );
-    expect(halt.catchable).toBe(true);
+    expect(halt.catchable).toBe(false);
   });
 
-  it('is recoverable through guard as #TYPE_MISMATCH naming op and entry', async () => {
-    const result = await run(
-      'guard { reject() } => $r\nlist[($r.!code == #TYPE_MISMATCH), $r.!message]',
-      {
-        functions: {
-          reject: hostFn({
-            params: [],
-            fn: () => {
-              rejectHeldEntries(
-                { slot: makeCallable(true) },
-                'probe_op',
-                SITE,
-                'direct'
-              );
-              return '';
-            },
-            returnType: anyTypeValue,
-          }),
-        },
-      }
-    );
-    expect(Array.isArray(result)).toBe(true);
-    const [isMismatch, message] = result as RillValue[];
-    expect(isMismatch).toBe(true);
-    expect(String(message)).toContain('probe_op');
-    expect(String(message)).toContain("'slot'");
+  it('escapes guard as #TYPE_MISMATCH naming op and entry', async () => {
+    const options = {
+      functions: {
+        reject: hostFn({
+          params: [],
+          fn: () => {
+            rejectHeldEntries(
+              { slot: makeCallable(true) },
+              'probe_op',
+              SITE,
+              'direct'
+            );
+            return '';
+          },
+          returnType: anyTypeValue,
+        }),
+      },
+    };
+    await expectHalt(() => run('guard { reject() }', options), {
+      code: 'TYPE_MISMATCH',
+      messagePattern: /probe_op.*'slot'/,
+    });
   });
 });
 

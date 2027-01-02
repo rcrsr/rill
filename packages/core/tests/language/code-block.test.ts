@@ -1035,23 +1035,20 @@ describe('Rill Language: Code Blocks', () => {
       );
 
       rule('code-block.non-selecting').it(
-        'lets guard catch the conversion halt',
+        'escapes guard on the conversion halt',
         async () => {
-          expect(
-            await run(
-              'guard { list[{ 1 }] -> string } => $r\n$r.!code == #TYPE_MISMATCH'
-            )
-          ).toBe(true);
+          await expectHalt(() => run('guard { list[{ 1 }] -> string }'), {
+            code: 'TYPE_MISMATCH',
+          });
         }
       );
 
       rule('code-block.non-selecting').it(
-        'lets guard catch the halt',
+        'escapes guard on the .values halt',
         async () => {
-          const result = await run(
-            'guard { dict[a: { 1 }] -> .values } => $r\n$r.!code == #TYPE_MISMATCH'
-          );
-          expect(result).toBe(true);
+          await expectHalt(() => run('guard { dict[a: { 1 }] -> .values }'), {
+            code: 'TYPE_MISMATCH',
+          });
         }
       );
     });

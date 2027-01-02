@@ -97,10 +97,10 @@ that holds a non-type follows `type-value.variable-halt`.
 
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
-| More or fewer than one argument, or a named argument | `#INVALID_INPUT` | Yes |
+| More or fewer than one argument, or a named argument | `#INVALID_INPUT` | No |
 | Outer on a type that takes none | RILL-P006 | No |
 | A bracket literal mixes positional and keyed entries | RILL-P001 | No |
-| An ordering operator between two lists | RILL-R002 | Yes |
+| An ordering operator between two lists | RILL-R002 | No |
 
 ## Examples
 

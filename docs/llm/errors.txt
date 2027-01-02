@@ -6,8 +6,8 @@ Atoms, status sidecars, `guard`, `retry`, vacancy, and recovery patterns.
 
 | Failure | Caused by | Caught by |
 |---|---|---|
-| Runtime error (uncatchable) | `error`, `assert`, parameter type mismatch, any halt inside a source module loaded by `use<>` | nothing — propagates |
-| Access halt (catchable) | Accessing an **invalid value** (status sidecar populated, e.g. failed `:type` assertion, extension `ctx.invalidate`, divide-by-zero (`RILL-R002`), OOB index or missing field (`RILL-R009`), or failed conversion (`RILL-R038`)) | `guard { }`, `retry(attempts: N) { }` |
+| Script could have checked (uncatchable) | `error`, `assert`, `:type` mismatch, divide-by-zero (`RILL-R002`), OOB index or missing field (`RILL-R009`), undefined name, arity or type error. Also uncatchable: step limits (`RILL-R010`), host contract violations, any halt inside a source module loaded by `use<>` | nothing — propagates |
+| No check exists (catchable) | Host failure (use of an invalid value from `ctx.invalidate` or, with code `#R999`, from a host function that threw; a missing or failing resolver), time bound, value past its range, content that cannot convert (`"a" -> number`, `RILL-R038`) or serialize (`json(tuple[1])`) | `guard { }`, `retry(attempts: N) { }` |
 
 ## Assert and error
 
@@ -56,7 +56,7 @@ Built-in atom literals. The core error set is every built-in atom except #ok:
     #R999                          # unhandled extension throw
     #TIMEOUT  #AUTH  #FORBIDDEN  #RATE_LIMIT  #QUOTA_EXCEEDED
     #UNAVAILABLE  #NOT_FOUND  #CONFLICT
-    #INVALID_INPUT                 # also: `sort` key extractor returned vacant;
+    #INVALID_INPUT                 # also: `sort` key extractor returned vacant (an invalid key raises its own halt);
                                    #       negative n for take/skip;
                                    #       n <= 0 for batch/window;
                                    #       step <= 0 for window;
@@ -99,10 +99,10 @@ Runs the body once. If body halts with a catchable signal, returns the invalid v
     "ok" => $v
     guard { $v.upper }              # "OK"
 
-    guard { "x":number } => $out    # catches access halt
+    guard { json(tuple[1]) } => $out   # a tuple has no JSON form
     $out.!                          # true
-    $out.!code -> string            # "TYPE_MISMATCH"
-    $out.!message                   # "Type assertion failed: expected number, got string"
+    $out.!code -> string            # "INVALID_INPUT"
+    $out.!message                   # "tuples are not JSON-serializable"
 
 Filtered form (catches only matching codes):
 
@@ -116,25 +116,25 @@ Filtered form (catches only matching codes):
 
 Every written `on:` name must be in the core error set. A written name outside it, and a written `on: list[]`, are parse errors (`RILL-P004`). A computed `on` is checked when the guard runs: an empty list halts `#INVALID_INPUT`, a code outside the set halts `#TYPE_MISMATCH`. Options in angle brackets (`guard<on: #X>`) are `RILL-P025`. A bare `guard { ... }` catches every catchable halt.
 
-`guard` does NOT catch halts from `error`, `assert`, a parameter type mismatch, or a source module loaded by `use<>`. Those propagate; a guard around `use<>` catches resolution failures (`RILL-R054`, `RILL-R056`, `RILL-R057`, `RILL-R058`) only, never `RILL-R055`. `guard` DOES catch divide-by-zero (`RILL-R002`), out-of-bounds index or missing field access (`RILL-R009`), failed conversion (`RILL-R038`), and a `filter` predicate that returns an invalid value (`RILL-R001`) — these behave like any other access halt.
+`guard` does NOT catch a halt that a probe, a comparison, or the source text could have ruled out: `error`, `assert`, a `:type` mismatch, divide-by-zero (`RILL-R002`), out-of-bounds index or missing field access (`RILL-R009`), an undefined name, or an arity or type error. It does not catch a step, depth, or in-flight limit (`RILL-R010`, `RILL-P015`), a host contract violation (`RILL-R074`, `RILL-R084`, `RILL-R085`), or a halt raised inside a source module loaded by `use<>`. A guard around `use<>` catches resolution failures (`RILL-R054`, `RILL-R056`, `RILL-R061`) and an oversized host value (`RILL-R090`), never `RILL-R055`, `RILL-R057`, or `RILL-R058`. A `RILL-P015` parse error is never caught in the script itself, but in a module loaded by `use<>` it arrives as `RILL-R056`, which `guard` catches. `guard` DOES catch failures no check can rule out, such as a failed conversion (`RILL-R038`), a policy denial or transform cycle (`RILL-R088`, `RILL-R089`), a chunk whose type differs from earlier chunks of an undeclared stream (`#TYPE_MISMATCH`), an invalid value a host returns, and a time bound. Using an invalid value as a condition, bool operand, predicate result, or `sort` key raises the halt it holds, caught when that halt is catchable. Converting, interpolating (an `error` message included), or `.join`-ing a value with no printed form (`RILL-R036`) is never caught.
 
 ## Retry
 
 Re-enters body up to N times. `attempts:` is required and must be a written positive integer literal; a variable, a computed value, or any spread is `RILL-P004`. A missing `attempts` halts `#TYPE_MISMATCH`.
 
     retry(attempts: 3) {
-      $app.fetch($url)
+      $app.fetch($url) -> :string
     } => $result
 
     retry(attempts: 3, on: #UNAVAILABLE) {
-      $app.fetch($url)
+      $app.fetch($url) -> :string
     }
 
     retry(attempts: 3, on: list[#UNAVAILABLE, #TIMEOUT]) {
-      $app.fetch($url)
+      $app.fetch($url) -> :string
     }
 
-Each failed attempt appends a `guard-caught` trace frame. Bare `retry(3)` is a parse error, and the old `retry<limit: 3>` form is `RILL-P025`.
+`retry` re-runs the body only when it halts. A failing host call yields an invalid value, which completes the attempt unless the body reads it, as `-> :string` does. Each failed attempt appends a `guard-caught` trace frame. Bare `retry(3)` is a parse error, and the old `retry<limit: 3>` form is `RILL-P025`.
 
 ## Vacancy and `??`
 
@@ -146,12 +146,14 @@ A value is **vacant** when empty (`""`, `0`, `false`, `list[]`, `dict[]`) or inv
 
 `??` recovers only a miss on the last step of an access chain: an out-of-range list index or an absent string key. A non-string selector on a dict is a wrong key and halts `#TYPE_MISMATCH` at a bracket (`dict[a: 1][1] ?? 0`), through `.$k`, and in pipe selection (`1 -> $d ?? 0`); convert it with `-> string`. A miss on an earlier step still halts `RILL-R009`: `$d.x.y ?? 0` with `.x` missing, `$d.b[1] ?? 0` with `.b` missing. `$d.x.?b ?? 0` with `.x` missing halts too. A wrong key type on a list, tuple, or ordered receiver halts `RILL-R002`; on a dict or stream it halts `#TYPE_MISMATCH`.
 
-    guard { "x":number } => $out
+    guard { json(tuple[1]) } => $out
     $out ?? "fallback"              # "fallback" (invalid is vacant)
 
-## Existence check without halting
+`??` does NOT recover a read through an invalid value: `$out.name ?? "x"`, `$out[0] ?? "x"`, and `$out.upper ?? "x"` raise the held halt. Write `$out ?? "x"`, or test `$out.!` first.
 
-`.?field` returns a boolean; never halts. See `types` for type-combined checks like `.?field&string`.
+## Existence check
+
+On a valid value, `.?field` returns a boolean. On a value that may be invalid, test `.!` before probing a field or type. See `types` for type-combined checks like `.?field&string`.
 
 ## Timeout error atoms
 
@@ -189,7 +191,7 @@ Guard then inspect:
 
 Retry with fallback:
 
-    retry(attempts: 3) { $app.fetch($url) } => $result
+    retry(attempts: 3) { $app.fetch($url) -> :string } => $result
     $result ?? "fallback"
 
 Branch on error atom (flat chain, each comparison parenthesized):

@@ -71,7 +71,7 @@ What each receiver selects is stated in `selection`.
 |-----------|-------|-----------|
 | A `.` with no name after it | RILL-P006 | No |
 | A method target that is not a name | RILL-P001 | No |
-| An ordered selector is neither a string nor a number | RILL-R002 | Yes |
+| An ordered selector is neither a string nor a number | RILL-R002 | No |
 
 ## Examples
 

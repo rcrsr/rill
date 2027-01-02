@@ -108,10 +108,10 @@ that holds a non-type follows `type-value.variable-halt`.
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
 | Outer on a type that takes none | RILL-P006 | No |
-| Named argument | `#INVALID_INPUT` | Yes |
-| Position without a default after one with a default | `#INVALID_INPUT` | Yes |
-| Two tuples with slots that have no order are ordered (`tuple.no-slot-order`) | RILL-R002 | Yes |
-| Default does not have its position's type (`defaults.type-match`) | `#TYPE_MISMATCH` | Yes |
+| Named argument | `#INVALID_INPUT` | No |
+| Position without a default after one with a default | `#INVALID_INPUT` | No |
+| Two tuples with slots that have no order are ordered (`tuple.no-slot-order`) | RILL-R002 | No |
+| Default does not have its position's type (`defaults.type-match`) | `#TYPE_MISMATCH` | No |
 
 ## Examples
 

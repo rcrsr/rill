@@ -56,10 +56,10 @@ An options key other than `concurrency` MUST halt with `#INVALID_INPUT`.
 
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
-| The options argument is not a dict | `#TYPE_MISMATCH` | Yes |
-| `concurrency` is not a number | `#TYPE_MISMATCH` | Yes |
-| `concurrency` is not a positive integer | `#INVALID_INPUT` | Yes |
-| An unknown option | `#INVALID_INPUT` | Yes |
+| The options argument is not a dict | `#TYPE_MISMATCH` | No |
+| `concurrency` is not a number | `#TYPE_MISMATCH` | No |
+| `concurrency` is not a positive integer | `#INVALID_INPUT` | No |
+| An unknown option | `#INVALID_INPUT` | No |
 
 ## Examples
 
@@ -77,3 +77,8 @@ list[1, 2, 3, 4] -> fan({ $ + 1 }, dict[concurrency: 2])
 # Error: fan: options.concurrency must be a positive integer, got 0
 list[1] -> fan({ $ }, dict[concurrency: 0])
 ```
+
+## Notes
+
+When #764 is built, `invalid-value.operator-result` narrows `fan.result`, which then covers
+valid results only.

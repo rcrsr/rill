@@ -81,8 +81,8 @@ r[declaration.unspecified] An unspecified inner in front of a value is inferred
 
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
-| A literal's value lacks the written type | `#TYPE_MISMATCH` | Yes |
-| A `$` variable holding a type is indexed | RILL-R002 | Yes |
+| A literal's value lacks the written type | `#TYPE_MISMATCH` | No |
+| A `$` variable holding a type is indexed | RILL-R002 | No |
 | A number, bool, atom, tuple, or ordered declared literal is a pipe target | RILL-P001 | No |
 
 ## Examples
@@ -121,9 +121,8 @@ $s.^type.signature
 ```
 
 ```rill
-guard { list(number)["a"] } => $r
-$r.!code
-# Result: #TYPE_MISMATCH
+# Error: #TYPE_MISMATCH
+list(number)["a"]
 ```
 
 ```rill
@@ -140,5 +139,3 @@ written type and its value. It still rejects `use <...>` (`use.adjacent`) and a 
 
 On 0.23.0 `string() "a"` reads as `string "a"`. #732 removes that spelling
 (`type-form.leaf-parens`).
-
-The mismatch row's catchability follows the assertion halt; no source fixes it separately.

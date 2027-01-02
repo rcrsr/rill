@@ -888,17 +888,18 @@ describe('expandStream chunk validation (#440)', () => {
     );
   });
 
-  it('halts #INVALID_INPUT with the chunk index for a null chunk', async () => {
-    const result = await run(
-      `
-        guard {
-          s() -> fold(0, { $@ + $ })
-        } => $r
-        $r.! ? ($r.!code == #INVALID_INPUT) ! false
-      `,
-      { functions: { s: makeRawChunkStreamFn([1, null]) } }
+  it('halts RILL-R085 past guard for a null chunk', async () => {
+    await expectHalt(
+      () =>
+        run('guard { s() -> fold(0, { $@ + $ }) }', {
+          functions: { s: makeRawChunkStreamFn([1, null]) },
+        }),
+      {
+        code: 'RILL_R085',
+        hostErrorId: 'RILL-R085',
+        messagePattern: /chunk at index 1/,
+      }
     );
-    expect(result).toBe(true);
   });
 
   it('halts #INVALID_INPUT with the chunk index for a callable chunk', async () => {
@@ -918,26 +919,13 @@ describe('expandStream chunk validation (#440)', () => {
     expect(result).toBe(true);
   });
 
-  it('halts #INVALID_INPUT (not a silent drop) for a chunk that is undefined mid-sequence', async () => {
-    const result = await run(
-      `
-        guard {
-          s() -> fold(0, { $@ + $ })
-        } => $r
-        $r.! ? ($r.!code == #INVALID_INPUT) ! false
-      `,
-      { functions: { s: makeUndefinedMidSequenceStreamFn() } }
-    );
-    expect(result).toBe(true);
-  });
-
-  it('undefined mid-sequence halt names its chunk index instead of yielding one fewer element', async () => {
+  it('halts RILL-R085 (not a silent drop) for a chunk that is undefined mid-sequence', async () => {
     await expectHalt(
       () =>
-        run('s() -> fold(0, { $@ + $ })', {
+        run('guard { s() -> fold(0, { $@ + $ }) }', {
           functions: { s: makeUndefinedMidSequenceStreamFn() },
         }),
-      { code: 'INVALID_INPUT', messagePattern: /index 1/ }
+      { code: 'RILL_R085', hostErrorId: 'RILL-R085' }
     );
   });
 

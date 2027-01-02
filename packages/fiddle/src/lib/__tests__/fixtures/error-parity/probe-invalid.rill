@@ -1,8 +1,8 @@
 # .! probe on an invalid value returns true (invalid variant)
 #
-# guard produces an invalid value from the failing type assertion.
+# guard produces an invalid value from the failing conversion.
 # The bare .! probe on the invalid value returns boolean true.
 # This script produces a valid success result (true), not a halt.
 
-guard { "hello" -> :number } => $x
+guard { "hello" -> number } => $x
 $x.!

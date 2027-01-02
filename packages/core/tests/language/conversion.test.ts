@@ -338,6 +338,27 @@ describe('Rill Language: -> Conversion Operator', () => {
       }
     );
 
+    rule('conversion.failure', 'conversion.deep').it.each([
+      ['atom', 'not atom', 'INVALID_INPUT'],
+      ['duration', 'nope', 'INVALID_INPUT'],
+      ['number', '1e999', 'INVALID_INPUT'],
+      ['number', '1x', 'RILL_R038'],
+    ])(
+      'halts a part converted to %s from %j as the bare conversion does',
+      async (type, text, code) => {
+        const caught = (body: string): Promise<unknown> =>
+          run(`guard { ${body} } => $r\n"{$r.!code} {$r.!message}"`);
+        const bare = `"${text}" -> ${type}`;
+        expect(await caught(bare)).toMatch(new RegExp(`^#${code} `));
+        expect(await caught(`list["${text}"] -> list(${type})`)).toMatch(
+          new RegExp(`^#${code} .*\\(element 0\\)$`)
+        );
+        expect(
+          await caught(`dict[a: list["${text}"]] -> dict(a: list(${type}))`)
+        ).toMatch(new RegExp(`^#${code} .*\\(field 'a', element 0\\)$`));
+      }
+    );
+
     it('still halts #TYPE_MISMATCH on the assertion path', async () => {
       await expectHalt(() => run('list[1, 2] -> :list(string)'), {
         code: 'TYPE_MISMATCH',

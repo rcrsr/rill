@@ -11,7 +11,7 @@
  */
 
 import type { ListLiteralNode } from '../../../../types.js';
-import { throwCatchableHostHalt } from '../../types/halt.js';
+import { throwFatalHostHalt } from '../../types/halt.js';
 import type { RillValue } from '../../types/structures.js';
 import { inferType } from '../../types/registrations.js';
 import type { EvalState } from '../state.js';
@@ -35,7 +35,7 @@ export async function evaluateListLiteralDispatch(
 ): Promise<RillValue> {
   // index must be a number
   if (typeof input !== 'number') {
-    throwCatchableHostHalt(
+    throwFatalHostHalt(
       {
         location: getNodeLocation(s, node),
         sourceId: s.ctx.sourceId,

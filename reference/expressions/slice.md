@@ -75,9 +75,9 @@ number MUST halt with RILL-R002.
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
 | No `:` in the slice, or a bound in another form | RILL-P001 | No |
-| The source is not a list, a tuple, or a string | RILL-R002 | Yes |
-| A bound is not a number | RILL-R002 | Yes |
-| A bound is not an integer, or the step is 0 | `#INVALID_INPUT` | Yes |
+| The source is not a list, a tuple, or a string | RILL-R002 | No |
+| A bound is not a number | RILL-R002 | No |
+| A bound is not an integer, or the step is 0 | `#INVALID_INPUT` | No |
 
 ## Examples
 

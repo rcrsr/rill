@@ -74,7 +74,7 @@ function barePrimary(value: ASTNode): ASTNode | undefined {
 
 /**
  * Suggests explicit `on:` codes on `guard` blocks. A bare `guard { ... }`
- * recovers from any error, hiding intent and silencing errors the author
+ * recovers from any catchable halt, hiding intent and silencing errors the author
  * never planned for. A guard whose options are spread in may carry `on`, so
  * it is not bare.
  */
@@ -96,7 +96,7 @@ export const guardBare: Rule = {
         severity: 'info',
         code: 'GUARD_BARE',
         message:
-          'Bare guard catches every error. Prefer guard(on: list[#X, ...]) to make recoverability explicit.',
+          'Bare guard catches every catchable halt. Prefer guard(on: list[#X, ...]) to make recoverability explicit.',
         context: extractContextLine(guard.span.start.line, context.source),
         fix: null,
       },

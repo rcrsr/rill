@@ -63,7 +63,9 @@ import {
 import type { EvalState } from '../state.js';
 import { accessHaltGateFast, formatAccessSite } from './access.js';
 import {
+  accessHaltGate,
   throwCatchableHostHalt,
+  throwFatalHostHalt,
   throwTypeHalt,
   RuntimeHaltSignal,
 } from '../../types/halt.js';
@@ -147,8 +149,8 @@ import {
  * name equals `haltAtomCode`.
  *
  * Used by `evaluatePostfixExpr` and the path-traversal catch block to
- * coalesce RILL_R007 / RILL_R009 halts into the `??` default value. Those
- * halts are catchable, so `??` can recover from them.
+ * coalesce RILL_R007 / RILL_R009 halts into the `??` default value. The
+ * match reads the halt atom only, never `catchable`.
  */
 export function matchesErrorId(
   error: unknown,
@@ -195,8 +197,9 @@ function guardEvaluableExpression(
   checkAborted(s);
   // PartialExpressionNode is produced by parser error recovery for a
   // partially-typed expression fragment. It has no `.head`, so it
-  // cannot flow into evaluatePipeChain's switch; surface it as a
-  // catchable halt here instead of letting a raw TypeError escape.
+  // cannot flow into evaluatePipeChain's switch; surface it as a halt
+  // here instead of letting a raw TypeError escape. This is parse recovery,
+  // so the halt stays catchable.
   if (expr.type === 'PartialExpression') {
     throwCatchableHostHalt(
       {
@@ -447,7 +450,7 @@ export async function evaluatePrimary(
 
     case 'MethodCall':
       if (s.ctx.pipeValue === null) {
-        throwCatchableHostHalt(
+        throwFatalHostHalt(
           {
             location: primary.span?.start,
             sourceId: s.ctx.sourceId,
@@ -835,6 +838,11 @@ export async function evaluateHeldPipeTarget(
         location
       );
     }
+    accessHaltGate(value, {
+      location,
+      sourceId: s.ctx.sourceId,
+      fn: 'evaluateHeldPipeTarget',
+    });
     return await selectElement(
       s,
       value,
@@ -864,7 +872,7 @@ export async function evaluateHeldPipeTarget(
   const message = site.selected
     ? `cannot pipe into a value selected from ${site.label}: it is ${article} ${type}`
     : `cannot pipe into ${site.label}: it holds ${article} ${type}`;
-  return throwCatchableHostHalt(
+  return throwFatalHostHalt(
     {
       location,
       sourceId: s.ctx.sourceId,

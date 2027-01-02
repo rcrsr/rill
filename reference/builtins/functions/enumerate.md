@@ -53,7 +53,7 @@ argument (`pipe.call-operand`).
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
 | The argument is not a list or a dict (`invocation.type`) | RILL-R001 | No |
-| An element or entry is a held code block (`code-block.non-selecting`) | `#TYPE_MISMATCH` | Yes |
+| An element or entry is a held code block (`code-block.non-selecting`) | `#TYPE_MISMATCH` | No |
 | The source holds more than 10,000 elements (`enumerate.limit`) | RILL-R010 | No |
 | No argument is passed (`defaults.param-required`) | RILL-R044 | No |
 | More than one argument is passed (`invocation.excess`) | RILL-R045 | No |

@@ -88,7 +88,7 @@ Each target kind is stated in `pipe`. An access form is stated in `access`.
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
 | Unary minus after `->` | RILL-P001 | No |
-| `$()` on a value that is not a function | RILL-R002 | Yes |
+| `$()` on a value that is not a function | RILL-R002 | No |
 
 ## Examples
 

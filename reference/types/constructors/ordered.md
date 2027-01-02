@@ -80,8 +80,8 @@ ordered type, field order included, follows `structural-typing.exact-position`, 
 |-----------|-------|-----------|
 | Outer on a type that takes none | RILL-P006 | No |
 | An argument with no field name, as in `ordered(V)` | RILL-P012 | No |
-| Value has a field a named form does not name (`structural-typing.exact-position`) | `#TYPE_MISMATCH` | Yes |
-| An ordering operator between two ordered values | RILL-R002 | Yes |
+| Value has a field a named form does not name (`structural-typing.exact-position`) | `#TYPE_MISMATCH` | No |
+| An ordering operator between two ordered values | RILL-R002 | No |
 
 ## Examples
 

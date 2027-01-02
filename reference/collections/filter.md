@@ -3,11 +3,11 @@ id: filter
 title: filter
 status: normative
 since: 0.24.0
-issues: [702]
+issues: []
 grammar: []
 errors: [TYPE_MISMATCH]
 depends: [iteration, fan]
-tests: [collection-operators.test.ts, map-iteration.test.ts]
+tests: [collection-operators.test.ts, map-iteration.test.ts, invalid-value-bool.test.ts]
 ---
 
 # filter
@@ -28,9 +28,9 @@ r[filter.keep] filter keeps the elements the predicate accepts
 empty source MUST yield `list[]`.
 
 r[filter.bool] The predicate returns a bool
-A call that returns a value other than a bool MUST halt with `#TYPE_MISMATCH`.
+A call that returns a valid value other than a bool MUST halt with `#TYPE_MISMATCH`.
 
-r[filter.invalid] An invalid predicate result raises its halt {pending #702}
+r[filter.invalid] An invalid predicate result raises its halt
 A call that returns an invalid value MUST raise the halt that value holds (`invalid-value.access`).
 
 r[filter.element] filter keeps the element the source yields
@@ -53,7 +53,7 @@ r[filter.options] filter takes fan's options
 
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
-| The predicate returns a non-bool | `#TYPE_MISMATCH` | Yes |
+| The predicate returns a valid non-bool | `#TYPE_MISMATCH` | No |
 
 ## Examples
 
@@ -77,6 +77,13 @@ dict[a: 1, b: 5] -> filter({ $.value > 2 })
 list[1, 2] -> filter({ $ })
 ```
 
+```rill
+# Error: tuples are not JSON-serializable
+guard { json(tuple[1]) } => $r
+list[1] -> filter({ ($ == 1) ? $r ! false })
+```
+
 ## Notes
 
-When #702 is built, `filter.invalid` narrows `filter.bool`, which then covers valid values only.
+When #764 is built, `invalid-value.operator-result` narrows `filter.element`, which then covers
+valid elements only.

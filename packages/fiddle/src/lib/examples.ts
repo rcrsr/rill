@@ -391,7 +391,7 @@ list[3, 7, 2, 9, 1, 8, 4]
     id: 'guard-status',
     label: 'Guard & Status',
     source: `# guard catches a recoverable halt and returns it as an invalid value
-guard { "x":number } => $out
+guard { "x" -> number } => $out
 log($out.!)
 log($out.!code -> string)
 
@@ -402,7 +402,7 @@ $out ?? "recovered"`,
     id: 'retry',
     label: 'Retry',
     source: `# retry runs the body up to 3 times, then returns the last failure
-retry(attempts: 3) { "x" -> :number } => $r
+retry(attempts: 3) { "x" -> number } => $r
 log($r.!)
 log($r.!code -> string)
 

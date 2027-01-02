@@ -1,9 +1,9 @@
-# .!code probe equals #TYPE_MISMATCH literal (conversion variant)
+# .!code probe equals #RILL_R038 literal (conversion variant)
 #
-# guard catches the type-assertion halt and the invalid value carries
-# a #TYPE_MISMATCH status code. .!code materialises the atom as a
-# atom value; comparing it to the #TYPE_MISMATCH literal returns true.
+# guard catches the conversion halt and the invalid value carries
+# a #RILL_R038 status code. .!code materialises the atom as a
+# atom value; comparing it to the #RILL_R038 literal returns true.
 # Both runtimes produce byte-equal results via the shared @rcrsr/rill runtime.
 
-guard { "hello" -> :number } => $x
-$x.!code == #TYPE_MISMATCH
+guard { "hello" -> number } => $x
+$x.!code == #RILL_R038

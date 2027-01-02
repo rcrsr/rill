@@ -19,10 +19,7 @@ import type {
   DictEntryNode,
   SourceLocation,
 } from '../../../../types.js';
-import {
-  throwCatchableHostHalt,
-  throwFatalHostHalt,
-} from '../../types/halt.js';
+import { throwFatalHostHalt } from '../../types/halt.js';
 import type { RillValue, TypeStructure } from '../../types/structures.js';
 import {
   computedFieldArgs,
@@ -138,7 +135,7 @@ export async function evaluateDestructure(
       if (elem.kind === 'skip') continue;
 
       if (elem.kind === 'nested') {
-        throwCatchableHostHalt(
+        throwFatalHostHalt(
           {
             location: elem.span.start,
             sourceId: s.ctx.sourceId,
@@ -150,7 +147,7 @@ export async function evaluateDestructure(
       }
 
       if (elem.kind !== 'keyValue' || elem.key === null || elem.name === null) {
-        throwCatchableHostHalt(
+        throwFatalHostHalt(
           {
             location: elem.span.start,
             sourceId: s.ctx.sourceId,
@@ -232,7 +229,7 @@ export async function evaluateDestructure(
     }
 
     if (node.elements.length !== listInput.length) {
-      throwCatchableHostHalt(
+      throwFatalHostHalt(
         {
           location: node.span.start,
           sourceId: s.ctx.sourceId,
@@ -265,14 +262,20 @@ export async function evaluateDestructure(
         await evaluateDestructure(
           s,
           elem.nested,
-          listPicked.value,
+          // An invalid value raises the halt it holds before it is destructured.
+          accessHaltGateFast(
+            listPicked.value,
+            'evaluateDestructure',
+            () => elem.span.start,
+            s.ctx.sourceId
+          ),
           listPicked.declared
         );
         continue;
       }
 
       if (elem.name === null) {
-        throwCatchableHostHalt(
+        throwFatalHostHalt(
           {
             location: elem.span.start,
             sourceId: s.ctx.sourceId,
@@ -405,7 +408,7 @@ async function evaluateSliceBound(
   location?: SourceLocation
 ): Promise<number> {
   if (bound === null) {
-    throwCatchableHostHalt(
+    throwFatalHostHalt(
       { location, sourceId: s.ctx.sourceId, fn: 'evaluateSliceBound' },
       ERROR_ATOMS[ERROR_IDS.RILL_R002],
       'Slice bound is null'
@@ -417,9 +420,14 @@ async function evaluateSliceBound(
       return bound.value;
 
     case 'Variable': {
-      const value = evaluateVariable(s, bound);
+      const value = accessHaltGateFast(
+        evaluateVariable(s, bound),
+        'evaluateSliceBound',
+        () => bound.span.start,
+        s.ctx.sourceId
+      );
       if (typeof value !== 'number') {
-        throwCatchableHostHalt(
+        throwFatalHostHalt(
           {
             location: bound.span.start,
             sourceId: s.ctx.sourceId,
@@ -433,9 +441,14 @@ async function evaluateSliceBound(
     }
 
     case 'GroupedExpr': {
-      const value = await evaluateExpression(s, bound.expression);
+      const value = accessHaltGateFast(
+        await evaluateExpression(s, bound.expression),
+        'evaluateSliceBound',
+        () => bound.span.start,
+        s.ctx.sourceId
+      );
       if (typeof value !== 'number') {
-        throwCatchableHostHalt(
+        throwFatalHostHalt(
           {
             location: bound.span.start,
             sourceId: s.ctx.sourceId,
@@ -493,7 +506,7 @@ function applySlice(
   const actualStep = step ?? 1;
 
   if (actualStep === 0) {
-    throwCatchableHostHalt(
+    throwFatalHostHalt(
       { sourceId: s.ctx.sourceId, fn: 'applySlice' },
       'INVALID_INPUT',
       'Slice step cannot be zero'
@@ -502,14 +515,14 @@ function applySlice(
 
   // Bounds must be integers: a fractional bound generates fractional indices
   // whose `input[i]` reads are `undefined`, which would leak into the result
-  // list. Halt with a catchable #INVALID_INPUT instead (matching take(1.5)).
+  // list. Halt with #INVALID_INPUT instead.
   for (const [label, bound] of [
     ['start', start],
     ['stop', stop],
     ['step', step],
   ] as const) {
     if (bound !== null && !Number.isInteger(bound)) {
-      throwCatchableHostHalt(
+      throwFatalHostHalt(
         { sourceId: s.ctx.sourceId, fn: 'applySlice' },
         'INVALID_INPUT',
         `Slice ${label} must be an integer, got ${bound}`

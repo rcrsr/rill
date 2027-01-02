@@ -254,12 +254,11 @@ describe('Rill Language: Structural Type Boundary Conditions', () => {
     );
 
     rule('assertion.membership').it(
-      'recovers the unnamed-key halt through guard',
+      'does not let guard catch the unnamed-key halt',
       async () => {
-        const result = await run(
-          `guard { ${wide} -> :dict(a: number) } => $r\n$r.!code == #TYPE_MISMATCH`
-        );
-        expect(result).toBe(true);
+        await expectHalt(() => run(`guard { ${wide} -> :dict(a: number) }`), {
+          code: 'TYPE_MISMATCH',
+        });
       }
     );
 

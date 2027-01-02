@@ -78,8 +78,8 @@ describe('loadExample', () => {
 
 describe('examples demonstrate their construct', () => {
   it.each<[string, unknown, string[]]>([
-    ['guard-status', 'recovered', ['true', 'TYPE_MISMATCH']],
-    ['retry', 'fallback', ['true', 'TYPE_MISMATCH']],
+    ['guard-status', 'recovered', ['true', 'RILL_R038']],
+    ['retry', 'fallback', ['true', 'RILL_R038']],
     ['streams', [5, 6, 7, 8], []],
     [
       'batching',

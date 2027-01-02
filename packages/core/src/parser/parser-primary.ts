@@ -27,7 +27,6 @@ import {
   expect,
   current,
   previous,
-  isAtEnd,
   makeSpan,
   peek,
   skipNewlines,
@@ -284,26 +283,9 @@ Parser.prototype.parsePostfixExprBase = function (
   ) {
     if (check(this.state, TOKEN_TYPES.DOT_QUESTION)) {
       // .?field (optionally & typeRef), mirroring parseAccessChain's
-      // DOT_QUESTION handling. A field/key element may be absent: bare
-      // `.?` at end of statement (nothing but a newline or EOF follows) is
-      // the valid existence/bool probe on the receiver itself and still
-      // ends the postfix chain without wrapping. Anything else following
-      // `.?` that isn't a recognized field-access element (not an
-      // identifier, `$var`, `^annotation`, or `[...]`) is a parse
-      // error naming the missing field name, rather than silently ending
-      // the statement.
+      // DOT_QUESTION handling.
       const dotToken = advance(this.state);
       const finalAccess = this.parseExistenceAccess(dotToken.span.start);
-      if (!finalAccess) {
-        if (!check(this.state, TOKEN_TYPES.NEWLINE) && !isAtEnd(this.state)) {
-          throw new ParseError(
-            ERROR_IDS.RILL_P006,
-            "Expected field name after '.?'",
-            dotToken.span.start
-          );
-        }
-        break;
-      }
       let typeRef: ExistenceCheck['typeRef'] = null;
       if (check(this.state, TOKEN_TYPES.AMPERSAND)) {
         advance(this.state);

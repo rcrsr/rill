@@ -38,10 +38,10 @@ describe('throwSourceKindHalt', () => {
     );
   });
 
-  it('raises a catchable RILL-R002 carrying the inferred kind', () => {
+  it('raises a non-catchable RILL-R002 carrying the inferred kind', () => {
     const halt = capture(['list'], 5);
     const status = getStatus(halt.value);
-    expect(halt.catchable).toBe(true);
+    expect(halt.catchable).toBe(false);
     expect(status.code.name).toBe('RILL_R002');
     expect(status.raw['got']).toBe('number');
   });

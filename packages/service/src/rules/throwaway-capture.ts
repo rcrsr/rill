@@ -150,6 +150,14 @@ function collectRefsInWindow(
   return { matched, nextCursor: i };
 }
 
+/** True when `text` spells a read of `$name`. */
+function mentions(text: string, name: string): boolean {
+  return text
+    .split('$')
+    .slice(1)
+    .some((rest) => /^\w*/.exec(rest)?.[0] === name);
+}
+
 /** Map each top-level statement's trailing capture to its statement index. */
 function indexTopLevelCaptures(
   statements: readonly ASTNode[]
@@ -208,6 +216,10 @@ export const throwawayCapture: Rule = {
     if (node.type !== 'Script') return [];
     const scriptNode = node;
     const { captureLog, referenceLog } = context.facts.script;
+    // Recovery drops the references inside a statement that failed to parse.
+    const unparsed = scriptNode.statements.flatMap((statement) =>
+      statement.type === 'RecoveryError' ? [statement.text] : []
+    );
 
     const disqualified = collectDisqualifiedNames(captureLog, referenceLog);
     const candidates = collectCandidates(captureLog, disqualified);
@@ -220,6 +232,7 @@ export const throwawayCapture: Rule = {
 
     for (const candidate of candidates) {
       const captureNode = candidate.node;
+      if (unparsed.some((text) => mentions(text, captureNode.name))) continue;
       const offset = captureNode.span.start.offset;
       const nextOffset = nextOffsetByCapture.get(captureNode) ?? Infinity;
 

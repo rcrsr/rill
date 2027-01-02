@@ -9,19 +9,23 @@
  *
  * The format and serialize protocol methods now raise a catchable
  * `#INVALID_INPUT` halt instead, so `guard` recovers it and `.!` is true.
+ * A script cannot construct such a value, so a host variable supplies it.
  */
 
 import { describe, expect, it } from 'vitest';
 import { run } from '../helpers/runtime.js';
 
-const OUT_OF_RANGE = '8640000000000001'; // one ms past the +limit
+const OUT_OF_RANGE = 8_640_000_000_000_001; // one ms past the +limit
+
+const holding = (unix: number) => ({
+  variables: { d: { __rill_datetime: true, unix } },
+});
 
 describe('out-of-range datetime formatting (#284)', () => {
   it('interpolating an out-of-range datetime halts catchably (guard catches it)', async () => {
     const result = await run(
-      `datetime(...dict[unix: ${OUT_OF_RANGE}]) => $d\n` +
-        `guard { "{$d}" } => $r\n` +
-        `$r.!`
+      'guard { "{$d}" } => $r\n$r.!',
+      holding(OUT_OF_RANGE)
     );
     // guard recovered the halt into an invalid; $r.! is true
     expect(result).toBe(true);
@@ -31,19 +35,14 @@ describe('out-of-range datetime formatting (#284)', () => {
     // If the halt were a raw RangeError it would reject here instead of
     // resolving through guard.
     await expect(
-      run(
-        `datetime(...dict[unix: ${OUT_OF_RANGE}]) => $d\n` +
-          `guard { "{$d}" } => $r\n` +
-          `$r.!message`
-      )
+      run('guard { "{$d}" } => $r\n$r.!message', holding(OUT_OF_RANGE))
     ).resolves.toContain('representable range');
   });
 
   it('a negative out-of-range datetime also halts catchably', async () => {
     const result = await run(
-      `datetime(...dict[unix: -8640000000000001]) => $d\n` +
-        `guard { "{$d}" } => $r\n` +
-        `$r.!`
+      'guard { "{$d}" } => $r\n$r.!',
+      holding(-OUT_OF_RANGE)
     );
     expect(result).toBe(true);
   });

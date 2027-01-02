@@ -96,13 +96,13 @@ describe('release gate', () => {
 
 describe('error-handling parity: Fiddle vs Node', () => {
   // guard fixture
-  it('guard { "hello" -> :number } produces byte-equal halt output', async () => {
+  it('guard { "hello" -> number } produces byte-equal halt output', async () => {
     const source = loadFixture('guard');
     const nodeSide = await nodeExecute(source);
     const fiddleSide = await fiddleExecute(source);
     expect(fiddleSide).toBe(nodeSide);
     // Confirm the output carries the expected atom name
-    expect(nodeSide).toContain('#TYPE_MISMATCH');
+    expect(nodeSide).toContain('#RILL_R038');
   });
 
   // retry exhausted — exactly 3 guard-caught frames
@@ -153,8 +153,8 @@ describe('error-handling parity: Fiddle vs Node', () => {
     expect(native.value).toBe(true);
   });
 
-  // .!code comparison (.!code == #TYPE_MISMATCH)
-  it('conversion: .!code == #TYPE_MISMATCH returns true, byte-equal', async () => {
+  // .!code comparison (.!code == #RILL_R038)
+  it('conversion: .!code == #RILL_R038 returns true, byte-equal', async () => {
     const source = loadFixture('code-conversion');
     const nodeSide = await nodeExecute(source);
     const fiddleSide = await fiddleExecute(source);
@@ -178,7 +178,7 @@ describe('error-handling parity: Fiddle vs Node', () => {
     const nodeSide = await nodeExecute(source);
     const fiddleSide = await fiddleExecute(source);
     expect(fiddleSide).toBe(nodeSide);
-    expect(nodeSide).toContain('#TYPE_MISMATCH');
+    expect(nodeSide).toContain('#RILL_R038');
   });
 
   // non-built-in atom #FOO keeps its own name

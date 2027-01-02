@@ -409,15 +409,7 @@ function existenceCheckEquals(
 ): boolean {
   if (a === null && b === null) return true;
   if (a === null || b === null) return false;
-  if (a.finalAccess === null && b.finalAccess !== null) return false;
-  if (a.finalAccess !== null && b.finalAccess === null) return false;
-  if (
-    a.finalAccess !== null &&
-    b.finalAccess !== null &&
-    !propertyAccessEquals(a.finalAccess, b.finalAccess)
-  ) {
-    return false;
-  }
+  if (!propertyAccessEquals(a.finalAccess, b.finalAccess)) return false;
   if (a.typeRef === null && b.typeRef === null) return true;
   if (a.typeRef === null || b.typeRef === null) return false;
   return typeRefEquals(a.typeRef, b.typeRef);

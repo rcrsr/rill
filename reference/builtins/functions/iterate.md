@@ -56,4 +56,4 @@ iterate(0, fn(x: string) { $x }) -> take(1)
 
 ## Notes
 
-On 0.23.0 a `body` that is not callable halts RILL-R006, catchable, when `iterate` is called.
+On 0.23.0 a `body` that is not callable halts RILL-R006 when `iterate` is called.

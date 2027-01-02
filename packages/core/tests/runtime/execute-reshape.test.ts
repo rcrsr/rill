@@ -502,7 +502,7 @@ describe('BC-NOD-4: top-level break surfaces as a coded RuntimeError', () => {
 // (built directly via a halt-builder atom, e.g. `ERROR_ATOMS[ERROR_IDS.RILL_R002]`)
 // still rematerialise into a coded `RuntimeError`. Generic taxonomy
 // atoms (`TYPE_MISMATCH`, `INVALID_INPUT`) have no allowlist entry and
-// keep escaping as a raw, catchable `RuntimeHaltSignal` — this is the
+// keep escaping as a raw `RuntimeHaltSignal` — this is the
 // locked contract asserted by the type-assertion and comparison
 // language-spec tests, so it is not converted here.
 

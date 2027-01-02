@@ -34,9 +34,13 @@ export function buildFieldDescriptor(
   fieldName: string,
   location: SourceLocation
 ): RillFieldDescriptor {
-  const fieldType = isStructureKind(structuralType, 'dict')
-    ? structuralType.fields?.[fieldName]
+  const fields = isStructureKind(structuralType, 'dict')
+    ? structuralType.fields
     : undefined;
+  const fieldType =
+    fields !== undefined && Object.hasOwn(fields, fieldName)
+      ? fields[fieldName]
+      : undefined;
   if (fieldType === undefined) {
     throw new RuntimeError(
       ERROR_IDS.RILL_R003,

@@ -118,7 +118,6 @@ export const spacingMember: Rule = {
     const final = variableNode.existenceCheck?.finalAccess;
     if (
       final !== undefined &&
-      final !== null &&
       'accessKind' in final &&
       isValidSpan(final.span)
     ) {

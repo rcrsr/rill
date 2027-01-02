@@ -25,7 +25,11 @@ import {
 } from '@rcrsr/rill';
 import { getStatus, isInvalid } from '../../src/runtime/core/types/status.js';
 import { resolveAtom } from '../../src/runtime/core/types/atom-registry.js';
-import { expectHalt } from '../helpers/halt.js';
+import {
+  expectHalt,
+  expectHaltMessage,
+  expectThrowMessage,
+} from '../helpers/halt.js';
 
 /**
  * Builds a `make_stream` host function whose underlying `AsyncIterable`
@@ -314,5 +318,90 @@ describe('RuntimeContext.dispose (IR-13, FR-ERR-24)', () => {
       expect(caught).toBeInstanceOf(RuntimeHaltSignal);
       expect((caught as Error).message).toContain('mid-stream boom');
     });
+  });
+});
+
+describe('a halt while $s() drains a stream', () => {
+  it.each([
+    ['a null chunk', [1, null], () => Promise.resolve(0), expectHaltMessage],
+    [
+      'a failing resolve',
+      [1],
+      () => Promise.reject(new Error('boom')),
+      expectThrowMessage,
+    ],
+    ['a null resolution', [1], () => Promise.resolve(null), expectHaltMessage],
+  ])(
+    'releases the stream once after %s',
+    async (_name, chunks, resolve, expectFailure) => {
+      let releases = 0;
+      const ctx = createRuntimeContext({
+        functions: {
+          make_stream: {
+            returnType: anyTypeValue,
+            params: [],
+            fn: () =>
+              createRillStream({
+                chunks: (async function* () {
+                  yield* chunks;
+                })(),
+                resolve,
+                dispose: () => {
+                  releases++;
+                },
+              }),
+          },
+        },
+      });
+      await expectFailure(
+        () => execute(parse('make_stream() => $s\n$s()'), ctx),
+        /boom|null/
+      );
+      expect(releases).toBe(1);
+      await ctx.dispose();
+      expect(releases).toBe(1);
+    }
+  );
+});
+
+describe('a stream whose dispose hook fails', () => {
+  const failingDispose = (chunks: readonly (number | null)[]) =>
+    createRuntimeContext({
+      functions: {
+        make_stream: {
+          returnType: anyTypeValue,
+          params: [],
+          fn: () =>
+            createRillStream({
+              chunks: (async function* () {
+                yield* chunks as number[];
+              })(),
+              resolve: () => Promise.resolve(0),
+              dispose: () => {
+                throw new Error('dispose boom');
+              },
+            }),
+        },
+      },
+    });
+
+  it.each([
+    'make_stream() => $s\n$s()',
+    'make_stream() -> seq({ $ })',
+    'make_stream() -> fan({ $ })',
+    'make_stream() -> take(2)',
+    'make_stream() -> skip(2)',
+  ])('reports the halt that %s raised', async (source) => {
+    await expectHaltMessage(
+      () => execute(parse(source), failingDispose([1, null])),
+      /chunk at index 1/
+    );
+  });
+
+  it('reports the dispose failure when nothing else halted', async () => {
+    await expectHaltMessage(
+      () => execute(parse('make_stream() -> take(1)'), failingDispose([1])),
+      /dispose boom/
+    );
   });
 });

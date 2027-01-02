@@ -16,7 +16,7 @@
  * - evaluateBodyExpression(node) -> Promise<RillValue>
  *
  * Error Handling:
- * - Non-boolean conditions halt with a catchable RuntimeHaltSignal (RILL-R002)
+ * - Non-boolean conditions halt with a non-catchable RuntimeHaltSignal (RILL-R002)
  * - BreakSignal/ReturnSignal are caught and handled appropriately
  * - Body evaluation errors propagate correctly
  *
@@ -38,8 +38,8 @@ import { createChildContext } from '../../context.js';
 import { setPipe } from '../../types/declared.js';
 import { BreakSignal, ReturnSignal } from '../../signals.js';
 import {
-  throwCatchableHostHalt,
   throwErrorHalt,
+  accessHaltGate,
   throwFatalHostHalt,
   type TypeHaltSite,
 } from '../../types/halt.js';
@@ -89,7 +89,12 @@ export async function evaluateConditional(
     const conditionValue = await evaluateBody(s, node.condition);
     // Condition must be boolean
     if (typeof conditionValue !== 'boolean') {
-      throwCatchableHostHalt(
+      accessHaltGate(conditionValue, {
+        location: getNodeLocation(s, node),
+        sourceId: s.ctx.sourceId,
+        fn: '?',
+      });
+      throwFatalHostHalt(
         {
           location: getNodeLocation(s, node),
           sourceId: s.ctx.sourceId,
@@ -104,7 +109,12 @@ export async function evaluateConditional(
     // Piped conditional: $ -> ? then ! else
     // The pipe value must be boolean
     if (typeof s.ctx.pipeValue !== 'boolean') {
-      throwCatchableHostHalt(
+      accessHaltGate(s.ctx.pipeValue, {
+        location: getNodeLocation(s, node),
+        sourceId: s.ctx.sourceId,
+        fn: '?',
+      });
+      throwFatalHostHalt(
         {
           location: getNodeLocation(s, node),
           sourceId: s.ctx.sourceId,
@@ -143,7 +153,7 @@ export async function evaluateConditional(
   // restored) pipe value. Mirrors evaluatePass's unbound-$ halt so a
   // false, else-less conditional doesn't silently produce a raw null.
   if (s.ctx.pipeValue === null) {
-    throwCatchableHostHalt(
+    throwFatalHostHalt(
       {
         location: getNodeLocation(s, node),
         sourceId: s.ctx.sourceId,
@@ -187,7 +197,12 @@ export async function evaluateWhileLoop(
 
   // Condition must be boolean
   if (typeof conditionValue !== 'boolean') {
-    throwCatchableHostHalt(
+    accessHaltGate(conditionValue, {
+      location: getNodeLocation(s, node),
+      sourceId: s.ctx.sourceId,
+      fn: 'while',
+    });
+    throwFatalHostHalt(
       {
         location: getNodeLocation(s, node),
         sourceId: s.ctx.sourceId,
@@ -232,7 +247,12 @@ export async function evaluateWhileLoop(
       // Re-evaluate condition for next iteration
       const nextCondition = await evaluateExpression(s, node.condition);
       if (typeof nextCondition !== 'boolean') {
-        throwCatchableHostHalt(
+        accessHaltGate(nextCondition, {
+          location: getNodeLocation(s, node),
+          sourceId: s.ctx.sourceId,
+          fn: 'while',
+        });
+        throwFatalHostHalt(
           {
             location: getNodeLocation(s, node),
             sourceId: s.ctx.sourceId,
@@ -314,7 +334,12 @@ export async function evaluateDoWhileLoop(
       const conditionValue = await evaluateBody(s, node.condition);
       // Condition must be boolean
       if (typeof conditionValue !== 'boolean') {
-        throwCatchableHostHalt(
+        accessHaltGate(conditionValue, {
+          location: getNodeLocation(s, node),
+          sourceId: s.ctx.sourceId,
+          fn: 'do',
+        });
+        throwFatalHostHalt(
           {
             location: getNodeLocation(s, node),
             sourceId: s.ctx.sourceId,
@@ -409,7 +434,7 @@ async function evaluateBlockBody(
  * @param input - Input value (for pipe targets) or undefined (for statements)
  * @returns Original pipe value on successful assertion
  * @throws RuntimeHaltSignal (fatal, RILL-R015) on false condition
- * @throws RuntimeHaltSignal (catchable, RILL-R002) on non-boolean condition
+ * @throws RuntimeHaltSignal (fatal, RILL-R002) on non-boolean condition
  */
 export async function evaluateAssert(
   s: EvalState,
@@ -430,7 +455,12 @@ export async function evaluateAssert(
 
   // Condition must be boolean
   if (typeof conditionResult !== 'boolean') {
-    throwCatchableHostHalt(
+    accessHaltGate(conditionResult, {
+      location: getNodeLocation(s, node),
+      sourceId: s.ctx.sourceId,
+      fn: 'assert',
+    });
+    throwFatalHostHalt(
       {
         location: getNodeLocation(s, node),
         sourceId: s.ctx.sourceId,
@@ -470,7 +500,7 @@ export async function evaluateAssert(
   // unbound-$ guard; the pipe-target form (input !== undefined) is
   // unaffected since valueToReturn came from input, not pipeValue.
   if (input === undefined && s.ctx.pipeValue === null) {
-    throwCatchableHostHalt(
+    throwFatalHostHalt(
       {
         location: getNodeLocation(s, node),
         sourceId: s.ctx.sourceId,
@@ -501,7 +531,7 @@ export async function evaluateAssert(
  * @param input - Input value (for pipe targets) or undefined (for statements)
  * @returns Never returns (always throws)
  * @throws RuntimeHaltSignal (fatal) using evaluated message
- * @throws RuntimeHaltSignal (catchable, RILL-R002) if message is not string
+ * @throws RuntimeHaltSignal (fatal, RILL-R002) if message is not string
  */
 export async function evaluateError(
   s: EvalState,
@@ -535,7 +565,7 @@ export async function evaluateError(
 
   // Message must be string
   if (typeof messageValue !== 'string') {
-    throwCatchableHostHalt(
+    throwFatalHostHalt(
       {
         location: getNodeLocation(s, node),
         sourceId: s.ctx.sourceId,

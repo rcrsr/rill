@@ -11,13 +11,21 @@
 import { describe, expect, it } from 'vitest';
 import {
   anyTypeValue,
+  callable,
+  createRillStream,
   createRuntimeContext,
   execute,
   parse,
   parseWithRecovery,
   type RillValue,
+  type RuntimeContext,
 } from '@rcrsr/rill';
 import { expectHalt } from '../helpers/halt.js';
+import {
+  caughtCode,
+  INVALID_SOURCES,
+  runWithInvalid,
+} from '../helpers/invalid-host.js';
 import { rule } from '../helpers/rule.js';
 import { run } from '../helpers/runtime.js';
 
@@ -100,11 +108,11 @@ describe('Invalid value in string interpolation', () => {
     }
   );
 
-  it('guard around a nested interpolation yields the R036 code', async () => {
-    const result = await runRecovered(
-      'fn(a) { $a } => $f\nguard { "{list[$f]}" } => $r\n$r.!code == #RILL_R036'
+  it('lets the R036 halt of a nested interpolation escape guard', async () => {
+    await expectHalt(
+      () => runRecovered('fn(a) { $a } => $f\nguard { "{list[$f]}" }'),
+      { code: 'RILL_R036' }
     );
-    expect(result).toBe(true);
   });
 });
 
@@ -124,32 +132,10 @@ describe('Invalid value in a collection literal', () => {
   // A literal holding an invalid value halts at construction, so a spread
   // source holding one must come from a host function.
   rule('invalid-value.origin').it.each([
-    ['list spread', 'list[...nested_list()]'],
-    ['dict spread', 'dict[...nested_dict()]'],
+    ['list spread', 'list[...held_list()]'],
+    ['dict spread', 'dict[...held_dict()]'],
   ])('halts with the held code for a %s', async (_name, script) => {
-    const ctx = createRuntimeContext({
-      functions: {
-        nested_list: {
-          returnType: anyTypeValue,
-          params: [],
-          fn: () => [bad()],
-        },
-        nested_dict: {
-          returnType: anyTypeValue,
-          params: [],
-          fn: () => ({ a: bad() }),
-        },
-      },
-    });
-    function bad(): RillValue {
-      return ctx.invalidate(new Error('inner'), {
-        code: 'CONFLICT',
-        provider: 'test',
-      });
-    }
-    await expectHalt(() => execute(parse(script), ctx), {
-      code: 'CONFLICT',
-    });
+    await expectHalt(() => runWithInvalid(script), { code: 'CONFLICT' });
   });
 
   it('does not halt on list[$x.!]', async () => {
@@ -157,7 +143,7 @@ describe('Invalid value in a collection literal', () => {
   });
 });
 
-const CAUGHT = 'guard { 1 == "a" } => $r\n';
+const CAUGHT = 'guard { "a" -> number } => $r\n';
 
 describe('Status of an invalid value', () => {
   rule('invalid-value.origin', 'invalid-value.status').it(
@@ -165,12 +151,12 @@ describe('Status of an invalid value', () => {
     async () => {
       expect(
         await run(
-          `${CAUGHT}list[$r.!, $r.!code == #TYPE_MISMATCH, $r.!message, $r.!provider -> :?string, $r.!raw -> :?string, $r.!trace -> :?list]`
+          `${CAUGHT}list[$r.!, $r.!code == #RILL_R038, $r.!message, $r.!provider -> :?string, $r.!raw -> :?string, $r.!trace -> :?list]`
         )
       ).toEqual([
         true,
         true,
-        'Cannot compare number with string using ==',
+        'cannot convert string "a" to number',
         true,
         true,
         true,
@@ -211,7 +197,7 @@ describe('Using and holding an invalid value', () => {
     ['a pipe into a block', '$r -> { $ }'],
     ['a conversion', '$r -> string'],
   ])('%s raises the held halt', async (_name, use) => {
-    await expectHalt(() => run(`${CAUGHT}${use}`), { code: 'TYPE_MISMATCH' });
+    await expectHalt(() => run(`${CAUGHT}${use}`), { code: 'RILL_R038' });
   });
 
   rule('invalid-value.hold').it(
@@ -221,6 +207,170 @@ describe('Using and holding an invalid value', () => {
         true,
         1,
       ]);
+    }
+  );
+});
+
+const OPERAND_FORMS = [
+  ['a left ordering operand', '$b < 1'],
+  ['a right ordering operand', '1 > $b'],
+  ['a unary minus operand', '-$b'],
+  ['a variable dict key', 'dict[$b: 1]'],
+  ['a computed dict key', 'dict[($b): 1]'],
+  ['a variable slice bound', 'list[1, 2] -> slice<$b:>'],
+  ['a computed slice bound', 'list[1, 2] -> slice<($b):>'],
+] as const;
+
+describe.each(INVALID_SOURCES)(
+  'Invalid value from $source as an operand',
+  ({ setup, code }) => {
+    rule('invalid-value.access').it.each(OPERAND_FORMS)(
+      'raises the held halt for %s',
+      async (_name, use) => {
+        await expectHalt(() => runWithInvalid(`${setup}${use}`), { code });
+      }
+    );
+
+    rule('invalid-value.access').it.each(OPERAND_FORMS)(
+      'lets guard catch the held halt for %s',
+      async (_name, use) => {
+        expect(await caughtCode(setup, use)).toBe(`#${code}`);
+      }
+    );
+  }
+);
+
+describe('Invalid host value used directly as an operand', () => {
+  rule('invalid-value.access').it.each([
+    ['a left ordering operand', 'bad() < 1'],
+    ['a right ordering operand', '1 > bad()'],
+    ['a unary minus operand', '-bad()'],
+  ])('lets guard catch the held halt for %s', async (_name, use) => {
+    expect(await caughtCode('', use)).toBe('#CONFLICT');
+  });
+});
+
+/**
+ * Runs a script with a host stream (`chunks()`) and host iterators
+ * (`first_step()`, `next_step()`) that invalidate what they yield.
+ */
+async function runWithInvalidSteps(script: string): Promise<RillValue> {
+  const bad = (): RillValue =>
+    ctx.invalidate(new Error('inner'), {
+      code: 'CONFLICT',
+      provider: 'test',
+    });
+  const host = (fn: () => RillValue) => ({
+    returnType: anyTypeValue,
+    params: [],
+    fn,
+  });
+  const finished = (): RillValue => ({
+    done: true,
+    next: callable(finished),
+  });
+  const invalidStep = (): RillValue => ({
+    value: bad(),
+    done: false,
+    next: callable(finished),
+  });
+  const ctx: RuntimeContext = createRuntimeContext({
+    functions: {
+      chunks: host(() =>
+        createRillStream({
+          chunks: (async function* () {
+            yield bad();
+          })(),
+          resolve: async () => '',
+        })
+      ),
+      first_step: host(invalidStep),
+      next_step: host(() => ({
+        value: 1,
+        done: false,
+        next: callable(invalidStep),
+      })),
+    },
+  });
+  const { result } = await execute(parse(script), ctx);
+  return result;
+}
+
+describe('Invalid values a host stream or iterator yields', () => {
+  rule('invalid-value.origin').it.each([
+    ['a stream chunk', 'chunks() -> seq({ "{$.!code}" })', ['#CONFLICT']],
+    [
+      'an iterator value',
+      'first_step() -> seq({ "{$.!code}" })',
+      ['#CONFLICT'],
+    ],
+    [
+      'a later iterator value',
+      'next_step() -> seq({ "{$.!code}" })',
+      ['#ok', '#CONFLICT'],
+    ],
+  ])('reads %s as the invalid value the host made', async (_n, use, codes) => {
+    expect(await runWithInvalidSteps(use)).toEqual(codes);
+  });
+});
+
+describe('Invalid values a resolver, a resolution, or recovery makes', () => {
+  rule('invalid-value.origin').it(
+    'reads the resolution value a host stream invalidated',
+    async () => {
+      const ctx: RuntimeContext = createRuntimeContext({
+        functions: {
+          source: {
+            returnType: anyTypeValue,
+            params: [],
+            fn: () =>
+              createRillStream({
+                chunks: (async function* () {
+                  yield 1;
+                })(),
+                resolve: async () =>
+                  ctx.invalidate(new Error('inner'), {
+                    code: 'CONFLICT',
+                    provider: 'test',
+                  }),
+              }),
+          },
+        },
+      });
+      const { result } = await execute(
+        parse('source() => $s\n"{$s().!code}"'),
+        ctx
+      );
+      expect(result).toBe('#CONFLICT');
+    }
+  );
+
+  rule('invalid-value.origin').it(
+    'reads a resolver result the host invalidated',
+    async () => {
+      const ctx: RuntimeContext = createRuntimeContext({
+        resolvers: {
+          ext: () => ({
+            kind: 'value',
+            value: ctx.invalidate(new Error('inner'), {
+              code: 'CONFLICT',
+              provider: 'test',
+            }),
+          }),
+        },
+      });
+      const { result } = await execute(
+        parse('use<ext:x> => $x\n"{$x.!code}"'),
+        ctx
+      );
+      expect(result).toBe('#CONFLICT');
+    }
+  );
+
+  rule('invalid-value.origin').it(
+    'reads a value parse recovery left invalid',
+    async () => {
+      expect(await runRecovered(`${HELD}$x.!code == #R001`)).toBe(true);
     }
   );
 });

@@ -4,13 +4,20 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { getStatus, isInvalid } from '@rcrsr/rill';
+import { getStatus, RuntimeError } from '@rcrsr/rill';
+import { extractHaltInvalid } from '../helpers/halt.js';
 import { run } from '../helpers/runtime.js';
 
+/** Structured context of the halt that escapes `src`, guard included. */
 async function rawOf(src: string): Promise<Record<string, unknown>> {
-  const result = await run(src);
-  expect(isInvalid(result)).toBe(true);
-  return getStatus(result).raw;
+  const caught = await run(src).then(
+    () => null,
+    (error: unknown) => error
+  );
+  expect(caught).toBeInstanceOf(RuntimeError);
+  const value = extractHaltInvalid(caught);
+  expect(value).toBeDefined();
+  return getStatus(value).raw;
 }
 
 describe('key miss context', () => {

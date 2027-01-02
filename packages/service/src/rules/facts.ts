@@ -132,8 +132,8 @@ export interface SubtreeFacts {
   readonly hasClosure: boolean;
   /** True if an explicit `$ => $x` capture pipe appears in this subtree, masked under Closure. */
   readonly hasExplicitCapture: boolean;
-  /** True if a StatusProbe (`.!`) appears in this subtree. Never masked. */
-  readonly hasStatusProbe: boolean;
+  /** True if a `.!code` comparison appears in this subtree. Never masked. */
+  readonly hasStatusCodeComparison: boolean;
   /** True if a `.len` literal field access appears in this subtree, masked under Closure and any collection-op HostCall. */
   readonly hasLenFieldAccess: boolean;
   /** True if a bracket-index access (`[n]`) appears in this subtree, masked under Closure and any collection-op HostCall. */
@@ -399,9 +399,48 @@ interface Accumulator {
   hasBareDollar: boolean;
   hasClosure: boolean;
   hasExplicitCapture: boolean;
-  hasStatusProbe: boolean;
+  hasStatusCodeComparison: boolean;
   hasLenFieldAccess: boolean;
   hasBracketAccess: boolean;
+}
+
+/** True for `x.!code`, bare or wrapped in parentheses. */
+function isStatusCodeProbe(node: ASTNode): boolean {
+  switch (node.type) {
+    case 'StatusProbe':
+      return node.field === 'code';
+    case 'PipeChain':
+      return node.pipes.length === 0 && isStatusCodeProbe(node.head);
+    case 'PostfixExpr':
+      return node.methods.length === 0 && isStatusCodeProbe(node.primary);
+    case 'GroupedExpr':
+      return isStatusCodeProbe(node.expression);
+    default:
+      return false;
+  }
+}
+
+function isEqualityMethod(node: ASTNode | undefined): boolean {
+  return node?.type === 'MethodCall' && ['eq', 'ne'].includes(node.name);
+}
+
+/** True for a `.!code` comparison: `==`, `!=`, `.eq`, or `.ne`. */
+function isStatusCodeComparison(node: ASTNode): boolean {
+  switch (node.type) {
+    case 'BinaryExpr':
+      return (
+        (node.op === '==' || node.op === '!=') &&
+        (isStatusCodeProbe(node.left) || isStatusCodeProbe(node.right))
+      );
+    case 'PostfixExpr':
+      return (
+        isEqualityMethod(node.methods[0]) && isStatusCodeProbe(node.primary)
+      );
+    case 'PipeChain':
+      return isEqualityMethod(node.pipes[0]) && isStatusCodeProbe(node.head);
+    default:
+      return false;
+  }
 }
 
 /** Add every variable name bound by a destructure pattern (including nested ones) to `counts`. */
@@ -480,7 +519,7 @@ export function collectFacts(root: ASTNode): AstFacts {
         hasBareDollar: node.type === 'Variable' && node.isPipeVar,
         hasClosure: node.type === 'Closure',
         hasExplicitCapture: isExplicitCapturePipeChain(node),
-        hasStatusProbe: node.type === 'StatusProbe',
+        hasStatusCodeComparison: isStatusCodeComparison(node),
         hasLenFieldAccess: hasLenFieldAccessSelf(node),
         hasBracketAccess: hasBracketAccessSelf(node),
       });
@@ -682,7 +721,7 @@ export function collectFacts(root: ASTNode): AstFacts {
         hasBareDollar: acc.hasBareDollar,
         hasClosure: acc.hasClosure,
         hasExplicitCapture: acc.hasExplicitCapture,
-        hasStatusProbe: acc.hasStatusProbe,
+        hasStatusCodeComparison: acc.hasStatusCodeComparison,
         hasLenFieldAccess: acc.hasLenFieldAccess,
         hasBracketAccess: acc.hasBracketAccess,
       };
@@ -713,7 +752,7 @@ export function collectFacts(root: ASTNode): AstFacts {
       parent.hasExplicitCapture ||= maskExplicitCapture
         ? false
         : facts.hasExplicitCapture;
-      parent.hasStatusProbe ||= facts.hasStatusProbe;
+      parent.hasStatusCodeComparison ||= facts.hasStatusCodeComparison;
       parent.hasLenFieldAccess ||= maskLenAndBracket
         ? false
         : facts.hasLenFieldAccess;

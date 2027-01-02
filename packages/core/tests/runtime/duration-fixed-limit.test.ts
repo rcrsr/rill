@@ -28,6 +28,13 @@ describe('timeout limits reject a months part', () => {
     });
   });
 
+  it('does not let guard catch the months-part halt', async () => {
+    await expectHalt(
+      () => run('guard { timeout(total: duration("1mo")) { 1 } }'),
+      { code: 'INVALID_INPUT', messagePattern: /total/ }
+    );
+  });
+
   it('accepts a seconds duration', async () => {
     expect(await run('timeout(total: duration("1s")) { 1 }')).toBe(1);
   });
@@ -105,12 +112,11 @@ describe('timeout limits reject delays above the timer ceiling', () => {
     }
   );
 
-  it('lets guard catch the halt', async () => {
-    const result = await run(
-      `guard { timeout(total: duration("${CEILING + 1}ms")) { 1 } } => $r
-$r.!code -> .eq(#INVALID_INPUT)`
+  it('does not let guard catch the ceiling halt', async () => {
+    await expectHalt(
+      () => run(`guard { timeout(total: duration("${CEILING + 1}ms")) { 1 } }`),
+      { code: 'INVALID_INPUT', messagePattern: /total/ }
     );
-    expect(result).toBe(true);
   });
 
   it('still accepts a 25-day debounce', async () => {

@@ -12,6 +12,7 @@ import {
   anyTypeValue,
   callable,
   createRillStream,
+  createRuntimeContext,
   type RillFunction,
   type RillStream,
   type RillValue,
@@ -40,23 +41,23 @@ const streamOf12345 = { functions: { s: makeStreamFn([1, 2, 3, 4, 5]) } };
 const mixedTypeStream = { functions: { s: makeStreamFn([1, 'a', 2]) } };
 
 /**
- * Host function returning a custom iterator that never carries a `value`
- * (every step is `{done: false, value: undefined, next: ...}`, looping
- * forever). walkIteratorSteps counts raw steps taken as well as produced
- * elements, so this must halt with a catchable #RILL_R010 instead of
- * spinning forever or crashing uncatchably.
+ * Host function returning a custom iterator whose head carries one value and
+ * whose every later step carries no `value` key
+ * (`{done: false, next: ...}`, looping forever). walkIteratorSteps counts raw
+ * steps taken as well as produced elements, so this must halt with
+ * #RILL_R010 instead of spinning forever.
  */
 function makeValuelessIterFn(): RillFunction {
-  const step = (): RillValue =>
-    ({
-      done: false,
-      value: undefined,
-      next: callable(step),
-    }) as unknown as RillValue;
+  const step = (): RillValue => ({ done: false, next: callable(step) });
+  const head = (): RillValue => ({
+    done: false,
+    value: 0,
+    next: callable(step),
+  });
   return {
     params: [],
     returnType: anyTypeValue,
-    fn: step,
+    fn: head,
   };
 }
 
@@ -136,34 +137,30 @@ describe('take/skip on iterators stay correct (#274 regression guard)', () => {
   });
 });
 
-describe('take/skip on a value-less custom iterator halts recoverably at MAX_ITER', () => {
-  it('guard { ... take(5) } recovers the raw-step overrun as #RILL_R010', async () => {
-    const result = await run(
-      `
-        guard {
-          valueless_iter() -> take(5)
-        } => $r
-        $r.! ? ($r.!code == #RILL_R010) ! false
-      `,
-      valuelessIter
+describe('take/skip on a value-less custom iterator halts fatally at MAX_ITER', () => {
+  it('does not let guard recover the take(5) raw-step overrun', async () => {
+    await expectHalt(
+      () => run('guard { valueless_iter() -> take(5) }', valuelessIter),
+      {
+        code: 'RILL_R010',
+        hostErrorId: 'RILL-R010',
+        messagePattern: /exceeded.*step limit/,
+      }
     );
-    expect(result).toBe(true);
   });
 
-  it('guard { ... skip(5) } recovers the raw-step overrun as #RILL_R010', async () => {
-    const result = await run(
-      `
-        guard {
-          valueless_iter() -> skip(5)
-        } => $r
-        $r.! ? ($r.!code == #RILL_R010) ! false
-      `,
-      valuelessIter
+  it('does not let guard recover the skip(5) raw-step overrun', async () => {
+    await expectHalt(
+      () => run('guard { valueless_iter() -> skip(5) }', valuelessIter),
+      {
+        code: 'RILL_R010',
+        hostErrorId: 'RILL-R010',
+        messagePattern: /exceeded.*step limit/,
+      }
     );
-    expect(result).toBe(true);
   });
 
-  it('take(5) on a value-less iterator halts (not swallowed, not fatal) when unguarded', async () => {
+  it('take(5) on a value-less iterator halts (not swallowed) when unguarded', async () => {
     await expectHalt(() => run('valueless_iter() -> take(5)', valuelessIter), {
       code: 'RILL_R010',
       hostErrorId: 'RILL-R010',
@@ -448,19 +445,21 @@ describe('take() element ceiling', () => {
     },
   });
 
-  it('halts catchably with #RILL_R010 when take exceeds the limit on a 15000-element list', async () => {
+  it('halts with #RILL_R010 when take exceeds the limit on a 15000-element list', async () => {
     await expectHalt(() => run('big() -> take(20000)', bigList(15000)), {
       code: 'RILL_R010',
       messagePattern: 'take: element count exceeded 10000 limit',
     });
   });
 
-  it('guard recovers a take over the limit on a list', async () => {
-    const result = await run(
-      'guard { big() -> take(20000) } => $r\n$r.!',
-      bigList(15000)
+  it('does not let guard recover a take over the limit on a list', async () => {
+    await expectHalt(
+      () => run('guard { big() -> take(20000) }', bigList(15000)),
+      {
+        code: 'RILL_R010',
+        messagePattern: 'take: element count exceeded 10000 limit',
+      }
     );
-    expect(result).toBe(true);
   });
 
   it('returns 10000 elements for take(10000) on a 15000-element list', async () => {
@@ -479,10 +478,52 @@ describe('take() element ceiling', () => {
     expect(result).toBe(5);
   });
 
-  it('guard recovers iterate -> take(15000)', async () => {
-    const result = await run(
-      'guard { iterate(0, { $ + 1 }) -> take(15000) } => $r\n$r.!'
+  it('does not let guard recover iterate -> take(15000)', async () => {
+    await expectHalt(
+      () => run('guard { iterate(0, { $ + 1 }) -> take(15000) }'),
+      { code: 'RILL_R010', messagePattern: /exceeded 10000 step limit/ }
     );
-    expect(result).toBe(true);
+  });
+});
+
+describe('skip() releases its input when reading the rest halts', () => {
+  it('disposes a stream whose chunk kind changes after the skipped ones', async () => {
+    const counter = { count: 0 };
+    const stream: RillFunction = {
+      params: [],
+      returnType: anyTypeValue,
+      fn: (): RillStream =>
+        createRillStream({
+          chunks: (async function* () {
+            yield* [1, 2, 'a'];
+          })(),
+          resolve: () => Promise.resolve(null),
+          dispose: () => {
+            counter.count++;
+          },
+        }),
+    };
+
+    await expectHalt(
+      () => run('s() -> skip(1)', { functions: { s: stream } }),
+      {
+        code: 'TYPE_MISMATCH',
+      }
+    );
+    expect(counter.count).toBe(1);
+  });
+});
+
+describe('.first() on a hand-built stream', () => {
+  it('raises the held halt of an invalid .next', async () => {
+    const next = createRuntimeContext().invalidate(new Error('inner'), {
+      code: 'CONFLICT',
+      provider: 'test',
+    });
+    const s: RillValue = { __rill_stream: true, done: false, next };
+
+    await expectHalt(() => run('$s.first()', { variables: { s } }), {
+      code: 'CONFLICT',
+    });
   });
 });

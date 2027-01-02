@@ -30,9 +30,12 @@
  */
 
 import type { ASTNode } from '../../../../types.js';
+import { buildString } from '../../types/string-limit.js';
 import {
+  accessHaltGate,
   RuntimeHaltSignal,
   throwCatchableHostHalt,
+  throwFatalHostHalt,
   enrichHaltOriginLocation,
 } from '../../types/halt.js';
 import { ControlSignal } from '../../signals.js';
@@ -80,7 +83,11 @@ import { ERROR_IDS, ERROR_ATOMS } from '../../../../error-registry.js';
 import { getStatus } from '../../types/status.js';
 import { getNodeLocation } from '../shared.js';
 import { assertType } from './types.js';
-import { structureMatches, formatStructure } from '../../types/operations.js';
+import {
+  structureMatches,
+  formatStructure,
+  gateTypeMismatch,
+} from '../../types/operations.js';
 
 /**
  * Convert a value to a resolved type target. The single conversion path for
@@ -120,7 +127,7 @@ export function convertToType(
 
 /**
  * A collection that holds a code block, at any depth, has no converted form:
- * the block is never a value. Halts catchable #TYPE_MISMATCH naming the entry.
+ * the block is never a value. Halts non-catchable #TYPE_MISMATCH naming the entry.
  */
 function rejectConversionSource(
   s: EvalState,
@@ -153,7 +160,8 @@ function joinPart(outer: string | undefined, inner: string): string {
  * Convert one part of a parameterized target (an element, field, value, or
  * position) to its declared structure. Containers recurse; a nested `any`
  * passes unchanged; a nested union, literal, or fn type is checked
- * structurally and a miss halts RILL-R036 naming the part.
+ * structurally and a miss halts RILL-R036 naming the part. An invalid part
+ * that cannot convert raises the halt it holds.
  */
 function convertPart(
   s: EvalState,
@@ -161,6 +169,28 @@ function convertPart(
   structure: TypeStructure,
   node: ASTNode,
   part?: string
+): RillValue {
+  try {
+    return convertShape(s, value, structure, node, part);
+  } catch (err) {
+    if (err instanceof RuntimeHaltSignal && !err.catchable) {
+      accessHaltGate(value, {
+        location: getNodeLocation(s, node),
+        sourceId: s.ctx.sourceId,
+        fn: 'convertType',
+      });
+    }
+    throw err;
+  }
+}
+
+/** The conversion of one part, by the kind of its declared structure. */
+function convertShape(
+  s: EvalState,
+  value: RillValue,
+  structure: TypeStructure,
+  node: ASTNode,
+  part: string | undefined
 ): RillValue {
   if (structure.kind === 'any') {
     return value;
@@ -181,7 +211,7 @@ function convertPart(
     }
     const elementType = structure.element;
     return outer.map((item, i) =>
-      convertPart(s, item, elementType, node, `element ${i}`)
+      convertPart(s, item, elementType, node, joinPart(part, `element ${i}`))
     );
   }
   if (isStructureKind(structure, 'map')) {
@@ -194,7 +224,7 @@ function convertPart(
       outer.entries.map(([key, item]): [RillValue, RillValue] => {
         const label = `key ${typeof key === 'string' ? JSON.stringify(key) : formatValue(key)}`;
         if (keyType !== undefined && !structureMatches(key, keyType)) {
-          throwCatchableHostHalt(
+          throwFatalHostHalt(
             {
               location: getNodeLocation(s, node),
               sourceId: s.ctx.sourceId,
@@ -224,7 +254,12 @@ function convertPart(
       (structure.params !== undefined || structure.ret !== undefined))
   ) {
     if (!structureMatches(value, structure)) {
-      throwCatchableHostHalt(
+      gateTypeMismatch(value, structure, {
+        location: getNodeLocation(s, node),
+        sourceId: s.ctx.sourceId,
+        fn: 'convertType',
+      });
+      throwFatalHostHalt(
         {
           location: getNodeLocation(s, node),
           sourceId: s.ctx.sourceId,
@@ -241,7 +276,7 @@ function convertPart(
     return value;
   }
   if (!isRillTypeName(structure.kind)) {
-    return throwCatchableHostHalt(
+    return throwFatalHostHalt(
       {
         location: getNodeLocation(s, node),
         sourceId: s.ctx.sourceId,
@@ -300,7 +335,7 @@ export function applyConversion(
 
   // :>stream is not supported — stream type cannot be a conversion target
   if (targetType === 'stream') {
-    throwCatchableHostHalt(
+    throwFatalHostHalt(
       {
         location: getNodeLocation(s, node),
         sourceId: s.ctx.sourceId,
@@ -313,7 +348,7 @@ export function applyConversion(
 
   // dict -> :>ordered without structural sig is always RILL-R037
   if (sourceType === 'dict' && targetType === 'ordered') {
-    throwCatchableHostHalt(
+    throwFatalHostHalt(
       {
         location: getNodeLocation(s, node),
         sourceId: s.ctx.sourceId,
@@ -333,7 +368,7 @@ export function applyConversion(
   if (targetType === 'string' && sourceType !== 'duration') {
     const d = describeNoStringForm(input, 'convert');
     if (d !== undefined) {
-      throwCatchableHostHalt(
+      throwFatalHostHalt(
         {
           location: getNodeLocation(s, node),
           sourceId: s.ctx.sourceId,
@@ -351,7 +386,7 @@ export function applyConversion(
   const converter = reg?.protocol.convertTo?.[targetType];
 
   if (!converter) {
-    throwCatchableHostHalt(
+    throwFatalHostHalt(
       {
         location: getNodeLocation(s, node),
         sourceId: s.ctx.sourceId,
@@ -364,30 +399,40 @@ export function applyConversion(
   }
 
   try {
-    return converter(input);
+    return buildString(
+      {
+        location: getNodeLocation(s, node),
+        sourceId: s.ctx.sourceId,
+        fn: 'convertType',
+      },
+      `-> ${targetType}`,
+      () => converter(input)
+    );
   } catch (err) {
-    // A protocol refusal inside a nested part names that part.
+    // A typed halt inside a nested part keeps its code and catchability, so a
+    // part fails as the same conversion does at the top level, and names it.
     if (
       err instanceof RuntimeHaltSignal &&
       part !== undefined &&
-      getStatus(err.value).code.name === ERROR_ATOMS[ERROR_IDS.RILL_R036]
+      !isProtocolConversionHalt(err)
     ) {
-      throwCatchableHostHalt(
-        {
-          location: getNodeLocation(s, node),
-          sourceId: s.ctx.sourceId,
-          fn: 'convertType',
-        },
-        ERROR_ATOMS[ERROR_IDS.RILL_R036],
-        withPart(getStatus(err.value).message, part),
-        { source: sourceType, target: targetType }
-      );
+      const status = getStatus(err.value);
+      const site = {
+        location: getNodeLocation(s, node),
+        sourceId: s.ctx.sourceId,
+        fn: 'convertType',
+      };
+      const message = withPart(status.message, part);
+      const raw = { source: sourceType, target: targetType };
+      if (err.catchable) {
+        throwCatchableHostHalt(site, status.code.name, message, raw);
+      }
+      throwFatalHostHalt(site, status.code.name, message, raw);
     }
-    // A converter that already raised a typed halt (e.g. the reserved
-    // "ok" -> atom rejection) is a catchable RuntimeHaltSignal; propagate
-    // it unchanged instead of remapping it to the generic RILL_R036 code
-    // below, which would discard its atom and message. ControlSignal
-    // subclasses (break/return/yield) always re-throw as well.
+    // A converter that already raised a typed halt (e.g. the
+    // `"1x" -> atom` rejection) keeps its atom, message, and catchability;
+    // remapping it to the generic RILL_R036 code below would discard them.
+    // ControlSignal subclasses (break/return/yield) always re-throw as well.
     if (err instanceof RuntimeHaltSignal && !isProtocolConversionHalt(err)) {
       throw enrichHaltOriginLocation(
         err,
@@ -426,7 +471,7 @@ export function applyConversion(
 
     // All other conversion failures use RILL-R036
     // Use consistent "cannot convert X to Y" format.
-    return throwCatchableHostHalt(
+    return throwFatalHostHalt(
       {
         location: getNodeLocation(s, node),
         sourceId: s.ctx.sourceId,
@@ -546,7 +591,7 @@ function convertToOrderedWithSig(
   } else if (isPlainDict(input)) {
     dictInput = input;
   } else {
-    throwCatchableHostHalt(
+    throwFatalHostHalt(
       {
         location: getNodeLocation(s, node),
         sourceId: s.ctx.sourceId,
@@ -563,7 +608,7 @@ function convertToOrderedWithSig(
   const entries: [string, RillValue][] = [];
 
   const throwMissingField = (fieldName: string | undefined): never =>
-    throwCatchableHostHalt(
+    throwFatalHostHalt(
       {
         location: getNodeLocation(s, node),
         sourceId: s.ctx.sourceId,
@@ -636,7 +681,7 @@ function convertToDictWithSig(
   } else if (isPlainDict(input)) {
     dictInput = input;
   } else {
-    throwCatchableHostHalt(
+    throwFatalHostHalt(
       {
         location: getNodeLocation(s, node),
         sourceId: s.ctx.sourceId,
@@ -692,7 +737,7 @@ function convertToDictWithSig(
         )
       );
     } else {
-      throwCatchableHostHalt(
+      throwFatalHostHalt(
         {
           location: getNodeLocation(s, node),
           sourceId: s.ctx.sourceId,
@@ -728,7 +773,7 @@ function convertToTupleWithSig(
   const isListInput =
     Array.isArray(input) && !isTupleInput && !isOrdered(input);
   if (!isTupleInput && !isListInput) {
-    throwCatchableHostHalt(
+    throwFatalHostHalt(
       {
         location: getNodeLocation(s, node),
         sourceId: s.ctx.sourceId,
@@ -772,7 +817,7 @@ function convertToTupleWithSig(
       );
     } else {
       // Missing element without default
-      throwCatchableHostHalt(
+      throwFatalHostHalt(
         {
           location: getNodeLocation(s, node),
           sourceId: s.ctx.sourceId,
@@ -806,14 +851,14 @@ function throwNestedHydrationMissingField(
     fn: 'hydrateNested',
   };
   if (info.kind === 'tuple') {
-    throwCatchableHostHalt(
+    throwFatalHostHalt(
       site,
       ERROR_ATOMS[ERROR_IDS.RILL_R044],
       `cannot convert tuple to tuple: missing required element at position ${info.position}`,
       { source: 'tuple', target: 'tuple' }
     );
   }
-  throwCatchableHostHalt(
+  throwFatalHostHalt(
     site,
     ERROR_ATOMS[ERROR_IDS.RILL_R044],
     `cannot convert ${info.source} to ${info.target}: missing required field '${info.fieldName}'`,

@@ -7,7 +7,7 @@ issues: [725]
 grammar: [assert-statement]
 errors: [RILL-P004, RILL-R002, RILL-R005, RILL-R015]
 depends: [guard]
-tests: [assert.test.ts]
+tests: [assert.test.ts, invalid-value-bool.test.ts]
 ---
 
 # Assert
@@ -38,7 +38,8 @@ r[assert.non-catchable] An assertion halt is never caught
 The RILL-R015 halt MUST NOT be catchable (`halt.non-catchable`).
 
 r[assert.bool] The condition is a bool
-A condition that is not a bool MUST halt with RILL-R002.
+A condition that is a valid value other than a bool MUST halt with RILL-R002. An invalid condition
+raises the halt it holds (`invalid-value.access`).
 
 r[assert.dollar] assert needs a bound $
 `assert` where no `$` is bound MUST halt with RILL-R005.
@@ -49,7 +50,7 @@ with RILL-P004.
 
 ## Interactions
 
-`assert` is not a type assertion. `-> :T` checks a type and halts catchably with
+`assert` is not a type assertion. `-> :T` checks a type and halts with
 `#TYPE_MISMATCH` (`assertion`).
 
 ## Errors
@@ -57,8 +58,8 @@ with RILL-P004.
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
 | The condition is false | RILL-R015 | No |
-| The condition is not a bool | RILL-R002 | Yes |
-| No `$` is bound | RILL-R005 | Yes |
+| The condition is a valid non-bool | RILL-R002 | No |
+| No `$` is bound | RILL-R005 | No |
 | Text after the condition is not a string literal (`assert.message-string`) | RILL-P004 | No |
 
 ## Examples

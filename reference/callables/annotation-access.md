@@ -74,10 +74,10 @@ and `.^effective` read a value's type (`introspection.type-probe`, `carried-type
 
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
-| `.^key` names a key the function lacks | RILL-R008 | Yes |
-| `.^key` on a value that is not a function | RILL-R003 | Yes |
-| `.params` on a function | RILL-R008 | Yes |
-| `.^input` or `.^output` on a function that stores neither | RILL-R008 | Yes |
+| `.^key` names a key the function lacks | RILL-R008 | No |
+| `.^key` on a value that is not a function | RILL-R003 | No |
+| `.params` on a function | RILL-R008 | No |
+| `.^input` or `.^output` on a function that stores neither | RILL-R008 | No |
 
 ## Examples
 
@@ -118,6 +118,9 @@ $f.?^type
 ```
 
 ## Notes
+
+When #763 is built, `invalid-value.probe-access` narrows `annotation-access.presence-other`,
+which then covers valid values only.
 
 On 0.23.0 `.params` on a function yields a dict of its parameters, and parameter annotations are
 read as `$f.params.x.__annotations.key`.

@@ -64,8 +64,8 @@ A code block before `=>` runs by its own rule (`code-block.head`), not because o
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
 | The target has no `$` | RILL-P001 | No |
-| The value does not have the capture's type | `#TYPE_MISMATCH` | Yes |
-| The value breaks the variable's type lock | RILL-R001 | Yes |
+| The value does not have the capture's type | `#TYPE_MISMATCH` | No |
+| The value breaks the variable's type lock | RILL-R001 | No |
 
 ## Examples
 
@@ -83,7 +83,6 @@ $x
 ```
 
 ```rill
-guard { "5" => $x:number } => $r
-$r.!code == #TYPE_MISMATCH
-# Result: true
+# Error: #TYPE_MISMATCH
+"5" => $x:number
 ```

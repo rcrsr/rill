@@ -1,9 +1,10 @@
 import type { RillFunction } from '../../../core/callable.js';
+import { runtimeStep } from '../../../core/step-origin.js';
 import type { TypeHaltSite } from '../../../core/types/halt.js';
 import { internalCallable, isDict } from '../../../core/callable.js';
 import {
-  throwTypeHalt,
-  throwCatchableHostHalt,
+  RuntimeHaltSignal,
+  throwCatchableTypeHalt,
   throwFatalHostHalt,
 } from '../../../core/types/halt.js';
 import type { RillValue } from '../../../core/types/structures.js';
@@ -18,6 +19,7 @@ import { createChildContext } from '../../../core/context.js';
 import { setPipe } from '../../../core/types/declared.js';
 import { DEFAULT_MAX_ITERATIONS } from '../../../core/eval/shared.js';
 import { ERROR_ATOMS, ERROR_IDS } from '../../../../error-registry.js';
+import { buildString } from '../../../core/types/string-limit.js';
 import {
   makeGenericIterator,
   requireFunctionArg,
@@ -60,7 +62,12 @@ export const CORE_FUNCTIONS: Record<string, RillFunction> = {
         { location, sourceId: ctx.sourceId, fn: 'log' },
         'deep'
       );
-      ctx.callbacks.onLog(formatValue(value));
+      const text = buildString(
+        { location, sourceId: ctx.sourceId, fn: 'log' },
+        'log',
+        () => formatValue(value)
+      );
+      ctx.callbacks.onLog(text);
       return value;
     },
   },
@@ -80,11 +87,16 @@ export const CORE_FUNCTIONS: Record<string, RillFunction> = {
       const value = args['value'] ?? null;
       try {
         const jsonValue = serializeValue(value);
-        return JSON.stringify(jsonValue);
+        return buildString(
+          { location, sourceId: ctx.sourceId, fn: 'json' },
+          'json',
+          () => JSON.stringify(jsonValue)
+        );
       } catch (err) {
+        if (err instanceof RuntimeHaltSignal) throw err;
         // Wrap serialization errors (RILL-R067 from protocol) as #INVALID_INPUT halts
         if (err instanceof Error) {
-          throwTypeHalt(
+          throwCatchableTypeHalt(
             {
               location,
               sourceId: ctx.sourceId,
@@ -173,7 +185,7 @@ export const CORE_FUNCTIONS: Record<string, RillFunction> = {
       const step = typeof args['step'] === 'number' ? args['step'] : 1;
 
       if (step === 0) {
-        throwCatchableHostHalt(
+        throwFatalHostHalt(
           {
             location,
             sourceId: ctx.sourceId,
@@ -312,7 +324,7 @@ export const CORE_FUNCTIONS: Record<string, RillFunction> = {
    *   Closure throws catchable halt   → propagates (catchable)
    *   Closure throws non-catchable    → propagates (non-catchable)
    *   Iteration exceeds DEFAULT_MAX_ITERATIONS      → RILL_R010 (non-catchable)
-   *   Closure not invocable           → RILL_R006 (catchable)
+   *   Closure not invocable           → RILL_R006 (non-catchable)
    */
   iterate: {
     params: [
@@ -355,7 +367,7 @@ export const CORE_FUNCTIONS: Record<string, RillFunction> = {
       // until the consumer pulls .next(). This avoids running the step
       // body (and its side effects) one element ahead of consumption.
       const buildChunk = (current: RillValue): RillValue => {
-        return {
+        return runtimeStep({
           value: current,
           done: false,
           next: internalCallable(async () => {
@@ -377,7 +389,7 @@ export const CORE_FUNCTIONS: Record<string, RillFunction> = {
             );
             return buildChunk(nextSeed);
           }),
-        };
+        });
       };
 
       return buildChunk(seed);

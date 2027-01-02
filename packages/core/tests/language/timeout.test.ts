@@ -511,29 +511,27 @@ describe('AC-15 / EC-2: timeout(idle:) fires #TIMEOUT_IDLE', () => {
 // ---------------------------------------------------------------------------
 
 describe('EC-3: non-duration arg to timeout() halts with TYPE_MISMATCH', () => {
-  it('string duration arg throws a catchable RuntimeHaltSignal with TYPE_MISMATCH', async () => {
+  it('string duration arg halts with TYPE_MISMATCH', async () => {
     // The parser accepts a string literal as the duration expression;
     // the options type check rejects it before the body runs.
-    // The catchable halt escapes run() as a rejected promise.
+    // The halt escapes run() as a rejected promise.
     await expectHalt(() => run('timeout(total: "100ms") { "x" }'), {
       code: 'TYPE_MISMATCH',
     });
   });
 
-  it('numeric duration arg throws a catchable halt', async () => {
+  it('numeric duration arg halts with TYPE_MISMATCH', async () => {
     // The parser accepts a numeric literal; the options type check rejects it.
     await expectHalt(() => run('timeout(total: 5) { "x" }'), {
       code: 'TYPE_MISMATCH',
     });
   });
 
-  it('TYPE_MISMATCH halt is catchable — guard recovers it', async () => {
-    // Guard catches the TYPE_MISMATCH halt and returns the invalid value.
-    // The ?? operator then replaces the invalid value with the fallback.
-    const result = await run(
-      'guard { timeout(total: "bad") { "x" } } ?? "recovered"'
+  it('does not let guard recover the TYPE_MISMATCH halt', async () => {
+    await expectHalt(
+      () => run('guard { timeout(total: "bad") { "x" } } ?? "recovered"'),
+      { code: 'TYPE_MISMATCH', messagePattern: /total/ }
     );
-    expect(result).toBe('recovered');
   });
 });
 

@@ -43,7 +43,9 @@ import {
   RuntimeHaltSignal,
   throwAbortHalt,
   throwAutoExceptionHalt,
+  throwAccessHalt,
   throwCatchableHostHalt,
+  throwCatchableTypeHalt,
   throwErrorHalt,
   throwFatalHostHalt,
   throwTypeHalt,
@@ -225,6 +227,80 @@ describe('throwErrorHalt (IR-3 / EC-4)', () => {
     expect(wrapped['provider']).toBe('runtime');
     expect(typeof wrapped['code']).toBe('string');
     expect(wrapped['raw']).toBeDefined();
+  });
+});
+
+// ============================================================
+// TYPE-HALT BUILDERS
+// ============================================================
+
+describe('type-halt builders split by catchability', () => {
+  const TYPE_SITE: TypeHaltSite = { ...SITE, fn: 'assertType' };
+
+  it('raises a non-catchable signal from throwTypeHalt', () => {
+    const signal = catchHalt(() =>
+      throwTypeHalt(TYPE_SITE, 'TYPE_MISMATCH', 'expected number', 'runtime')
+    );
+
+    expect(signal.catchable).toBe(false);
+  });
+
+  it('raises a catchable signal from throwCatchableTypeHalt', () => {
+    const signal = catchHalt(() =>
+      throwCatchableTypeHalt(
+        TYPE_SITE,
+        'INVALID_INPUT',
+        'unparsable number',
+        'runtime'
+      )
+    );
+
+    expect(signal.catchable).toBe(true);
+  });
+
+  it('builds the same status and trace frame from both builders', () => {
+    const args = [
+      TYPE_SITE,
+      'INVALID_INPUT',
+      'unparsable number',
+      'converter',
+      { actualType: 'string' },
+    ] as const;
+    const fatal = getStatus(catchHalt(() => throwTypeHalt(...args)).value);
+    const caught = getStatus(
+      catchHalt(() => throwCatchableTypeHalt(...args)).value
+    );
+
+    expect(atomName(caught.code)).toBe(atomName(fatal.code));
+    expect(caught.message).toBe(fatal.message);
+    expect(caught.provider).toBe('converter');
+    expect(caught.raw).toEqual({
+      message: 'unparsable number',
+      actualType: 'string',
+    });
+    expect(caught.raw).toEqual(fatal.raw);
+    expect(caught.trace).toEqual(fatal.trace);
+  });
+
+  it('defaults the trace frame kind to type in both builders', () => {
+    for (const build of [throwTypeHalt, throwCatchableTypeHalt]) {
+      const signal = catchHalt(() =>
+        build(TYPE_SITE, 'TYPE_MISMATCH', 'mismatch', 'runtime')
+      );
+
+      expect(getStatus(signal.value).trace[0]?.kind).toBe('type');
+    }
+  });
+
+  it('keeps access halts catchable', () => {
+    const invalid = invalidate(
+      {},
+      { code: 'INVALID_INPUT', provider: 'host', raw: { message: 'bad' } },
+      createTraceFrame({ site: '<unknown>', kind: 'host', fn: 'fetch' })
+    );
+    const signal = catchHalt(() => throwAccessHalt(invalid, '<unknown>', '->'));
+
+    expect(signal.catchable).toBe(true);
   });
 });
 
@@ -677,7 +753,7 @@ describe('RuntimeHaltSignal.message and .errorId derivation', () => {
   it('enrichHaltOriginLocation preserves catchable=true', () => {
     const site: TypeHaltSite = { fn: 'compareTuple' };
     const signal = catchHalt(() =>
-      throwTypeHalt(
+      throwCatchableTypeHalt(
         site,
         'TYPE_MISMATCH',
         'expected tuple, got list',
@@ -964,7 +1040,7 @@ describe('protocol converter halt remap', () => {
       expect(result).toBe('recovered');
     });
 
-    it('remaps a string-to-bool protocol halt to catchable R036', async () => {
+    it('remaps a string-to-bool protocol halt to non-catchable R036', async () => {
       stubConverter(
         'string',
         'bool',
@@ -979,9 +1055,12 @@ describe('protocol converter halt remap', () => {
       expect(status.message).toBe('cannot convert string to bool');
       expect(status.raw['source']).toBe('string');
       expect(status.raw['target']).toBe('bool');
+      await expectHalt(() => run('guard { "maybe" -> bool }'), {
+        code: ERROR_ATOMS[ERROR_IDS.RILL_R036],
+      });
     });
 
-    it('remaps a number-to-bool protocol halt to catchable R036', async () => {
+    it('remaps a number-to-bool protocol halt to non-catchable R036', async () => {
       stubConverter(
         'number',
         'bool',
@@ -994,6 +1073,9 @@ describe('protocol converter halt remap', () => {
       const status = getStatus(halt.value);
       expect(status.code).toBe(resolveAtom(ERROR_ATOMS[ERROR_IDS.RILL_R036]));
       expect(status.message).toBe('cannot convert number to bool');
+      await expectHalt(() => run('guard { 5 -> bool }'), {
+        code: ERROR_ATOMS[ERROR_IDS.RILL_R036],
+      });
     });
   });
 });

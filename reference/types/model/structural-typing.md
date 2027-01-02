@@ -98,7 +98,7 @@ A union MUST overlap a type when at least one member overlaps it. `any` MUST ove
 
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
-| A value does not have the asserted type | `#TYPE_MISMATCH` | Yes |
+| A value does not have the asserted type | `#TYPE_MISMATCH` | No |
 
 ## Examples
 

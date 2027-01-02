@@ -5,7 +5,7 @@ status: normative
 since: 0.24.0
 issues: [726, 734]
 grammar: [type-conversion]
-errors: [RILL-R036, RILL-R037, RILL-R038, RILL-R044, RILL-R078]
+errors: [RILL-R036, RILL-R037, RILL-R038, RILL-R044, RILL-R078, INVALID_INPUT]
 depends: [type-value, structural-typing, any, union, defaults, carried-type, inference, list, dict, tuple, ordered]
 tests: [conversion.test.ts, structural-type-defaults.test.ts, vectors.test.ts, type-assertions.test.ts, union-types.test.ts]
 ---
@@ -90,8 +90,8 @@ A conversion MUST convert each element, field, and position of a parameterized t
 rule it applies at the top level. `list[1, 2] -> list(string)` ⇒ `list["1", "2"]`.
 
 r[conversion.failure] An inner failure reports a conversion error
-A part that cannot convert MUST halt with RILL-R036 or RILL-R038, never as a failed assertion.
-The message MUST name the element or field.
+A part that cannot convert MUST halt as the same conversion halts at the top level, never as a
+failed assertion. The message MUST name the element or field, and every part that encloses it.
 
 r[conversion.union] A value that has a member passes unchanged
 A pipe into a union MUST return a value that already has a member unchanged, and the value MUST
@@ -118,11 +118,13 @@ that is not a decimal halts as `number.from-string-fail` states. The routes into
 
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
-| No conversion exists between the source and the target | RILL-R036 | Yes |
-| `dict` converts to `ordered` with no signature | RILL-R037 | Yes |
+| No conversion exists between the source and the target | RILL-R036 | No |
+| `dict` converts to `ordered` with no signature | RILL-R037 | No |
 | A string that is not a decimal is converted to number (`number.from-string-fail`) | RILL-R038 | Yes |
-| The value omits a field or position with no default | RILL-R044 | Yes |
-| A part of a parameterized target fails to convert | RILL-R036, RILL-R038 | Yes |
+| The value omits a field or position with no default | RILL-R044 | No |
+| A part of a parameterized target has no conversion | RILL-R036 | No |
+| A string part of a parameterized target is not a decimal | RILL-R038 | Yes |
+| A string part is not an atom name, is not a printed duration, or reads as infinity (`atom.invalid-name`, `duration.string-malformed`, `number.from-overflow`) | `#INVALID_INPUT` | Yes |
 | `:>T` is written | RILL-R078 | No |
 
 ## Examples

@@ -33,7 +33,7 @@ An argument that is not a duration MUST halt with `#TYPE_MISMATCH`.
 
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
-| The argument is not a duration | `#TYPE_MISMATCH` | Yes |
+| The argument is not a duration | `#TYPE_MISMATCH` | No |
 | A component of the sum exceeds 9007199254740991 (`duration.range`) | `#INVALID_INPUT` | Yes |
 
 ## Examples
@@ -44,7 +44,6 @@ list[duration("1h").add(duration("30m")), duration("10mo").add(duration("5mo2h")
 ```
 
 ```rill
-guard { duration("1d").add(1) } => $r
-$r.!code
-# Result: #TYPE_MISMATCH
+# Error: duration.add() requires a duration argument
+duration("1d").add(1)
 ```

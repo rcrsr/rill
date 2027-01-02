@@ -41,7 +41,7 @@ This keeps rill portable. The same script syntax works in a CLI tool, a web serv
 
 ## Type Safety Without Complexity
 
-rill catches every type error at runtime, immediately. You don't need a separate compilation step or type annotations. The runtime validates types as data flows through the pipe.
+rill detects every type error at runtime, immediately. You don't need a separate compilation step or type annotations. The runtime validates types as data flows through the pipe.
 
 There is no implicit coercion. Mixing types is always an error, so you never have to guess what `"5" + 1` does (it halts with a clear message).
 

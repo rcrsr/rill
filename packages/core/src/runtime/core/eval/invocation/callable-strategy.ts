@@ -27,7 +27,7 @@ import type {
   CallFrame,
 } from '../../../../types.js';
 import { RillError } from '../../../../types.js';
-import { RuntimeHaltSignal, throwCatchableHostHalt } from '../../types/halt.js';
+import { RuntimeHaltSignal, throwFatalHostHalt } from '../../types/halt.js';
 import { getStatus, mergeRaw } from '../../types/status.js';
 import { isExtensionThrow, markExtensionThrow } from '../../extension-throw.js';
 import type { RillCallable } from '../../callable.js';
@@ -91,7 +91,7 @@ export class CallableInvocationStrategy {
    */
   validate(target: RillCallable, path: string, location: SourceLocation): void {
     if (!isCallable(target)) {
-      throwCatchableHostHalt(
+      throwFatalHostHalt(
         { location, sourceId: this.getCtx().sourceId, fn: 'validate' },
         ERROR_ATOMS[ERROR_IDS.RILL_R001],
         `'${path}' is not callable`,

@@ -114,17 +114,17 @@ A duration MUST satisfy `:duration`. A value of any other type MUST halt `:durat
 
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
-| A component is negative, or `months` or `years` is fractional | `#INVALID_INPUT` | Yes |
-| A component is not a finite number | `#TYPE_MISMATCH` | Yes |
-| A spread key names no parameter | RILL-R001 | Yes |
+| A component is negative, or `months` or `years` is fractional | `#INVALID_INPUT` | No |
+| A component is not a finite number | `#TYPE_MISMATCH` | No |
+| A spread key names no parameter | RILL-R001 | No |
 | A positional number argument (`halt.non-catchable`) | RILL-R001 | No |
 | A string argument or a piped string is not in the printed form | `#INVALID_INPUT` | Yes |
-| A string argument is followed by another argument | `#INVALID_INPUT` | Yes |
-| A number or a dict is piped into `duration` | RILL-R036 | Yes |
+| A string argument is followed by another argument | `#INVALID_INPUT` | No |
+| A number or a dict is piped into `duration` | RILL-R036 | No |
 | A component total exceeds 9007199254740991 | `#INVALID_INPUT` | Yes |
-| Durations disagree on months and milliseconds when ordered | RILL-R002 | Yes |
-| A duration is ordered against a non-duration or used in arithmetic | RILL-R002 | Yes |
-| A non-duration is asserted as `:duration` | `#TYPE_MISMATCH` | Yes |
+| Durations disagree on months and milliseconds when ordered | RILL-R002 | No |
+| A duration is ordered against a non-duration or used in arithmetic | RILL-R002 | No |
+| A non-duration is asserted as `:duration` | `#TYPE_MISMATCH` | No |
 
 ## Examples
 

@@ -27,7 +27,7 @@ describe('options run once per statement run', () => {
   it('evaluates retry options once across every attempt', async () => {
     const codes = countingIdentity();
     const result = await run(
-      'retry(attempts: 3, on: codes(#RILL_R002)) { 1 / 0 } => $r\n$r.!',
+      'retry(attempts: 3, on: codes(#RILL_R038)) { "a" -> number } => $r\n$r.!',
       { functions: { codes: codes.def } }
     );
     expect(result).toBe(true);
@@ -36,7 +36,7 @@ describe('options run once per statement run', () => {
 
   it('evaluates guard options once', async () => {
     const codes = countingIdentity();
-    await run('guard(on: codes(#RILL_R002)) { 1 / 0 } => $r\n$r.!', {
+    await run('guard(on: codes(#RILL_R038)) { "a" -> number } => $r\n$r.!', {
       functions: { codes: codes.def },
     });
     expect(codes.count()).toBe(1);
@@ -45,7 +45,7 @@ describe('options run once per statement run', () => {
   it('evaluates pass options before the body', async () => {
     const flag = countingIdentity();
     const result = await run(
-      '"x" -> pass(ignore_halts: flag(true)) { 1 / 0 }',
+      '"x" -> pass(ignore_halts: flag(true)) { "a" -> number }',
       { functions: { flag: flag.def } }
     );
     expect(result).toBe('x');

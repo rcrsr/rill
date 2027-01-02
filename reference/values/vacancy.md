@@ -59,7 +59,7 @@ A condition is never a vacancy test (`conditional.bool`); test with `.empty` or 
 
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
-| `.empty` on a value that cannot be empty | RILL-R003 | Yes |
+| `.empty` on a value that cannot be empty | RILL-R003 | No |
 
 ## Examples
 
@@ -69,7 +69,7 @@ tuple["" ?? "d", "x" ?? "d", list[] ?? list[1], 0 ?? 5, false ?? true]
 ```
 
 ```rill
-guard { $nope } => $r
+guard { json(tuple[1]) } => $r
 tuple[$r.!, $r ?? 5]
 # Result: tuple[true, 5]
 ```

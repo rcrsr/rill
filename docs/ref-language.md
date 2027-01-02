@@ -8,7 +8,7 @@ rill is an embeddable, sandboxed scripting language designed for AI agents.
 
 ## Overview
 
-rill is an imperative scripting language that is dynamically typed and type-safe. Types are checked at runtime, but type errors are always caught. There are no implicit conversions. Type annotations are optional, but variables lock their type on first assignment. The language is value-based: all values are immutable, all comparisons are by value. Empty values are valid (empty strings, lists, dicts), but null and undefined do not exist. Control flow is singular: no exceptions, no try/catch. Data flows through pipes (`->`), not assignment.
+rill is an imperative scripting language that is dynamically typed and type-safe. Types are checked at runtime, but type errors are always detected. There are no implicit conversions. Type annotations are optional, but variables lock their type on first assignment. The language is value-based: all values are immutable, all comparisons are by value. Empty values are valid (empty strings, lists, dicts), but null and undefined do not exist. Control flow is singular: no exceptions, no try/catch. Data flows through pipes (`->`), not assignment.
 
 ## Design Principles
 
@@ -43,7 +43,6 @@ For design principles, see [Design Principles](topic-design-principles.md).
 | Default | `?? value` |
 | Existence | `.?field`, `.?$var`, `.?[expr]`, `.?field&type`, `.?field&union(T1, T2)` (union), `.?field&list(T)` (parameterized) |
 | Status probe | `.!` (bool: is the value invalid), `.!field` (sidecar field: `code`, `message`, `provider`, `trace`, or a `raw` key) |
-| Presence probe | `.?` (presence bool, current `$`) |
 
 See [Operators](topic-operators.md) for detailed documentation.
 
@@ -66,8 +65,8 @@ See [Operators](topic-operators.md) for detailed documentation.
 | `timeout(total: d, idle: d) { body }` | Bound body by a wall-time limit, an inactivity limit, or both; the first to fire halts with `#RILL_R082` (total) or `#RILL_R083` (idle), catchable |
 | `assert cond` / `assert cond "msg"` | Validate condition, halt on failure |
 | `error "msg"` / `$val -> error` | Halt execution with error message |
-| `guard { body }` | Run body; replace halt with invalid value |
-| `retry(attempts: N) { body }` | Retry body up to N times on caught halt; `N` is a written positive integer literal |
+| `guard { body }` | Run body; replace a catchable halt with an invalid value |
+| `retry(attempts: N) { body }` | Retry body up to N times on a catchable halt; `N` is a written positive integer literal |
 
 Options written in angle brackets, such as `retry<limit: 3>`, halt with RILL-P025. Write `retry(attempts: 3)`. `limit` and `attempts` must be written positive integer literals, and a spread in `retry`, `do`, or `while ... do` options is RILL-P004. An unknown, missing, or wrong-typed option halts `#TYPE_MISMATCH`.
 
@@ -677,7 +676,7 @@ The `name` key is not reserved on functions. On type values, `.name` is a dot-no
 
 `$f.params` on a function also halts RILL-R008, and its message names `.^type.annotations` and `.^type.inner`.
 
-The function halts are catchable: `$f.^input ?? "none"` gives `"none"`. The stream halts are not: `$s.^chunk ?? "x"` still halts RILL-R003 with the replacement hint.
+`??` recovers the function halts: `$f.^input ?? "none"` gives `"none"`. It does not recover the stream halts: `$s.^chunk ?? "x"` still halts RILL-R003 with the replacement hint. `guard` catches neither.
 
 ```rill
 fn(x) { $x } => $f
@@ -974,7 +973,7 @@ The complete formal grammar is in [grammar.ebnf](ref-grammar.ebnf).
 
 ## Error Codes
 
-Lexer, parse, runtime, and check errors carry structured `RILL-Xnnn` codes for programmatic handling. A runtime halt may also carry an atom such as `#INVALID_INPUT`, which `guard` and `??` can match.
+Lexer, parse, runtime, and check errors carry structured `RILL-Xnnn` codes for programmatic handling. A runtime halt may also carry an atom such as `#INVALID_INPUT`. `guard(on: #X)` can match that atom when the halt is catchable.
 
 | Code | Description |
 |------|-------------|

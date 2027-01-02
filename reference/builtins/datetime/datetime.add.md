@@ -46,7 +46,8 @@ A result outside the datetime range halts as `value-size.datetime` states.
 
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
-| The argument is not a duration | `#TYPE_MISMATCH` | Yes |
+| The argument is not a duration | `#TYPE_MISMATCH` | No |
+| The millisecond count of `d` is not an integer (`datetime.add.whole-ms`) | `#INVALID_INPUT` | No |
 | The result lies outside the datetime range (`value-size.datetime`) | `#INVALID_INPUT` | Yes |
 
 ## Examples
@@ -62,13 +63,11 @@ datetime("2026-01-31T10:00:00Z") -> .add(duration("1mo1d")) -> .iso
 ```
 
 ```rill pending=688
-guard { datetime("2026-03-13") -> .add(duration("0.5ms")) } => $r
-$r.!code
-# Result: #INVALID_INPUT
+# Error: #INVALID_INPUT
+datetime("2026-03-13") -> .add(duration("0.5ms"))
 ```
 
 ```rill
-guard { datetime("2026-03-13") -> .add(42) } => $r
-$r.!code
-# Result: #TYPE_MISMATCH
+# Error: datetime.add() requires a duration argument
+datetime("2026-03-13") -> .add(42)
 ```

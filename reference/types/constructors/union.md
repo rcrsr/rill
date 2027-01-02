@@ -95,15 +95,15 @@ a union follows `defaults.hydration-union` and `defaults.hydration-tie`.
 
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
-| Member listed twice, empty union, or compound literal member | `#INVALID_INPUT` | Yes |
-| Variable member holds a value that is not a type | `#TYPE_MISMATCH` | Yes |
-| Assertion value matches no member | `#TYPE_MISMATCH` | Yes |
+| Member listed twice, empty union, or compound literal member | `#INVALID_INPUT` | No |
+| Variable member holds a value that is not a type | `#TYPE_MISMATCH` | No |
+| Assertion value matches no member | `#TYPE_MISMATCH` | No |
 | Bare `union` without members | RILL-P003 | No |
 | Bare literal after a colon | RILL-P001 | No |
 | Outer on a type that takes none | RILL-P006 | No |
 | Parameter value matches no member | RILL-R001 | No |
-| Pipe into a union a value with no member | RILL-R036 | Yes |
-| `.len` read on a union type | RILL-R003 | Yes |
+| Pipe into a union a value with no member | RILL-R036 | No |
+| `.len` read on a union type | RILL-R003 | No |
 
 ## Examples
 

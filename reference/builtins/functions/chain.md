@@ -54,4 +54,4 @@ list[5 -> chain({ $ + 1 }), chain(5, list[fn(x) { $x + 1 }, fn(x) { $x * 2 }]), 
 
 ## Notes
 
-On 0.23.0 a `transform` that is not callable halts RILL-R040, catchable.
+On 0.23.0 a `transform` that is not callable halts RILL-R040.

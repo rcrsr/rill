@@ -11,7 +11,7 @@
 import type { RillValue } from '../structures.js';
 import type { TypeDefinition } from './types.js';
 import { isDatetime } from '../guards.js';
-import { throwTypeHalt } from '../halt.js';
+import { throwCatchableTypeHalt } from '../halt.js';
 import { requireDatetime } from './shared.js';
 
 // ============================================================
@@ -36,7 +36,7 @@ const MAX_DATETIME_MS = 8_640_000_000_000_000;
  */
 function assertRepresentable(unix: number, fn: string): void {
   if (!Number.isFinite(unix) || Math.abs(unix) > MAX_DATETIME_MS) {
-    throwTypeHalt(
+    throwCatchableTypeHalt(
       { fn },
       'INVALID_INPUT',
       `Datetime unix value ${unix} is outside the representable range (±${MAX_DATETIME_MS} ms)`,
@@ -98,7 +98,7 @@ function serializeDatetime(v: RillValue): unknown {
  */
 function deserializeDatetime(data: unknown): RillValue {
   if (typeof data !== 'string') {
-    throwTypeHalt(
+    throwCatchableTypeHalt(
       { fn: 'deserialize-datetime' },
       'INVALID_INPUT',
       `Cannot deserialize ${typeof data} as datetime, expected ISO 8601 string`,
@@ -108,7 +108,7 @@ function deserializeDatetime(data: unknown): RillValue {
   }
   const ms = Date.parse(data);
   if (isNaN(ms)) {
-    throwTypeHalt(
+    throwCatchableTypeHalt(
       { fn: 'deserialize-datetime' },
       'INVALID_INPUT',
       `Cannot deserialize invalid ISO 8601 string as datetime: ${data}`,

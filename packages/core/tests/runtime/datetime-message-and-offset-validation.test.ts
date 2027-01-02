@@ -16,30 +16,29 @@
 
 import { describe, expect, it } from 'vitest';
 import { run } from '../helpers/runtime.js';
+import { expectHalt } from '../helpers/halt.js';
 
 describe('datetime named-component missing-vs-wrong-type messages (#431b)', () => {
   it('missing month reports it as not provided, not as a null value', async () => {
-    await expect(
-      run('guard { datetime(...dict[year: 2024]) } => $r\n$r.!message')
-    ).resolves.toContain('month');
-    await expect(
-      run('guard { datetime(...dict[year: 2024]) } => $r\n$r.!message')
-    ).resolves.not.toContain('type(null)');
+    await expectHalt(() => run('guard { datetime(...dict[year: 2024]) }'), {
+      code: 'INVALID_INPUT',
+      messagePattern: /^(?!.*type\(null\)).*month/,
+    });
   });
 
   it('missing day reports it as not provided, not as a null value', async () => {
-    const message = await run(
-      'guard { datetime(...dict[year: 2024, month: 3]) } => $r\n$r.!message'
+    await expectHalt(
+      () => run('guard { datetime(...dict[year: 2024, month: 3]) }'),
+      { code: 'INVALID_INPUT', messagePattern: /^(?!.*type\(null\)).*day/ }
     );
-    expect(message).toContain('day');
-    expect(message).not.toContain('type(null)');
   });
 
   it('a wrong-typed month still reports the offending value', async () => {
-    const message = await run(
-      'guard { datetime(...dict[year: 2024, month: "march", day: 1]) } => $r\n$r.!message'
+    await expectHalt(
+      () =>
+        run('guard { datetime(...dict[year: 2024, month: "march", day: 1]) }'),
+      { code: 'TYPE_MISMATCH', messagePattern: 'month' }
     );
-    expect(message).toContain('month');
   });
 
   it('a fully-specified named-component datetime still constructs normally', async () => {
@@ -52,20 +51,22 @@ describe('datetime named-component missing-vs-wrong-type messages (#431b)', () =
 
 describe('.iso()/.local_iso offset validity (#431c)', () => {
   it('.iso(30) halts instead of returning an invalid offset suffix', async () => {
-    const result = await run('guard { now() -> .iso(30) } => $r\n$r.!');
-    expect(result).toBe(true);
+    await expectHalt(() => run('guard { now() -> .iso(30) }'), {
+      code: 'INVALID_INPUT',
+    });
   });
 
-  it('.iso(30) does not escape guard as a raw, malformed ISO string', async () => {
-    const message = await run(
-      'guard { datetime(...dict[unix: 0]) -> .iso(30) } => $r\n$r.!message'
+  it('.iso(30) does not yield a raw, malformed ISO string', async () => {
+    await expectHalt(
+      () => run('guard { datetime(...dict[unix: 0]) -> .iso(30) }'),
+      { code: 'INVALID_INPUT', messagePattern: 'offset' }
     );
-    expect(message).toContain('offset');
   });
 
   it('.iso(-30) also halts (negative magnitude out of range)', async () => {
-    const result = await run('guard { now() -> .iso(-30) } => $r\n$r.!');
-    expect(result).toBe(true);
+    await expectHalt(() => run('guard { now() -> .iso(-30) }'), {
+      code: 'INVALID_INPUT',
+    });
   });
 
   it('.iso() with an in-range offset still formats correctly', async () => {
@@ -73,7 +74,7 @@ describe('.iso()/.local_iso offset validity (#431c)', () => {
     expect(result).toBe('1970-01-01T05:00:00+05:00');
   });
 
-  it('.local_iso halts when the host timezone offset is out of range', async () => {
+  it('recovers .local_iso when the host timezone offset is out of range', async () => {
     const result = await run('guard { now() -> .local_iso } => $r\n$r.!', {
       timezone: 30,
     });
@@ -95,37 +96,36 @@ describe('duration/datetime argument type halts', () => {
       'Invalid datetime component hour: x',
     ],
     ['duration(...dict[years: -1])', 'INVALID_INPUT', 'duration'],
+    [
+      'datetime(...dict[year: 2024.5, month: 1, day: 1])',
+      'INVALID_INPUT',
+      'Invalid datetime component year: 2024.5',
+    ],
+    [
+      'datetime(...dict[year: 2024, month: 13, day: 1])',
+      'INVALID_INPUT',
+      'Invalid datetime component month: 13',
+    ],
   ];
 
-  for (const [expr, atom, text] of cases) {
-    it(`halts ${expr} with #${atom} and guard recovers`, async () => {
-      const result = await run(
-        `guard { ${expr} } => $r\n($r.!code == #${atom})`
-      );
-      expect(result).toBe(true);
-    });
-
-    it(`reports the message for ${expr}`, async () => {
-      const message = await run(`guard { ${expr} } => $r\n$r.!message`);
-      expect(message).toContain(text);
+  for (const [expr, code, messagePattern] of cases) {
+    it(`halts ${expr} past guard with #${code}`, async () => {
+      await expectHalt(() => run(`guard { ${expr} }`), {
+        code,
+        messagePattern,
+      });
     });
   }
 });
 
-describe('duration ordering compare recovery', () => {
+describe('duration ordering compare halt', () => {
   const expr = 'duration("1y") < duration("1d")';
 
-  it('guard recovers a mixed-month duration compare with RILL_R002', async () => {
-    const result = await run(
-      `guard { ${expr} } => $r\n($r.!code == #RILL_R002)`
-    );
-    expect(result).toBe(true);
-  });
-
-  it('keeps the calendar-component message', async () => {
-    const message = await run(`guard { ${expr} } => $r\n$r.!message`);
-    expect(message).toBe(
-      'Cannot order durations with different calendar components'
-    );
+  it('escapes guard with RILL_R002 and the calendar-component message', async () => {
+    await expectHalt(() => run(`guard { ${expr} }`), {
+      code: 'RILL_R002',
+      messagePattern:
+        /^Cannot order durations with different calendar components$/,
+    });
   });
 });

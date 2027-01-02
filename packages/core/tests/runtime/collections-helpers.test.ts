@@ -242,28 +242,29 @@ describe('collections handlers', () => {
       });
     });
 
-    it('recovers invalid fan options with guard', async () => {
-      const result = await run(
-        'guard { list[1, 2, 3] -> fan({ $ }, dict[concurrency: 0.5]) } => $r\n$r.!'
+    it('halts past guard on invalid fan options', async () => {
+      await expectHalt(
+        () =>
+          run('guard { list[1, 2, 3] -> fan({ $ }, dict[concurrency: 0.5]) }'),
+        { code: 'INVALID_INPUT', messagePattern: /positive integer/i }
       );
-      expect(result).toBe(true);
     });
 
-    it('halts catchably with #TYPE_MISMATCH when options is not a dict', async () => {
+    it('halts with #TYPE_MISMATCH when options is not a dict', async () => {
       await expectHalt(() => run('list[1] -> fan({ $ }, 5)'), {
         code: 'TYPE_MISMATCH',
         messagePattern: /options must be a dict/,
       });
     });
 
-    it('halts catchably with #TYPE_MISMATCH when concurrency is not a number', async () => {
+    it('halts with #TYPE_MISMATCH when concurrency is not a number', async () => {
       await expectHalt(
         () => run('list[1] -> fan({ $ }, dict[concurrency: "2"])'),
         { code: 'TYPE_MISMATCH', messagePattern: /must be a number/ }
       );
     });
 
-    it('halts catchably with #INVALID_INPUT on fractional concurrency', async () => {
+    it('halts with #INVALID_INPUT on fractional concurrency', async () => {
       await expectHalt(
         () => run('list[1, 2, 3] -> fan({ $ }, dict[concurrency: 0.5])'),
         {
@@ -273,7 +274,7 @@ describe('collections handlers', () => {
       );
     });
 
-    it('halts catchably with #INVALID_INPUT on an unknown option key', async () => {
+    it('halts with #INVALID_INPUT on an unknown option key', async () => {
       await expectHalt(
         () => run('list[1, 2, 3] -> fan({ $ }, dict[batch_size: 2])'),
         {
@@ -327,21 +328,28 @@ describe('collections handlers', () => {
       });
     });
 
-    it('recovers a non-bool predicate result with guard', async () => {
+    it('halts past guard on a non-bool predicate result', async () => {
+      await expectHalt(
+        () => run('guard { list[1, 2, 3] -> filter({ $ * 2 }) }'),
+        { code: 'TYPE_MISMATCH', messagePattern: /predicate must return bool/i }
+      );
+    });
+
+    it('recovers an invalid predicate result with guard', async () => {
       const result = await run(
-        'guard { list[1, 2, 3] -> filter({ $ * 2 }) } => $r\n$r.!'
+        'guard { list[1] -> filter(fn(x) { guard { "a" -> number } }) } => $r\n$r.!'
       );
       expect(result).toBe(true);
     });
 
-    it('halts catchably with #TYPE_MISMATCH when options is not a dict', async () => {
+    it('halts with #TYPE_MISMATCH when options is not a dict', async () => {
       await expectHalt(() => run('list[1] -> filter({ $ > 0 }, 5)'), {
         code: 'TYPE_MISMATCH',
         messagePattern: /options must be a dict/,
       });
     });
 
-    it('halts catchably with #TYPE_MISMATCH when concurrency is not a number', async () => {
+    it('halts with #TYPE_MISMATCH when concurrency is not a number', async () => {
       await expectHalt(
         () => run('list[1] -> filter({ $ > 0 }, dict[concurrency: "2"])'),
         { code: 'TYPE_MISMATCH', messagePattern: /must be a number/ }
@@ -355,7 +363,7 @@ describe('collections handlers', () => {
       expect(result).toEqual([2, 3, 4]);
     });
 
-    it('halts catchably with #INVALID_INPUT on fractional concurrency', async () => {
+    it('halts with #INVALID_INPUT on fractional concurrency', async () => {
       await expectHalt(
         () => run('list[1, 2, 3] -> filter({ $ > 1 }, dict[concurrency: 0.5])'),
         {
@@ -365,7 +373,7 @@ describe('collections handlers', () => {
       );
     });
 
-    it('halts catchably with #INVALID_INPUT on an unknown option key', async () => {
+    it('halts with #INVALID_INPUT on an unknown option key', async () => {
       await expectHalt(
         () => run('list[1, 2, 3] -> filter({ $ > 1 }, dict[batch_size: 2])'),
         {

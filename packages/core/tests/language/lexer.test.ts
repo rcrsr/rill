@@ -10,6 +10,7 @@ import { describe, expect, it } from 'vitest';
 
 import { anyTypeValue, type RillFunctionDefinition } from '@rcrsr/rill';
 import { run } from '../helpers/runtime.js';
+import { expectHalt } from '../helpers/halt.js';
 import { rule } from '../helpers/rule.js';
 
 /** A zero-parameter host function that returns its own name. */
@@ -211,9 +212,10 @@ describe('Rill Runtime: Lexer', () => {
           'host:if'
         );
         for (const word of ['for', 'if', 'let', 'else', 'in']) {
-          expect(
-            await run(`guard { ${word} } => $r\n$r.!code == #RILL_R006`)
-          ).toBe(true);
+          await expectHalt(() => run(`guard { ${word} }`), {
+            code: 'RILL_R006',
+            messagePattern: `Unknown function: ${word}`,
+          });
         }
       }
     );

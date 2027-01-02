@@ -12,7 +12,7 @@ import type { RillValue } from '../structures.js';
 import type { TypeDefinition } from './types.js';
 import { isValidAtomName, resolveAtom, toAtomValue } from '../atom-registry.js';
 import { ERROR_IDS, ERROR_ATOMS } from '../../../../error-registry.js';
-import { throwFatalHostHalt, throwTypeHalt } from '../halt.js';
+import { throwCatchableTypeHalt, throwFatalHostHalt } from '../halt.js';
 import { durationFromText } from '../duration-limit.js';
 import { requireReceiver } from './shared.js';
 
@@ -123,7 +123,7 @@ const stringConvertTo: Record<string, (v: RillValue) => RillValue> = {
     // to Infinity under Number(), so finiteness must be checked after
     // conversion too — rill numbers are always finite.
     if (!Number.isFinite(result)) {
-      throwTypeHalt(
+      throwCatchableTypeHalt(
         { fn: 'string-to-number' },
         'INVALID_INPUT',
         `cannot convert string "${str}" to number: result is not finite`,
@@ -146,7 +146,7 @@ const stringConvertTo: Record<string, (v: RillValue) => RillValue> = {
   atom: (v: RillValue): RillValue => {
     const s = receiverText(v, 'string-to-atom');
     if (!isValidAtomName(s)) {
-      throwTypeHalt(
+      throwCatchableTypeHalt(
         { fn: 'string-to-atom' },
         'INVALID_INPUT',
         `cannot convert string "${s}" to atom: not a valid atom name`,

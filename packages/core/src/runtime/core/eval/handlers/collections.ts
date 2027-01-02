@@ -29,11 +29,14 @@ import { BreakSignal } from '../../signals.js';
 import { isCallable } from '../../callable.js';
 import { keyedEntries } from '../../types/dict-keys.js';
 import { rejectHeldEntries } from '../../types/held-block.js';
-import { invokeStreamDispose } from '../../types/constructors.js';
+import {
+  invokeStreamDispose,
+  releaseStreamAfterHalt,
+} from '../../types/constructors.js';
 import {
   throwCatchableHostHalt,
+  throwCatchableTypeHalt,
   throwFatalHostHalt,
-  throwTypeHalt,
 } from '../../types/halt.js';
 import type { TypeHaltSite } from '../../types/halt.js';
 import { getEvalState } from '../state.js';
@@ -111,7 +114,8 @@ export async function getIterableElements(
   input: RillValue,
   ctx: RuntimeContext,
   node: { span: { start: SourceLocation } },
-  limit: number = DEFAULT_MAX_ITERATIONS
+  limit: number = DEFAULT_MAX_ITERATIONS,
+  seen?: SeenChunks
 ): Promise<RillValue[]> {
   const site = {
     location: node.span.start,
@@ -133,7 +137,7 @@ export async function getIterableElements(
   const evaluator: EvalState = getEvalState(ctx);
   // Check for stream BEFORE iterator (streams satisfy iterator shape)
   if (isStream(input)) {
-    return expandStream(input, evaluator, node, limit);
+    return expandStream(input, evaluator, node, limit, seen);
   }
   // Check for iterator protocol BEFORE generic dict handling
   if (isIterator(input)) {
@@ -159,6 +163,15 @@ export async function getIterableElements(
 }
 
 /**
+ * What was already read of a stream whose rest is being expanded: the kind its
+ * chunks share and how many there were.
+ */
+export interface SeenChunks {
+  readonly kind: string | undefined;
+  readonly count: number;
+}
+
+/**
  * Expand an iterator to a list of values.
  * Respects iteration limits to prevent infinite loops.
  *
@@ -176,6 +189,11 @@ async function expandIterator(
   const elements: RillValue[] = [];
   let current = toStepView(iterator);
   let count = 0;
+  const site = {
+    location: node.span.start,
+    sourceId: evaluator.ctx.sourceId,
+    fn: 'expandIterator',
+  };
 
   while (current['done'] !== true && count < limit) {
     checkAborted(evaluator);
@@ -188,13 +206,12 @@ async function expandIterator(
     // Invoke next() to get the next iterator
     const nextClosure = current['next'];
     if (nextClosure === undefined || !isCallable(nextClosure)) {
+      if (nextClosure !== undefined) {
+        accessHaltGate(nextClosure, site);
+      }
       // fatal: iterator invariant violation, not user-recoverable
       throwFatalHostHalt(
-        {
-          location: node.span.start,
-          sourceId: evaluator.ctx.sourceId,
-          fn: 'expandIterator',
-        },
+        site,
         ERROR_ATOMS[ERROR_IDS.RILL_R002],
         'Iterator .next must be a function'
       );
@@ -206,14 +223,11 @@ async function expandIterator(
       node.span.start,
       'next'
     );
+    accessHaltGate(nextIterator, site);
     if (typeof nextIterator !== 'object' || nextIterator === null) {
       // fatal: iterator invariant violation, not user-recoverable
       throwFatalHostHalt(
-        {
-          location: node.span.start,
-          sourceId: evaluator.ctx.sourceId,
-          fn: 'expandIterator',
-        },
+        site,
         ERROR_ATOMS[ERROR_IDS.RILL_R002],
         'Iterator .next must return iterator'
       );
@@ -246,12 +260,9 @@ async function expandIterator(
  * Validate a single stream chunk value before it is accepted into the
  * expanded element list.
  *
- * Halts as a catchable `INVALID_INPUT` for:
- * - non-finite numbers (NaN, Infinity, -Infinity)
- * - `null`
- * - callable/function values
- * - `undefined` (previously dropped silently, which under-counted the
- *   expanded stream by one element per occurrence)
+ * A `null` or `undefined` chunk breaks the host contract and halts fatally with
+ * `#RILL_R085`. A non-finite number (NaN, Infinity, -Infinity) or a callable
+ * halts as a catchable `INVALID_INPUT`.
  *
  * @param value - The chunk value to validate
  * @param index - 0-based chunk index, used in the halt message
@@ -262,13 +273,17 @@ export function validateStreamChunk(
   index: number,
   site: TypeHaltSite
 ): void {
+  if (value === undefined || value === null) {
+    throwFatalHostHalt(
+      site,
+      ERROR_ATOMS[ERROR_IDS.RILL_R085],
+      `Invalid stream chunk at index ${index}: chunk value is ${value === null ? 'null' : 'undefined'}`
+    );
+  }
+
   let reason: string | undefined;
 
-  if (value === undefined) {
-    reason = 'chunk value is undefined';
-  } else if (value === null) {
-    reason = 'chunk value is null';
-  } else if (typeof value === 'number' && !Number.isFinite(value)) {
+  if (typeof value === 'number' && !Number.isFinite(value)) {
     reason = `chunk value is a non-finite number (${value})`;
   } else if (isCallable(value)) {
     reason = 'chunk value is a callable/function';
@@ -380,7 +395,7 @@ export async function walkStreamOrIteratorElements(
           if (expectedType === undefined) {
             expectedType = actualType;
           } else if (actualType !== expectedType) {
-            throwTypeHalt(
+            throwCatchableTypeHalt(
               site,
               'TYPE_MISMATCH',
               `Stream chunk type mismatch: expected ${expectedType}, got ${actualType} at index ${index}`,
@@ -401,6 +416,7 @@ export async function walkStreamOrIteratorElements(
       // Invoke next() to advance the stream/iterator
       const nextClosure = current['next'];
       if (nextClosure === undefined || !isCallable(nextClosure)) {
+        if (nextClosure !== undefined) accessHaltGate(nextClosure, site);
         // fatal: stream/iterator invariant violation, not user-recoverable
         throwFatalHostHalt(
           site,
@@ -437,10 +453,11 @@ export async function walkStreamOrIteratorElements(
       current = toStepView(nextStep);
     }
   } catch (e) {
-    dispose();
     if (e instanceof BreakSignal) {
+      dispose();
       return { results, broke: true };
     }
+    if (streamInput && isStream(input)) releaseStreamAfterHalt(input, site);
     throw e;
   }
 
@@ -477,12 +494,13 @@ async function expandStream(
   stream: RillStream,
   evaluator: EvalState,
   node: { span: { start: SourceLocation } },
-  limit: number = DEFAULT_MAX_ITERATIONS
+  limit: number = DEFAULT_MAX_ITERATIONS,
+  seen?: SeenChunks
 ): Promise<RillValue[]> {
   const elements: RillValue[] = [];
   let current: Record<string, RillValue> = stream;
   let count = 0;
-  let expectedType: string | undefined;
+  let expectedType = seen?.kind;
   // The starting step is the value-less pending head. It is the one step
   // exempt from the raw-step ceiling; every later step counts.
   let headExempt = !('value' in current);
@@ -502,7 +520,7 @@ async function expandStream(
         const val = current['value'];
         // 0-based chunk index: how many chunks have been accepted so far,
         // not the raw step count.
-        const chunkIndex = elements.length;
+        const chunkIndex = (seen?.count ?? 0) + elements.length;
         validateStreamChunk(val, chunkIndex, site);
         if (val === undefined) {
           // fatal: unreachable, chunk validation halts on an undefined value
@@ -516,7 +534,7 @@ async function expandStream(
         if (expectedType === undefined) {
           expectedType = actualType;
         } else if (actualType !== expectedType) {
-          throwTypeHalt(
+          throwCatchableTypeHalt(
             site,
             'TYPE_MISMATCH',
             `Stream chunk type mismatch: expected ${expectedType}, got ${actualType} at index ${chunkIndex}`,
@@ -535,6 +553,7 @@ async function expandStream(
       // Invoke next() to advance the stream
       const nextClosure = current['next'];
       if (nextClosure === undefined || !isCallable(nextClosure)) {
+        if (nextClosure !== undefined) accessHaltGate(nextClosure, site);
         // fatal: stream invariant violation, not user-recoverable
         throwFatalHostHalt(
           site,
@@ -571,7 +590,7 @@ async function expandStream(
   } catch (e) {
     // Dispose stream resources (idempotent) before re-throwing, regardless
     // of the error kind, for symmetry with `walkStreamOrIteratorElements`.
-    invokeStreamDispose(stream, site);
+    releaseStreamAfterHalt(stream, site);
     throw e;
   }
 

@@ -103,7 +103,7 @@ $s()
 
 ## Recovering from Failures
 
-rill has no try/catch. Failed operations produce **invalid values**. Use `guard` and `.!` to recover.
+rill has no try/catch. Use `guard` to recover from a failure no check could rule out, and `.!` to test for an **invalid value**. See [What Guard Catches](topic-error-handling.md#what-guard-catches).
 
 ### Detect an Invalid Result
 
@@ -132,18 +132,18 @@ $out ?? "fallback"
 use<ext:app> => $app
 
 retry(attempts: 3) {
-  $app.fetch("https://api.example.com/data")
+  $app.fetch("https://api.example.com/data") -> :string
 } => $result
 
 $result.! ? {
   "fetch failed ({$result.!code}), using cache" -> log
   $cache
 } ! {
-  $result -> json -> .items
+  $result
 }
 ```
 
-`retry(attempts: 3)` re-enters the body up to 3 times. After all attempts fail, `.!` is `true`.
+`retry(attempts: 3)` re-enters the body up to 3 times. The `-> :string` reads the result, so a failed call raises and counts as a failed attempt. After all attempts fail, `.!` is `true`.
 
 ### Read the Error Atom
 

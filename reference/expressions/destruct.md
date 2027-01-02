@@ -91,11 +91,11 @@ r[destruct.result] destruct yields its input
 |-----------|-------|-----------|
 | `destruct` at a statement head, or a keyed nested pattern | RILL-P001 | No |
 | A pattern mixes positional and keyed elements | RILL-P026 | No |
-| The source kind does not fit the pattern | RILL-R002 | Yes |
-| The pattern and list or tuple lengths differ | RILL-R002 | Yes |
-| A keyed element names a missing key | RILL-R009 | Yes |
-| A typed element fails its type | `#TYPE_MISMATCH` | Yes |
-| An element breaks an existing type lock | RILL-R001 | Yes |
+| The source kind does not fit the pattern | RILL-R002 | No |
+| The pattern and list or tuple lengths differ | RILL-R002 | No |
+| A keyed element names a missing key | RILL-R009 | No |
+| A typed element fails its type | `#TYPE_MISMATCH` | No |
+| An element breaks an existing type lock | RILL-R001 | No |
 
 ## Examples
 

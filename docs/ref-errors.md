@@ -844,7 +844,7 @@ $f.^timeout  # No ^(timeout: ...) set
 
 **Cause:** A dict, ordered, or map key, or a list, tuple or ordered index, does not exist in the value. Index access through [], .at, or list[...] dispatch raises it when the index is outside the valid range.
 
-**Resolution:** Check property name spelling, verify the property exists, or use null-coalescing (??) to provide default. For safe access, use .? operator.
+**Resolution:** Check property name spelling, verify the property exists, or use null-coalescing (??) to provide default. For safe access, test with an existence check such as .?field.
 
 **Example:**
 
@@ -868,7 +868,7 @@ list[1, 2] -> .at(9)  # Only 2 elements (0-1)
 
 **Cause:** Loop or collection operation exceeded configured iteration limit (prevents infinite loops). The output caps of take, batch, window, start_when and stop_when raise the same code.
 
-**Resolution:** Reduce data size, adjust iteration limit via RuntimeOptions, or check for infinite loop conditions. Loops, recursion, iterate and materializing consumers halt fatally and cannot be recovered. Bounded slicing operators (take, batch, window, start_when, stop_when) halt catchably, so guard or ?? can recover.
+**Resolution:** Reduce data size or check for infinite loop conditions. Every operator, function and construct that raises this code halts fatally, including the bounded slicing operators (take, batch, window, start_when, stop_when). guard and retry cannot recover it.
 
 **Example:**
 
@@ -1431,7 +1431,7 @@ dict[a: 1] -> ordered  # Ambiguous field order
 
 **Description:** Non-callable chain, start_when, stop_when arg
 
-**Cause:** The chain() built-in received a value that is neither a function nor a list of functions, or a list element was not a function. The start_when and stop_when built-ins received a predicate that is not callable. The halt is catchable for chain(), start_when, and stop_when.
+**Cause:** The chain() built-in received a value that is neither a function nor a list of functions, or a list element was not a function. The start_when and stop_when built-ins received a predicate that is not callable. The halt is not catchable by guard or retry.
 
 **Resolution:** Pass a single function or a list of functions to chain(), and a function predicate to start_when and stop_when.
 
@@ -1663,7 +1663,7 @@ use<module:remote>  # resolver throws "connection refused"
 
 **Description:** use<> identifier must resolve to string
 
-**Cause:** Variable or computed form of use<> evaluated to a non-string value. The halt is catchable by guard and retry.
+**Cause:** Variable or computed form of use<> evaluated to a non-string value. The halt is not catchable by guard or retry.
 
 **Resolution:** Ensure the variable or expression inside use<> evaluates to a string of the form "scheme:resource".
 
@@ -1681,7 +1681,7 @@ use<$id>  # $id must be a string
 
 **Description:** use<> identifier must contain ':' scheme separator
 
-**Cause:** The dynamic use<> string did not contain a colon separating scheme from resource. The halt is catchable by guard and retry.
+**Cause:** The dynamic use<> string did not contain a colon separating scheme from resource. The halt is not catchable by guard or retry.
 
 **Resolution:** Ensure the string has the format "scheme:resource". Example: "module:greetings".
 
@@ -2160,7 +2160,7 @@ timeout(idle: duration("200ms")) { $app.hang() }
 
 **Description:** Host function broke the host contract
 
-**Cause:** Two causes share the message template, each supplying its own {detail}. First, a host callable has no usable parameter declaration (missing, not an array, or holding a non-object entry) because it was built by hand instead of with callable() or toCallable; the detail reads "has no parameter declaration; build callables with toCallable or callable()" or "declares a malformed parameter at index N; ...". Second, a host function returned a JavaScript value that has no representation in the rill value model, such as undefined, null, a symbol, a bigint, a plain function, a Date, a Set, or a non-plain class instance. The value may have been nested inside a returned array or plain object.
+**Cause:** Two causes share the message template, each supplying its own {detail}. First, a host callable has no usable parameter declaration (missing, not an array, or holding a non-object entry) because it was built by hand instead of with callable() or toCallable; the detail reads "has no parameter declaration; build callables with toCallable or callable()" or "declares a malformed parameter at index N; ...". Second, a host function returned a JavaScript value that has no representation in the rill value model, such as undefined, null, a symbol, a bigint, a plain function, a Date, a Set, or a non-plain class instance. The value may have been nested inside a returned array or plain object. The value a host stream chunk or a host iterator step holds is checked the same way.
 
 **Resolution:** Build every callable with callable() or toCallable, or register it with the { signature, fn } shorthand, so it carries a parameter declaration. For an invalid return value, convert the returned value to a rill-representable shape (primitive, dict, list, tuple, atom, datetime, duration, or callable) before returning it from the host function.
 
@@ -2216,7 +2216,7 @@ $hand_built()  # Built by hand instead of with callable()
 
 **Cause:** The dispatch-boundary filter matched a rule whose access is "deny", or matched a policed extension whose method could not be identified.
 
-**Resolution:** Recover via guard { ... } or a ?? fallback, or grant the method an "access": "allow" rule in the host policy.
+**Resolution:** Recover with guard { ... }, then apply ?? to the guarded result, or grant the method an "access": "allow" rule in the host policy.
 
 **Example:**
 

@@ -57,7 +57,8 @@ stated in `datetime.iso.offset-range`.
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
 | An offset is not a number (`invocation.type`) | RILL-R001 | No |
-| An offset is not whole minutes, is 24 hours or more, or leaves the range (`datetime-calendar.offset-valid`) | `#INVALID_INPUT` | Yes |
+| An offset argument is not whole minutes, is 24 hours or more, or leaves the range (`datetime-calendar.offset-valid`) | `#INVALID_INPUT` | No |
+| A host offset is not whole minutes, is 24 hours or more, or leaves the range (`datetime-calendar.offset-valid`) | `#INVALID_INPUT` | Yes |
 
 ## Examples
 

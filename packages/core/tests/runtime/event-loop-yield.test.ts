@@ -127,13 +127,15 @@ describe('Rill Runtime: event-loop yielding', () => {
     });
 
     it('exhausts a bounded retry limit with a catchable failure when no signal is set', async () => {
-      const result = await run('guard { retry(attempts: 3) { (1 / 0) } }');
+      const result = await run(
+        'guard { retry(attempts: 3) { ("a" -> number) } }'
+      );
       expect(isInvalid(result)).toBe(true);
     });
 
     it('halts retry with an unbounded limit and a catchably-halting body', async () => {
       await expectAbortHalt(() =>
-        run('retry(attempts: 1000000000000) { (1 / 0) }', {
+        run('retry(attempts: 1000000000000) { ("a" -> number) }', {
           signal: AbortSignal.timeout(100),
         })
       );
@@ -242,7 +244,7 @@ describe('Rill Runtime: event-loop yielding', () => {
 
     it('halts a retry inside a timeout block with the total-timeout atom', async () => {
       const result = await run(
-        `guard { timeout(total: duration("150ms")) { retry(attempts: 1000000000000) { (1 / 0) } } }`
+        `guard { timeout(total: duration("150ms")) { retry(attempts: 1000000000000) { ("a" -> number) } } }`
       );
       expect(isInvalid(result)).toBe(true);
       expect(getStatus(result).code).toBe(resolveAtom('RILL_R082'));

@@ -98,8 +98,8 @@ in `:T` and in `:?T`.
 
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
-| The operand does not have the type in `:T` | `#TYPE_MISMATCH` | Yes |
-| A leaf type carries arguments | `#INVALID_INPUT` | Yes |
+| The operand does not have the type in `:T` | `#TYPE_MISMATCH` | No |
+| A leaf type carries arguments | `#INVALID_INPUT` | No |
 | A `[` follows an assertion or a check (`assertion.trailing-bracket`) | RILL-P001 | No |
 
 ## Examples
@@ -131,6 +131,9 @@ dict[a: 1] -> :dict(a: number, b: number = 0)
 ```
 
 ## Notes
+
+When #763 is built, `invalid-value.probe-access` narrows `assertion.check`, which then covers
+valid values only.
 
 When #732 is built, `type-form.leaf-parens` replaces `assertion.leaf-args`.
 

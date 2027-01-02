@@ -272,9 +272,8 @@ Captures a value into a variable:
 `v => $x` binds `v` and passes `v` on unchanged. A capture evaluates nothing: it never converts, calls, or selects. `=> $x:T` asserts, as `-> :T` does. A block before `=>` runs by its own rule, so `{ 5 } => $x` binds 5. Store a function with `fn { 5 } => $x`. See [Code Blocks](topic-closures.md#code-blocks).
 
 ```rill
-guard { "5" => $x:number } => $r
-$r.!code == #TYPE_MISMATCH
-# Result: true
+# Error: #TYPE_MISMATCH
+"5" => $x:number
 ```
 
 ### Capture and Continue
@@ -631,12 +630,11 @@ Extract a portion using Python-style `start:stop:step`. Works on lists, tuples, 
 [1, 2, 3] -> slice<2:1>              # [] (empty when start >= stop)
 ```
 
-A step of 0 halts with `#INVALID_INPUT`, which `guard` catches.
+A step of 0 halts with `#INVALID_INPUT`, which `guard` does not catch.
 
 ```rill
-guard { list[1, 2, 3] -> slice<::0> } => $r
-$r.!code -> string
-# Result: "INVALID_INPUT"
+# Error: #INVALID_INPUT
+list[1, 2, 3] -> slice<::0>
 ```
 
 ---
@@ -666,7 +664,7 @@ $letters[-1]                    # "c"
 $letters[1]                     # "b"
 ```
 
-The index must be an integer. An out-of-range index halts with `RILL-R009` and a non-integer index halts with `#INVALID_INPUT`; both are catchable, and `.at(n) ?? default` supplies a default.
+The index must be an integer. An out-of-range index halts with `RILL-R009` and a non-integer index halts with `#INVALID_INPUT`; `guard` catches neither, and `.at(n) ?? default` supplies a default for an out-of-range index.
 
 ```rill
 ["a", "b", "c"] => $letters
@@ -798,7 +796,7 @@ $result.!message       # string message
 | `$v.!trace` | `list` of trace-frame dicts |
 | `$v.!<other>` | provider-specific raw field; missing keys yield `""` |
 
-Compare with existence probes: `.?` tests presence (returns `bool`). `.!` bare also returns `bool`; field projections (`.!code`, `.!message`, ...) return the projected value's type. See [Error Handling](topic-error-handling.md) for guard and invalid value patterns.
+Use `.!` after `guard` to branch on an invalid result; `.!code` and `.!message` give the reason. Compare with existence probes: `.?field` tests presence (returns `bool`). `.!` bare also returns `bool`; field projections (`.!code`, `.!message`, ...) return the projected value's type. See [Error Handling](topic-error-handling.md) for guard and invalid value patterns.
 
 ---
 
@@ -841,17 +839,6 @@ Method calls evaluate fully before the default operator applies.
 ---
 
 ## Existence Operators
-
-### Presence Probe `.?`
-
-`.?` on a bare value (no field name) returns `true` when the current `$` is a valid (non-halted) value.
-
-```text
-$result.?           # true if $result is valid, false if invalid
-$value -> .?        # bool: present and valid?
-```
-
-Use `.?` after `guard` to branch on success vs. invalid result. The status probe `.!code` retrieves the specific code when `.?` returns false.
 
 ### Field Existence `.?field`
 
@@ -1020,7 +1007,7 @@ The `-> type` operator converts a value to the target type. Same-type conversion
 ⁴ `true` maps to `1`, `false` maps to `0`.
 ⁵ `0` maps to `false`, `1` maps to `true`; all other values halt with `RILL-R036`.
 
-A function, an iterator, or a vector has no `-> string` conversion, and neither has a list, dict, tuple, or ordered that holds one at any depth. Converting one, interpolating one in a string, or joining one with `.join` halts with `RILL-R036`. A datetime or a duration interpolates as its printed form, and `duration -> string` yields that form, but `-> string` on a datetime, or on a collection that holds a datetime or a duration, halts with `RILL-R036`.
+A function, an iterator, or a vector has no `-> string` conversion, and neither has a list, dict, tuple, or ordered that holds one at any depth. Converting one, interpolating one in a string (an `error` message included), or joining one with `.join` halts with `RILL-R036`, which `guard` does not catch. A datetime or a duration interpolates as its printed form, and `duration -> string` yields that form, but `-> string` on a datetime, or on a collection that holds a datetime or a duration, halts with `RILL-R036`.
 
 `-> list(T)`, `-> dict(...)`, `-> ordered(...)`, and `-> tuple(...)` convert every element, field, and position and halt `RILL-R036` or `RILL-R038` naming the part; see the [conversion table](topic-type-system.md#extra-and-missing-dict-fields).
 

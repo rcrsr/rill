@@ -26,6 +26,7 @@
 import type { UseExprNode } from '../../../../types.js';
 import { RillError } from '../../../../types.js';
 import {
+  accessHaltGate,
   fillHostShape,
   RuntimeHaltSignal,
   throwCatchableHostHalt,
@@ -88,7 +89,7 @@ export async function evaluateUseExprCarried(
  * produced the value, so a pipe target can dispatch host values by kind
  * and leave source-module results untouched. A written `:T` is asserted once
  * the resolution has finished and the in-flight mark is cleared, so a
- * mismatch halts at the use site, catchable, and never inside the module.
+ * mismatch halts at the use site, non-catchable, and never inside the module.
  */
 export async function resolveUseExpr(
   s: EvalState,
@@ -138,7 +139,8 @@ async function resolveUseRaw(
     };
     const varValue = await evaluateVariableAsync(s, varNode);
     if (typeof varValue !== 'string') {
-      throwCatchableHostHalt(
+      accessHaltGate(varValue, site);
+      throwFatalHostHalt(
         site,
         ERROR_ATOMS[ERROR_IDS.RILL_R057],
         `use<> identifier must resolve to string, got ${typeof varValue}`
@@ -151,7 +153,8 @@ async function resolveUseRaw(
     // Computed form: evaluate the expression, expect string
     const exprValue = await evaluateExpression(s, identifier.expression);
     if (typeof exprValue !== 'string') {
-      throwCatchableHostHalt(
+      accessHaltGate(exprValue, site);
+      throwFatalHostHalt(
         site,
         ERROR_ATOMS[ERROR_IDS.RILL_R057],
         `use<> identifier must resolve to string, got ${typeof exprValue}`
@@ -352,7 +355,7 @@ function parseSchemeString(
 ): { scheme: string; resource: string } {
   const colonIndex = value.indexOf(':');
   if (colonIndex === -1) {
-    throwCatchableHostHalt(
+    throwFatalHostHalt(
       { ...site, fn: 'parseSchemeString' },
       ERROR_ATOMS[ERROR_IDS.RILL_R058],
       `use<> identifier must contain ':' scheme separator`

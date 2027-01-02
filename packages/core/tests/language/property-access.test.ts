@@ -576,11 +576,11 @@ describe('implicit $ property access bug', () => {
       }
     );
 
-    it('$l[1.5] is catchable via guard and keeps the INVALID_INPUT code', async () => {
-      const result = await run(
-        'list[1, 2, 3] => $l\nguard { $l[1.5] } => $r\n($r.!code == #INVALID_INPUT)'
-      );
-      expect(result).toBe(true);
+    it('escapes guard on $l[1.5] with the INVALID_INPUT code', async () => {
+      await expectHalt(() => run('list[1, 2, 3] => $l\nguard { $l[1.5] }'), {
+        code: 'INVALID_INPUT',
+        messagePattern: 'List index must be an integer, got 1.5',
+      });
     });
 
     rule('selection.negative').it(
@@ -820,4 +820,63 @@ describe('positional index forms', () => {
       expect(await runWithOptions('"abc".at(-1)')).toBe('c');
     }
   );
+});
+
+describe('Names that every host object inherits', () => {
+  const NAMES = [
+    'valueOf',
+    'toString',
+    'constructor',
+    '__proto__',
+    'hasOwnProperty',
+  ];
+  const READS = [
+    '$d.NAME',
+    '($d).NAME',
+    '$d -> .NAME',
+    '$d.NAME()',
+    '"NAME" => $k\n$d.$k',
+    '$d["NAME"]',
+    '"NAME" -> $d',
+  ];
+  const cases = ['dict[a: 1]', 'ordered[a: 1]'].flatMap((receiver) =>
+    NAMES.flatMap((name) =>
+      READS.map((read) => ({
+        receiver,
+        name,
+        read: read.replaceAll('NAME', name),
+      }))
+    )
+  );
+
+  rule('selection.missing').it.each(cases)(
+    'halts on $read of $receiver as a missing key',
+    async ({ receiver, read }) => {
+      await expectHalt(() => run(`${receiver} => $d\n${read}`), {
+        code: 'RILL_R009',
+      });
+    }
+  );
+
+  rule('selection.default').it.each(cases)(
+    'recovers $read of $receiver with the fallback',
+    async ({ receiver, read }) => {
+      expect(await run(`${receiver} => $d\n${read} ?? 5`)).toBe(5);
+    }
+  );
+
+  it.each(NAMES)('answers false to the probe for %s', async (name) => {
+    expect(await run(`dict[a: 1] => $d\n$d.?${name}`)).toBe(false);
+  });
+
+  it.each(NAMES)('reads a stored %s key', async (name) => {
+    expect(await run(`dict["${name}": 2] => $d\n$d.${name}`)).toBe(2);
+  });
+
+  it.each(NAMES)('reports %s on a list as an unknown name', async (name) => {
+    await expectHalt(() => run(`list[1] => $l\n$l.${name}`), {
+      code: 'RILL_R003',
+    });
+    await expectHalt(() => run(`list[1] -> .${name}`), { code: 'RILL_R007' });
+  });
 });

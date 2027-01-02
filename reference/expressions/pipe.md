@@ -116,8 +116,8 @@ chain binds and passes the value on (`capture`). A function target binds its arg
 | A list or dict literal target reads `$` at its top level | RILL-P030 | No |
 | A block or string target does not read the piped value | RILL-P031 | No |
 | A function of no parameters is a target | RILL-R045 | No |
-| A variable target is undefined | RILL-R005 | Yes |
-| A variable target holds no target kind | RILL-R002 | Yes |
+| A variable target is undefined | RILL-R005 | No |
+| A variable target holds no target kind | RILL-R002 | No |
 
 ## Examples
 

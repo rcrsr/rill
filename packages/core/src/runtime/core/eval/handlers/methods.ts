@@ -33,7 +33,12 @@ import { inferStructure } from '../../types/operations.js';
 import { structureToTypeValue } from '../../values.js';
 import type { EvalState } from '../state.js';
 import { appendTraceFrame } from '../../types/status.js';
-import { throwCatchableHostHalt, RuntimeHaltSignal } from '../../types/halt.js';
+import {
+  accessHaltGate,
+  throwFatalHostHalt,
+  RuntimeHaltSignal,
+} from '../../types/halt.js';
+import { isInvalid } from '../../types/status.js';
 import { createTraceFrame, TRACE_KINDS } from '../../types/trace.js';
 import { ERROR_IDS, ERROR_ATOMS } from '../../../../error-registry.js';
 import { getNodeLocation, checkAborted } from '../shared.js';
@@ -104,6 +109,28 @@ async function invokeTypeMethod(
 }
 
 /**
+ * Entry a method dict holds under `name`. A script supplies the name, so only
+ * own properties count: `toString` or `__proto__` must miss like any other
+ * unknown name.
+ */
+function ownMethod(
+  dict: Readonly<Record<string, RillValue>>,
+  name: string
+): RillValue | undefined {
+  return Object.hasOwn(dict, name) ? dict[name] : undefined;
+}
+
+/** Built-in method `name` of the type `typeName`, if that type defines one. */
+export function findTypeMethod(
+  s: EvalState,
+  typeName: string,
+  name: string
+): RillValue | undefined {
+  const dict = s.ctx.typeMethodDicts.get(typeName);
+  return dict === undefined ? undefined : ownMethod(dict, name);
+}
+
+/**
  * Own field a method-call node names on a dict, ordered, or stream receiver, located
  * by locateField. Other receivers carry no own fields.
  */
@@ -129,9 +156,7 @@ export function locateOwnFieldRead(
   if (node.type === 'Invoke') return undefined;
   if (node.hasParens || node.args.length > 0) return undefined;
   if (isCallable(receiver) || isTypeValue(receiver)) return undefined;
-  const typeMethod = s.ctx.typeMethodDicts.get(inferType(receiver))?.[
-    node.name
-  ];
+  const typeMethod = findTypeMethod(s, inferType(receiver), node.name);
   if (typeMethod !== undefined && isApplicationCallable(typeMethod)) {
     return undefined;
   }
@@ -144,6 +169,7 @@ export function locateOwnFieldRead(
 /**
  * Evaluate method call on receiver: value.method(args). `declared` is the type
  * the receiver carries, handed to built-in type methods that gate on it.
+ * An invalid receiver raises the halt it holds before any dispatch.
  */
 export async function evaluateMethod(
   s: EvalState,
@@ -157,7 +183,7 @@ export async function evaluateMethod(
     return evaluateInvoke(s, node, receiver);
   }
   if (isCallable(receiver) && node.name === 'params') {
-    throwCatchableHostHalt(
+    throwFatalHostHalt(
       {
         location: getNodeLocation(s, node),
         sourceId: s.ctx.sourceId,
@@ -169,7 +195,7 @@ export async function evaluateMethod(
     );
   }
   if (isCallable(receiver)) {
-    throwCatchableHostHalt(
+    throwFatalHostHalt(
       {
         location: getNodeLocation(s, node),
         sourceId: s.ctx.sourceId,
@@ -190,9 +216,15 @@ export async function evaluateMethod(
   }
 
   const args = await evaluateArgs(s, node.args);
+  if (isInvalid(receiver)) {
+    accessHaltGate(receiver, {
+      location: getNodeLocation(s, node),
+      sourceId: s.ctx.sourceId,
+      fn: node.name,
+    });
+  }
   const typeName = inferType(receiver);
-  const typeDict = s.ctx.typeMethodDicts.get(typeName);
-  const typeMethod = typeDict?.[node.name];
+  const typeMethod = findTypeMethod(s, typeName, node.name);
   if (typeMethod !== undefined && isApplicationCallable(typeMethod)) {
     const result = await invokeTypeMethod(
       s,
@@ -241,7 +273,12 @@ export async function evaluateMethod(
     }
     const callee = selected.value;
     if (!isCallable(callee)) {
-      return throwCatchableHostHalt(
+      accessHaltGate(callee, {
+        location,
+        sourceId: s.ctx.sourceId,
+        fn: 'evaluateMethod',
+      });
+      return throwFatalHostHalt(
         { location, sourceId: s.ctx.sourceId, fn: 'evaluateMethod' },
         ERROR_ATOMS[ERROR_IDS.RILL_R002],
         `'${node.name}' is not callable`,
@@ -272,12 +309,17 @@ export async function evaluateMethod(
   if (!s.ctx.unvalidatedMethodReceivers.has(node.name)) {
     const supportedTypes: string[] = [];
     for (const [dictType, dict] of s.ctx.typeMethodDicts) {
-      if (dict[node.name] !== undefined) {
+      if (ownMethod(dict, node.name) !== undefined) {
         supportedTypes.push(dictType);
       }
     }
     if (supportedTypes.length > 0) {
-      throwCatchableHostHalt(
+      accessHaltGate(ownField ?? receiver, {
+        location: getNodeLocation(s, node),
+        sourceId: s.ctx.sourceId,
+        fn: 'evaluateMethod',
+      });
+      throwFatalHostHalt(
         {
           location: getNodeLocation(s, node),
           sourceId: s.ctx.sourceId,
@@ -290,7 +332,7 @@ export async function evaluateMethod(
     }
   } else {
     for (const [, dict] of s.ctx.typeMethodDicts) {
-      const fallbackMethod = dict[node.name];
+      const fallbackMethod = ownMethod(dict, node.name);
       if (
         fallbackMethod !== undefined &&
         isApplicationCallable(fallbackMethod)
@@ -306,6 +348,11 @@ export async function evaluateMethod(
       }
     }
   }
+  accessHaltGate(ownField ?? receiver, {
+    location: getNodeLocation(s, node),
+    sourceId: s.ctx.sourceId,
+    fn: 'evaluateMethod',
+  });
   if (ownField === undefined && isComputedFieldReceiver(receiver)) {
     // A dict or ordered receiver with no field of this name at all (not merely a
     // non-callable one) routes through the same dict-field-access halt
@@ -324,7 +371,7 @@ export async function evaluateMethod(
       })
     ).value;
   }
-  return throwCatchableHostHalt(
+  return throwFatalHostHalt(
     {
       location: getNodeLocation(s, node),
       sourceId: s.ctx.sourceId,
@@ -346,7 +393,12 @@ async function evaluateInvoke(
     return invokeStream(s, receiver, getNodeLocation(s, node));
   }
   if (!isCallable(receiver)) {
-    throwCatchableHostHalt(
+    accessHaltGate(receiver, {
+      location: getNodeLocation(s, node),
+      sourceId: s.ctx.sourceId,
+      fn: 'evaluateInvoke',
+    });
+    throwFatalHostHalt(
       {
         location: getNodeLocation(s, node),
         sourceId: s.ctx.sourceId,
@@ -418,7 +470,7 @@ export async function evaluateAnnotationAccess(
   }
 
   if (isTypeValue(value)) {
-    throwCatchableHostHalt(
+    throwFatalHostHalt(
       {
         location,
         sourceId: s.ctx.sourceId,
@@ -431,7 +483,7 @@ export async function evaluateAnnotationAccess(
   }
 
   if (isStream(value)) {
-    throwCatchableHostHalt(
+    throwFatalHostHalt(
       {
         location,
         sourceId: s.ctx.sourceId,
@@ -444,7 +496,12 @@ export async function evaluateAnnotationAccess(
   }
 
   if (!isCallable(value)) {
-    throwCatchableHostHalt(
+    accessHaltGate(value, {
+      location,
+      sourceId: s.ctx.sourceId,
+      fn: 'evaluateAnnotationAccess',
+    });
+    throwFatalHostHalt(
       {
         location,
         sourceId: s.ctx.sourceId,
@@ -460,7 +517,7 @@ export async function evaluateAnnotationAccess(
     ? value.annotations[key]
     : undefined;
   if (annotationValue === undefined) {
-    throwCatchableHostHalt(
+    throwFatalHostHalt(
       {
         location,
         sourceId: s.ctx.sourceId,

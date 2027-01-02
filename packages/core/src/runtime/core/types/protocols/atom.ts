@@ -12,7 +12,7 @@ import type { RillValue } from '../structures.js';
 import type { TypeDefinition } from './types.js';
 import { isAtom } from '../guards.js';
 import { isValidAtomName, resolveAtom, toAtomValue } from '../atom-registry.js';
-import { throwTypeHalt } from '../halt.js';
+import { throwCatchableTypeHalt } from '../halt.js';
 import { requireReceiver } from './shared.js';
 
 // ============================================================
@@ -76,7 +76,7 @@ function serializeAtom(v: RillValue): unknown {
  */
 function deserializeAtom(data: unknown): RillValue {
   if (typeof data !== 'string') {
-    throwTypeHalt(
+    throwCatchableTypeHalt(
       { fn: 'deserialize-atom' },
       'INVALID_INPUT',
       `Cannot deserialize ${typeof data} as atom, expected string`,
@@ -85,7 +85,7 @@ function deserializeAtom(data: unknown): RillValue {
     );
   }
   if (!isValidAtomName(data)) {
-    throwTypeHalt(
+    throwCatchableTypeHalt(
       { fn: 'deserialize-atom' },
       'INVALID_INPUT',
       `Cannot deserialize "${data}" as atom: not a valid atom name`,

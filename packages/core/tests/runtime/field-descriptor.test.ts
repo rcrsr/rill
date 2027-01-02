@@ -164,4 +164,18 @@ describe('buildFieldDescriptor', () => {
       );
     });
   });
+
+  describe('names that every host object inherits', () => {
+    it.each(['toString', 'constructor', '__proto__', 'hasOwnProperty'])(
+      'throws RILL-R003 for %s when the shape has no such field',
+      (fieldName) => {
+        const structType = makeStructuralDictType({
+          name: { type: STRING_TYPE },
+        });
+        expect(() => buildFieldDescriptor(structType, fieldName, LOC)).toThrow(
+          expect.objectContaining({ errorId: 'RILL-R003' }) as RuntimeError
+        );
+      }
+    );
+  });
 });

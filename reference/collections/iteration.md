@@ -7,7 +7,7 @@ issues: [691, 722]
 grammar: []
 errors: [RILL-R001, RILL-R002, RILL-R010, RILL-R044, RILL-R045, TYPE_MISMATCH]
 depends: [scope, pipe, break]
-tests: [collection-operators.test.ts, iterators.test.ts, streams.test.ts, map-iteration.test.ts, sort.test.ts]
+tests: [collection-operators.test.ts, iterators.test.ts, streams.test.ts, map-iteration.test.ts, sort.test.ts, halt-catchability.test.ts]
 ---
 
 # Iteration
@@ -60,6 +60,11 @@ An iterator MUST yield its values in order and stop when it reports done.
 r[iteration.stream] A stream yields its chunks and is consumed
 A stream MUST yield its chunks in arrival order, and iterating it MUST consume it
 (`value.stream`).
+
+r[iteration.chunk-type] Chunks of an undeclared stream share one kind
+An operator or built-in that reads a stream declaring no chunk type MUST halt with `#TYPE_MISMATCH`
+when a chunk's kind differs from an earlier valid chunk's. The halt MUST be catchable, because no
+probe tests a chunk before it arrives.
 
 r[iteration.expansion] An iterator or stream past 10,000 elements halts
 Reading an iterator or a stream, except by `$s()`, MUST halt with RILL-R010 when it would yield a
@@ -124,11 +129,12 @@ A map's entries are stated in `map.iteration`.
 
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
-| The source is not a list, tuple, string, dict, ordered, map, iterator, or stream | RILL-R002 | Yes |
+| The source is not a list, tuple, string, dict, ordered, map, iterator, or stream | RILL-R002 | No |
+| A chunk's kind differs in an undeclared stream (`iteration.chunk-type`) | `#TYPE_MISMATCH` | Yes |
 | An iterator or stream yields more than 10,000 elements | RILL-R010 | No |
 | A list, tuple, string, dict, ordered, or map source holds more than 10,000 elements | RILL-R010 | No |
 | An argument past the operator's last parameter | RILL-R045 | No |
-| The function argument is not callable | `#TYPE_MISMATCH` | Yes |
+| The function argument is not callable | `#TYPE_MISMATCH` | No |
 | The function argument is not callable, once #691 is built (`iteration.function-type`) | RILL-R001 | No |
 | `seq`, `fan`, `filter`, or `sort` calls a function that takes no argument | RILL-R045 | No |
 | `seq`, `fan`, `filter`, or `sort` calls a function that requires a second argument | RILL-R044 | No |

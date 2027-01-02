@@ -124,9 +124,9 @@ A string MUST satisfy `:string`; any other value MUST halt it with `#TYPE_MISMAT
 | A triple-quoted string is unclosed | RILL-L004 | No |
 | A backslash escape is undefined, or `"""` appears inside a triple-quoted interpolation | RILL-L005 | No |
 | An interpolation is empty | RILL-P004 | No |
-| An arithmetic operand is a string, or an ordering operator mixes a string with a non-string | RILL-R002 | Yes |
-| A datetime is converted to string | RILL-R036 | Yes |
-| A non-string is asserted as `:string` | `#TYPE_MISMATCH` | Yes |
+| An arithmetic operand is a string, or an ordering operator mixes a string with a non-string | RILL-R002 | No |
+| A datetime is converted to string | RILL-R036 | No |
+| A non-string is asserted as `:string` | `#TYPE_MISMATCH` | No |
 
 ## Examples
 

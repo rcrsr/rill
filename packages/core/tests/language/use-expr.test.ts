@@ -134,16 +134,18 @@ describe('Rill Language: use<> Expressions', () => {
         }
       );
 
-      rule('use.type').it(
-        'lets guard catch the mismatch as #TYPE_MISMATCH',
-        async () => {
-          const result = await run(
-            'guard { use<host:v>:number } => $r\n$r.!code == #TYPE_MISMATCH',
-            { resolvers: { host: valueResolver('x') } }
-          );
-          expect(result).toBe(true);
-        }
-      );
+      rule('use.type').it('does not let guard catch the mismatch', async () => {
+        await expectHalt(
+          () =>
+            run('guard { use<host:v>:number }', {
+              resolvers: { host: valueResolver('x') },
+            }),
+          {
+            code: 'TYPE_MISMATCH',
+            messagePattern: /expected number, got string/,
+          }
+        );
+      });
 
       rule('use.type').it(
         'returns a source module result that matches the type',
@@ -1261,7 +1263,7 @@ describe('Rill Language: use<> Expressions', () => {
     it('a guard inside the module catches its own halt', async () => {
       const result = await run(
         'use<m:ok>',
-        badModule('guard { "a" -> :number } => $r\n"recovered"')
+        badModule('guard { "a" -> number } => $r\n"recovered"')
       );
       expect(result).toBe('recovered');
     });
@@ -1287,13 +1289,14 @@ describe('Rill Language: use<> Expressions', () => {
       }
     );
 
-    rule('use.resolution-catchable').it(
-      'guard catches RILL-R058 for a missing scheme separator',
+    rule('use.id-value', 'halt.probe-rule').it(
+      'guard does not catch RILL-R058 for a missing scheme separator',
       async () => {
-        const result = await run(
-          '"nocolon" => $id\nguard { use<$id> } => $r\n$r.!code -> .eq(#RILL_R058)'
-        );
-        expect(result).toBe(true);
+        await expectHalt(() => run('"nocolon" => $id\nguard { use<$id> }'), {
+          code: 'RILL_R058',
+          hostErrorId: 'RILL-R058',
+          messagePattern: "must contain ':' scheme separator",
+        });
       }
     );
 
@@ -1311,4 +1314,42 @@ describe('Rill Language: use<> Expressions', () => {
       });
     });
   });
+});
+
+describe('use<> with a non-string identifier', () => {
+  rule('halt.probe-rule').it.each([
+    ['a variable', '42 => $id\nuse<$id>'],
+    ['a computed expression', 'use<(42)>'],
+  ])('lets guard miss RILL-R057 for %s', async (_name, source) => {
+    await expectHalt(() => run(`guard {\n${source}\n}`), {
+      code: 'RILL_R057',
+    });
+  });
+});
+
+describe('a source result without a host parser', () => {
+  rule('use.no-parser', 'use.resolution-catchable').it(
+    'lets guard catch RILL-R061',
+    async () => {
+      const result = await run('guard { use<module:a> } => $r\n"{$r.!code}"', {
+        resolvers: { module: sourceResolver('1') },
+      });
+      expect(result).toBe('#RILL_R061');
+    }
+  );
+});
+
+describe('a host-resolved value past the member cap', () => {
+  rule('use.resolution-catchable', 'use.member-cap').it(
+    'lets guard catch RILL-R090',
+    async () => {
+      const wide = Object.fromEntries(
+        Array.from({ length: 10_001 }, (_, i) => [`k${i}`, []])
+      );
+      const result = await run('guard { use<host:wide> } => $r\n"{$r.!code}"', {
+        resolvers: { host: valueResolver(wide) },
+      });
+      expect(result).toBe('#RILL_R090');
+    }
+  );
 });

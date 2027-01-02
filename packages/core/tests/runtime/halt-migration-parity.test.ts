@@ -40,6 +40,7 @@ import {
   type BaselineJson,
   type BaselineScriptOptions,
 } from './halt-migration-baseline.js';
+import { expectHalt } from '../helpers/halt.js';
 
 // ============================================================
 // REPLAY HELPERS
@@ -560,12 +561,16 @@ describe('halt migration parity', () => {
       expect(result).toBe(true);
     });
 
-    it('recovers bool conversions in a script as #RILL_R036', async () => {
-      for (const source of ['"abc" -> bool', '5 -> bool']) {
-        const result = await runScriptValue(
-          `guard { ${source} } => $r\n($r.!code == #RILL_R036)`
-        );
-        expect(result).toBe(true);
+    it('halts bool conversions in a script as RILL-R036 past guard', async () => {
+      for (const [source, message] of [
+        ['"abc" -> bool', 'cannot convert string to bool'],
+        ['5 -> bool', 'cannot convert number to bool'],
+      ] as const) {
+        await expectHalt(() => runScriptValue(`guard { ${source} }`), {
+          code: 'RILL_R036',
+          hostErrorId: 'RILL-R036',
+          messagePattern: message,
+        });
       }
     });
 

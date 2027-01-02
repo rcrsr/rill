@@ -486,11 +486,11 @@ describe('type value inner', () => {
       expect(await run('dict[a: 1].missing ?? "none"')).toBe('none');
     });
 
-    it('lets guard catch the missing property', async () => {
-      await expectEqual(
-        'string => $t\nguard { $t.missing } => $r\n$r.!code',
-        '#RILL_R003'
-      );
+    it('escapes guard on the missing property', async () => {
+      await expectHalt(() => run('string => $t\nguard { $t.missing }'), {
+        code: 'RILL_R003',
+        messagePattern: 'Type value has no property "missing"',
+      });
     });
   });
 
@@ -783,11 +783,11 @@ describe('type value annotations', () => {
     expect(await run('tuple(number).annotations ?? "none"')).toBe('none');
   });
 
-  tupleIt('reports the missing property code through guard', async () => {
-    await expectEqual(
-      'guard { tuple(number).annotations } => $r\n$r.!code',
-      '#RILL_R003'
-    );
+  tupleIt('escapes guard with the missing property code', async () => {
+    await expectHalt(() => run('guard { tuple(number).annotations }'), {
+      code: 'RILL_R003',
+      messagePattern: 'Type value has no property "annotations"',
+    });
   });
 });
 

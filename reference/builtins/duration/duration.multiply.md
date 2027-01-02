@@ -41,10 +41,10 @@ A factor that is not a number MUST halt with `#TYPE_MISMATCH`.
 
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
-| The factor is below 0 | `#INVALID_INPUT` | Yes |
-| The scaled month count is not an integer | `#INVALID_INPUT` | Yes |
+| The factor is below 0 | `#INVALID_INPUT` | No |
+| The scaled month count is not an integer | `#INVALID_INPUT` | No |
 | A scaled component exceeds 9007199254740991 (`duration.range`) | `#INVALID_INPUT` | Yes |
-| The factor is not a number | `#TYPE_MISMATCH` | Yes |
+| The factor is not a number | `#TYPE_MISMATCH` | No |
 
 ## Examples
 
@@ -54,7 +54,6 @@ list[duration("2h").multiply(3), duration("1h1ms").multiply(0.5), duration("5h")
 ```
 
 ```rill
-guard { duration("1mo").multiply(0.5) } => $r
-$r.!code
-# Result: #INVALID_INPUT
+# Error: duration.multiply() would produce a fractional month value
+duration("1mo").multiply(0.5)
 ```

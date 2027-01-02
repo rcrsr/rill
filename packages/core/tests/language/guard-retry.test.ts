@@ -450,16 +450,19 @@ describe('Guard and retry `on:` filter over the core error set', () => {
     expect(await run('guard { 1 }')).toBe(1);
   });
 
-  it('guard(on: list[#RILL_R002]) catches division by zero', async () => {
-    expect(await run('guard(on: list[#RILL_R002]) { 1 / 0 } ?? 9')).toBe(9);
+  it('guard(on: list[#RILL_R002]) does not catch division by zero', async () => {
+    await expectHalt(() => run('guard(on: list[#RILL_R002]) { 1 / 0 } ?? 9'), {
+      code: 'RILL_R002',
+      messagePattern: 'Division by zero',
+    });
   });
 
   rule('guard.selector').it(
     'guard(on: list[#TIMEOUT]) propagates a non-matching halt',
     async () => {
       await expect(
-        run('guard(on: list[#TIMEOUT]) { 1 / 0 }')
-      ).rejects.toMatchObject({ errorId: 'RILL-R002' });
+        run('guard(on: list[#TIMEOUT]) { "a" -> number }')
+      ).rejects.toMatchObject({ errorId: 'RILL-R038' });
     }
   );
 
@@ -467,8 +470,11 @@ describe('Guard and retry `on:` filter over the core error set', () => {
     expect(await run('guard(on: #TIMEOUT) { 1 }')).toBe(1);
   });
 
-  it('guard(on: #RILL_R002) catches division by zero', async () => {
-    expect(await run('guard(on: #RILL_R002) { 1 / 0 } ?? 9')).toBe(9);
+  it('guard(on: #RILL_R002) does not catch division by zero', async () => {
+    await expectHalt(() => run('guard(on: #RILL_R002) { 1 / 0 } ?? 9'), {
+      code: 'RILL_R002',
+      messagePattern: 'Division by zero',
+    });
   });
 
   it('retry(attempts: 2, on: #TIMEOUT) returns the body value', async () => {
@@ -476,13 +482,13 @@ describe('Guard and retry `on:` filter over the core error set', () => {
   });
 
   rule('guard.selector', 'guard.on-single').it(
-    'guard(on: #RILL_R002) catches a halt carrying that code and passes others',
+    'guard(on: #RILL_R038) catches a halt carrying that code and passes others',
     async () => {
-      expect(await run('guard(on: #RILL_R002) { 1 / 0 } => $r\n$r.!')).toBe(
-        true
-      );
-      await expectHalt(() => run('guard(on: #TIMEOUT) { 1 / 0 }'), {
-        code: 'RILL_R002',
+      expect(
+        await run('guard(on: #RILL_R038) { "a" -> number } => $r\n$r.!')
+      ).toBe(true);
+      await expectHalt(() => run('guard(on: #TIMEOUT) { "a" -> number }'), {
+        code: 'RILL_R038',
       });
     }
   );
@@ -499,7 +505,7 @@ describe('Guard and retry `on:` filter over the core error set', () => {
   rule('guard.on-runtime').it(
     'halts #TYPE_MISMATCH for a computed on atom outside the core set',
     async () => {
-      await expectHalt(() => run('#FOO => $c\nguard(on: $c) { 1 }'), {
+      await expectHalt(() => run('#FOO => $c\nguard { guard(on: $c) { 1 } }'), {
         code: 'TYPE_MISMATCH',
       });
     }
@@ -508,7 +514,7 @@ describe('Guard and retry `on:` filter over the core error set', () => {
   it('accepts a computed on list of core codes', async () => {
     expect(
       await run(
-        'list[#RILL_R002, #AUTH] => $c\nguard(on: $c) { 1 / 0 } => $r\n$r.!'
+        'list[#RILL_R038, #AUTH] => $c\nguard(on: $c) { "a" -> number } => $r\n$r.!'
       )
     ).toBe(true);
   });
@@ -545,9 +551,10 @@ describe('Guard and retry `on:` filter over the core error set', () => {
   });
 
   it('a misspelled code in a comparison halts #TYPE_MISMATCH', async () => {
-    await expectHalt(() => run('guard { 1 / 0 } => $r\n$r.!code == #TIMEUOT'), {
-      code: 'TYPE_MISMATCH',
-    });
+    await expectHalt(
+      () => run('guard { "a" -> number } => $r\n$r.!code == #TIMEUOT'),
+      { code: 'TYPE_MISMATCH' }
+    );
   });
 });
 
@@ -630,10 +637,10 @@ describe('Guard and retry placement, signals, and traces', () => {
     'access and each catch append frames after the earlier ones',
     async () => {
       const first = (await run(
-        'guard { 1 / 0 } => $r\n$r.!trace -> seq({ "{$.kind}:{$.fn}" })'
+        'guard { "a" -> number } => $r\n$r.!trace -> seq({ "{$.kind}:{$.fn}" })'
       )) as string[];
       const second = (await run(
-        'guard { 1 / 0 } => $r\nguard { $r + 1 } => $s\n$s.!trace -> seq({ "{$.kind}:{$.fn}" })'
+        'guard { "a" -> number } => $r\nguard { $r + 1 } => $s\n$s.!trace -> seq({ "{$.kind}:{$.fn}" })'
       )) as string[];
       expect(first.slice(1)).toEqual(['guard-caught:guard']);
       expect(second.slice(0, first.length)).toEqual(first);
@@ -642,6 +649,51 @@ describe('Guard and retry placement, signals, and traces', () => {
         'guard-caught',
       ]);
       expect(second[second.length - 1]).toBe('guard-caught:guard');
+    }
+  );
+});
+
+describe('Guard and arithmetic or control-flow halts', () => {
+  it('catches an arithmetic result past the number range', async () => {
+    const result = await run('guard { $big * 2 }', {
+      variables: { big: Number.MAX_VALUE },
+    });
+    expect(getStatus(result).code).toBe(resolveAtom('INVALID_INPUT'));
+  });
+
+  it.each([
+    ['1 / 0', 'Division by zero'],
+    ['1 % 0', 'Modulo by zero'],
+    ['1 + "a"', 'Arithmetic requires number'],
+    ['"a" + 1', 'Arithmetic requires number'],
+    ['-"a"', 'Arithmetic requires number'],
+    ['--"a"', 'Arithmetic requires number'],
+    ['!1', 'requires boolean operand'],
+    ['1 || true', 'requires boolean operand'],
+    ['false || 1', 'requires boolean operand'],
+    ['1 && true', 'requires boolean operand'],
+    ['true && 1', 'requires boolean operand'],
+    ['true > false', 'Cannot compare'],
+    ['1 ? 2 ! 3', 'must be boolean'],
+    ['1 -> ? 2 ! 3', 'requires boolean'],
+    ['0 -> while (1) do { $ }', 'While loop condition must be boolean'],
+    ['true -> while ($) do { 1 }', 'While loop condition must be boolean'],
+    ['0 -> do { $ } while (1)', 'Do-while condition must be boolean'],
+    ['assert 1', 'assert requires boolean condition'],
+    ['1 -> error', 'error statement requires string message'],
+  ])('lets the halt from %s escape', async (source, message) => {
+    await expectHalt(() => run(`guard { ${source} }`), {
+      code: 'RILL_R002',
+      messagePattern: message,
+    });
+  });
+
+  it.each(['false ? 1', 'assert true'])(
+    'lets the unbound $ halt from %s escape',
+    async (source) => {
+      await expectHalt(() => run(`guard { ${source} }`), {
+        code: 'RILL_R005',
+      });
     }
   );
 });

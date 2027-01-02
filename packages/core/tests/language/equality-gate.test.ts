@@ -54,11 +54,10 @@ describe('Rill Language: equality gate', () => {
     }
   );
 
-  it('lets guard recover a mismatched equality', async () => {
-    const result = await run(
-      'guard { 1 == "1" } => $r\n$r.!code == #TYPE_MISMATCH'
-    );
-    expect(result).toBe(true);
+  it('escapes guard on a mismatched equality', async () => {
+    await expectHalt(() => run('guard { 1 == "1" }'), {
+      code: 'TYPE_MISMATCH',
+    });
   });
 
   rule('equality.no-overlap', 'structural-typing.overlap-list').it(

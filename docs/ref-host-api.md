@@ -761,7 +761,7 @@ type CallableFn = (
 | `ctx` | `RuntimeContext` | Runtime context for the current execution. Provides access to variables, abort signal, and callbacks |
 | `location` | `SourceLocation \| undefined` | Source location of the call site. Present when the call originates from a rill script; undefined in programmatic calls |
 
-**Returns:** `RillValue` or `Promise<RillValue>`. `RillStream` is a valid `RillValue` return. Use `createRillStream` to build a stream from an `AsyncIterable`. See [Stream Helpers](#stream-helpers) for construction details. A return value that is not a `RillValue`—including one nested inside a returned array or plain object—halts at the call boundary with `RILL-R085`. A returned non-finite number (`NaN`, `Infinity`, `-Infinity`) halts catchably with `#INVALID_INPUT` instead. See [Return Values](integration-host.md#return-values) for the full contract.
+**Returns:** `RillValue` or `Promise<RillValue>`. `RillStream` is a valid `RillValue` return. Use `createRillStream` to build a stream from an `AsyncIterable`. See [Stream Helpers](#stream-helpers) for construction details. A return value that is not a `RillValue`—including one nested inside a returned array or plain object—halts at the call boundary with `RILL-R085`. The same holds for a stream chunk and an iterator step value, at any depth: each halts with `RILL-R085`, which `guard` does not catch. A returned non-finite number (`NaN`, `Infinity`, `-Infinity`) halts catchably with `#INVALID_INPUT` instead. See [Return Values](integration-host.md#return-values) for the full contract.
 
 **Migration note:** The `args` parameter changed from `RillValue[]` (positional) to `Record<string, RillValue>` (named). Replace `args[0]` with `args.paramName` for each parameter. Every callable is marshaled, including those created via `callable()`. `callable(fn)` declares no parameters, so calling it with arguments halts with `RILL-R045`; property-style `callable(fn, true)` reads the collection it was selected from at `args.self`, not `args[0]`. Use `toCallable` with declared `params` or a `signature` for callables that take arguments.
 
@@ -930,7 +930,7 @@ Builds a `RillStream` from an `AsyncIterable` of chunk values and a resolution c
 
 | Parameter | Type | Description |
 |-----------|------|-------------|
-| `chunks` | `AsyncIterable<RillValue>` | Async source of chunk values. Each yielded value is one stream step |
+| `chunks` | `AsyncIterable<RillValue>` | Async source of chunk values. Each yielded value is one stream step. A `null`, `undefined`, or plain function chunk halts `RILL-R085`, which `guard` does not catch |
 | `resolve` | `() => Promise<RillValue>` | Called once when all chunks are consumed. Returns the final resolved value |
 | `dispose` | `() => void` | Optional cleanup function. Runs exactly once when consumption ends — see Stream disposal below |
 | `chunkType` | `TypeStructure` | Optional structural type descriptor for chunk values |
@@ -1294,7 +1294,7 @@ interface ResolvedPolicy {
 |-------|-------------|
 | `RILL-R086` | A `"*"` rule declares `in` or `out` transforms |
 | `RILL-R087` | A transform reference cannot be resolved to a mounted callable |
-| `RILL-R088` | A call is denied by policy (catchable with `guard` or `??`) |
+| `RILL-R088` | A call is denied by policy (catchable; recover with `guard`, then `??` on the result) |
 | `RILL-R089` | A policy transform re-enters itself |
 | `RILL-R090` | An extension value exceeds the branding budget at `use<>` resolution (catchable; the halt means no value binds) |
 
@@ -1351,7 +1351,7 @@ Three helpers on `RuntimeContext` support error-aware extension functions.
 invalidate(error: unknown, meta: InvalidateMeta): RillValue
 ```
 
-Wraps a JavaScript error as an invalid rill value the script can test with `.?` and `.!`. `meta.code` must belong to the core error set (every built-in atom except `ok`). Any other code throws `RILL-R084` at the call; carry domain detail in `raw`.
+Wraps a JavaScript error as an invalid rill value the script can test with `.!`, reading `.!code` and `.!message` for the reason. `meta.code` must belong to the core error set (every built-in atom except `ok`). Any other code throws `RILL-R084` at the call; carry domain detail in `raw`.
 
 | Parameter | Type | Description |
 |-----------|------|-------------|

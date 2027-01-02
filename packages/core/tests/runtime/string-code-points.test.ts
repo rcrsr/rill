@@ -249,8 +249,11 @@ describe('.repeat and .pad_* argument validation', () => {
       });
     });
 
-    it(`guard recovers ${src}`, async () => {
-      expect(await run(`guard { ${src} } => $r\n$r.!`)).toBe(true);
+    it(`halts past guard for ${src}`, async () => {
+      await expectHalt(() => run(`guard { ${src} }`), {
+        code: 'INVALID_INPUT',
+        messagePattern: message,
+      });
     });
   }
 

@@ -77,10 +77,10 @@ a collection type, such as `list(string)`, MUST halt with RILL-R036.
 
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
-| Assertion value is not a stream of the asserted type | `#TYPE_MISMATCH` | Yes |
-| Pipe of a stream into a collection type | RILL-R036 | Yes |
+| Assertion value is not a stream of the asserted type | `#TYPE_MISMATCH` | No |
+| Pipe of a stream into a collection type | RILL-R036 | No |
 | Outer on a type that takes none | RILL-P006 | No |
-| A second or a named argument (`stream.one-argument`) | `#INVALID_INPUT` | Yes |
+| A second or a named argument (`stream.one-argument`) | `#INVALID_INPUT` | No |
 
 ## Examples
 

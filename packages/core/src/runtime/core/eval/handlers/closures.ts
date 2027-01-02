@@ -3,6 +3,7 @@
  * @internal
  */
 
+import { releaseStreamAfterHalt } from '../../types/constructors.js';
 import type {
   SourceLocation,
   SourceSpan,
@@ -37,7 +38,11 @@ import type {
 } from '../../types/structures.js';
 import { inferType } from '../../types/registrations.js';
 import { isStream } from '../../types/guards.js';
-import { structureMatches, formatStructure } from '../../types/operations.js';
+import {
+  structureMatches,
+  formatStructure,
+  gateTypeMismatch,
+} from '../../types/operations.js';
 import { isInternalFn, notifyActivity } from '../../activity.js';
 import { rejectHeldEntries } from '../../types/held-block.js';
 import { ControlSignal, YieldSignal } from '../../signals.js';
@@ -772,12 +777,14 @@ export function evaluateYield(
     if (!structureMatches(value, s.activeStreamChunkType)) {
       const expected = formatStructure(s.activeStreamChunkType);
       const actual = inferType(value);
+      const site = {
+        location,
+        sourceId: s.ctx.sourceId,
+        fn: 'yield',
+      };
+      gateTypeMismatch(value, s.activeStreamChunkType, site);
       throwTypeHalt(
-        {
-          location,
-          sourceId: s.ctx.sourceId,
-          fn: 'yield',
-        },
+        site,
         'TYPE_MISMATCH',
         `Yielded value type mismatch: expected ${expected}, got ${actual}`,
         'runtime',
@@ -797,8 +804,10 @@ export function evaluateYield(
         if (!structureMatches(value, streamCtx.chunkType)) {
           const expected = formatStructure(streamCtx.chunkType);
           const actual = inferType(value);
+          const site = { location, sourceId: s.ctx.sourceId, fn: 'yield' };
+          gateTypeMismatch(value, streamCtx.chunkType, site);
           throwTypeHalt(
-            { location, sourceId: s.ctx.sourceId, fn: 'yield' },
+            site,
             'TYPE_MISMATCH',
             `Yielded value type mismatch: expected ${expected}, got ${actual}`,
             'runtime',
@@ -968,8 +977,28 @@ async function invokeRegularScriptCallable(
   }
 }
 
-/** Drain stream and return its resolution value. */
+/**
+ * Drain stream and return its resolution value. A halt while draining or
+ * resolving releases the stream, as the collection operators do.
+ */
 export async function invokeStream(
+  s: EvalState,
+  stream: RillStream,
+  callLocation?: SourceLocation
+): Promise<RillValue> {
+  try {
+    return await drainStream(s, stream, callLocation);
+  } catch (e) {
+    // The dispose hook runs once however often it is called.
+    releaseStreamAfterHalt(stream, {
+      sourceId: s.ctx.sourceId,
+      fn: 'invokeStream',
+    });
+    throw e;
+  }
+}
+
+async function drainStream(
   s: EvalState,
   stream: RillStream,
   callLocation?: SourceLocation

@@ -3,7 +3,7 @@
 import type { RillValue } from './structures.js';
 import type { RillFunction } from '../callable.js';
 import { RuntimeError } from '../../../types.js';
-import { throwTypeHalt } from './halt.js';
+import { throwCatchableTypeHalt } from './halt.js';
 import { isRillTypeName, type RillTypeName } from '../../../value-types.js';
 import {
   initFormatNested,
@@ -88,13 +88,17 @@ export function inferTypeName(value: RillValue): RillTypeName {
 
 /** Format a value as a human-readable string. */
 export function formatValue(value: RillValue): string {
-  return dispatchByIdentity(
+  const formatted = dispatchByIdentity<string | null>(
     value,
     (reg) => reg.protocol.format(value),
-    // A raw JS function stringifies to its source text; render an opaque label.
-    // oxlint-disable-next-line typescript/no-base-to-string -- every non-function RillValue that reaches this fallback is a primitive or has a registered protocol
-    typeof value === 'function' ? '[host function]' : String(value)
+    null
   );
+  if (formatted !== null) return formatted;
+  // Coerced only here: `String()` on a dict holding a `toString` key throws.
+  // A raw JS function stringifies to its source text; render an opaque label.
+  if (typeof value === 'function') return '[host function]';
+  // oxlint-disable-next-line typescript/no-base-to-string -- every non-function RillValue that reaches this fallback is a primitive or has a registered protocol
+  return String(value);
 }
 initFormatNested(formatValue);
 
@@ -170,7 +174,7 @@ export function serializeValue(value: RillValue): unknown {
 /** Deserialize raw data into a Rill value by type name. */
 export function deserializeValue(data: unknown, typeName: string): RillValue {
   if (data === null || data === undefined) {
-    throwTypeHalt(
+    throwCatchableTypeHalt(
       { fn: 'deserialize' },
       'INVALID_INPUT',
       `Cannot deserialize null as ${typeName}`,
@@ -185,7 +189,7 @@ export function deserializeValue(data: unknown, typeName: string): RillValue {
       return data as RillValue;
     }
   }
-  return throwTypeHalt(
+  return throwCatchableTypeHalt(
     { fn: 'deserialize' },
     'INVALID_INPUT',
     `Cannot deserialize as ${typeName}`,

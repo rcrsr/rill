@@ -48,7 +48,7 @@ The printed form of a datetime, which always carries milliseconds, is stated in 
 
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
-| The offset's magnitude is 24 hours or more | `#INVALID_INPUT` | Yes |
+| The offset's magnitude is 24 hours or more | `#INVALID_INPUT` | No |
 | The offset is not a number (`invocation.type`) | RILL-R001 | No |
 
 ## Examples
@@ -59,7 +59,6 @@ list[datetime("2026-03-13T08:09:10.123Z") -> .iso, datetime("2026-03-13T08:09:10
 ```
 
 ```rill
-guard { datetime("2026-03-13") -> .iso(24) } => $r
-$r.!code
-# Result: #INVALID_INPUT
+# Error: Invalid timezone offset: 24 hours
+datetime("2026-03-13") -> .iso(24)
 ```

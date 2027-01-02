@@ -3,7 +3,7 @@ id: halt
 title: Halts
 status: normative
 since: 0.24.0
-issues: [681, 743]
+issues: [743]
 depends: [notation]
 tests: [error.test.ts, guard-retry.test.ts, access-halt.test.ts, halt-catchability.test.ts]
 ---
@@ -40,23 +40,26 @@ let non-catchable halts propagate unchanged.
 r[halt.non-catchable] Some halts are never caught
 These halts MUST be non-catchable: a halt raised by `error`, a failed `assert`, a parameter type
 mismatch at a call, a call whose argument count does not match (RILL-R044 for a missing
-argument, RILL-R045 for an excess one), a call made after the runtime is disposed, and a fatal
-limit halt.
+argument, RILL-R045 for an excess one), a call made after the runtime is disposed, the `#DISPOSED`
+halt the runtime raises once the host aborts the run through its abort signal, the auto-exception
+halt for a statement result that matches a host `autoExceptions` pattern, a resource that uses itself
+(RILL-R055), and a fatal limit halt. A halt raised while a source module runs is also never caught at
+the use site, as `use.module-halt` states.
 
-r[halt.probe-rule] A halt a probe could have ruled out is not catchable {pending #681}
+r[halt.probe-rule] A halt a probe could have ruled out is not catchable
 A halt MUST be non-catchable when a probe, a comparison, or the source text could have ruled it
 out before the operation ran. This covers a type error, an undefined name, a method the receiver's
 kind lacks, a binding or arity error, a broken type lock, a missing field or index, and a
 malformed type form.
 
-r[halt.limit-fatal] A step, depth, or in-flight limit halt is not catchable {pending #681}
+r[halt.limit-fatal] A step, depth, or in-flight limit halt is not catchable
 A RILL-R010 halt MUST be non-catchable under every operator, function, and construct.
 
-r[halt.host-contract] A host contract violation is not catchable {pending #681}
-A halt that reports a host breaking its contract MUST be non-catchable: RILL-R074, RILL-R084, and
-RILL-R085.
+r[halt.host-contract] A host contract violation is not catchable
+RILL-R074, RILL-R084, and RILL-R085 report a host breaking its contract. Each MUST be
+non-catchable.
 
-r[halt.world-failure] Recovery catches what no probe rules out {pending #681}
+r[halt.world-failure] Recovery catches what no probe rules out
 Every other halt MUST be catchable: an invalid value a host function returns, a resolver that is
 missing or fails, a time bound, a value past its range, and a
 content failure that no probe can test, such as an invalid pattern (`regex.invalid`) or a value JSON does not carry (`json.unsupported`).

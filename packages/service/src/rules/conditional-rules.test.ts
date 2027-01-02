@@ -210,8 +210,13 @@ describe('PRESENCE_OVER_NULL_GUARD', () => {
 });
 
 describe('GUARD_OVER_TRY_CATCH', () => {
-  it('fires when the condition inspects a .! status probe', () => {
-    const source = '$x.! ? "err" ! "ok"\n';
+  it.each([
+    '($x.!code == #TIMEOUT) ? "err" ! "ok"\n',
+    '(#ok != $x.!code) ? "err" ! "ok"\n',
+    '$x.!code.eq(#TIMEOUT) ? "err" ! "ok"\n',
+    '($x.!code -> .ne(#ok)) ? "err" ! "ok"\n',
+    '(($x.!code) == #TIMEOUT && $y) ? "err" ! "ok"\n',
+  ])('fires when the condition compares .!code: %j', (source) => {
     const parsed = toParseResult(source);
 
     const result = runRules(parsed, source, makeConfig(), [guardOverTryCatch]);
@@ -221,13 +226,16 @@ describe('GUARD_OVER_TRY_CATCH', () => {
       code: 'GUARD_OVER_TRY_CATCH',
       severity: 'info',
       message:
-        'Branching on .! is manual try/catch. Wrap the fallible call in guard(on: #X) { ... }.',
+        'Branching on .!code is manual try/catch. Wrap the fallible call in guard(on: #X) { ... }.',
       fix: null,
     });
   });
 
-  it('does not fire on a conditional without a status probe', () => {
-    const source = '($x > 0) ? "pos" ! "nonpos"\n';
+  it.each([
+    '($x > 0) ? "pos" ! "nonpos"\n',
+    '$x.! ? "err" ! "ok"\n',
+    '$x.!message.empty ? "ok" ! "err"\n',
+  ])('does not fire without a .!code comparison: %j', (source) => {
     const parsed = toParseResult(source);
 
     const result = runRules(parsed, source, makeConfig(), [guardOverTryCatch]);

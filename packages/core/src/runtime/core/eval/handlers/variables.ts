@@ -26,8 +26,9 @@
  * - field-access.ts: variable-key field access and dictSelectorKey
  *
  * Error Handling:
- * - Undefined variables halt with a catchable RuntimeHaltSignal (RILL-R005)
- * - Type mismatches halt with a catchable RuntimeHaltSignal (RILL-R002)
+ * - Undefined variables halt with a non-catchable RuntimeHaltSignal (RILL-R005)
+ * - Type mismatches on capture halt with a non-catchable RuntimeHaltSignal
+ *   (RILL-R001)
  *
  * @internal
  */
@@ -47,6 +48,7 @@ import { declarationOf, pipeDeclaredOf } from '../../types/declared.js';
 import { inferType } from '../../types/registrations.js';
 import {
   formatStructure,
+  gateTypeMismatch,
   inferLockType,
   structureMatches,
 } from '../../types/operations.js';
@@ -60,8 +62,8 @@ import { isCallable, isPropertyCallable } from '../../callable.js';
 import { isVacant, isInvalid, getStatus } from '../../types/status.js';
 import { atomName } from '../../types/atom-registry.js';
 import {
+  accessHaltGate,
   RuntimeHaltSignal,
-  throwCatchableHostHalt,
   throwFatalHostHalt,
 } from '../../types/halt.js';
 import type { TypeHaltSite } from '../../types/halt.js';
@@ -77,6 +79,7 @@ import {
   evaluateAnnotationAccess,
   invokeCallable,
 } from './closures.js';
+import { findTypeMethod } from './methods.js';
 import type { FieldKey } from './field-access.js';
 import { resolveTypeRef, assertTypeRefCarried } from './types.js';
 import {
@@ -116,8 +119,13 @@ export function setVariable(
   const explicit = declarationOf(explicitType);
   if (explicit !== undefined) {
     if (!structureMatches(value, explicit)) {
+      gateTypeMismatch(value, explicit, {
+        location,
+        sourceId: s.ctx.sourceId,
+        fn: 'setVariable',
+      });
       const expectedLabel = formatStructure(explicit);
-      throwCatchableHostHalt(
+      throwFatalHostHalt(
         { location, sourceId: s.ctx.sourceId, fn: 'setVariable' },
         ERROR_ATOMS[ERROR_IDS.RILL_R001],
         `Type mismatch: cannot assign ${valueType} to $${name}:${expectedLabel}`,
@@ -137,7 +145,7 @@ export function setVariable(
     s.ctx.parent &&
     hasVariable(s.ctx.parent, name)
   ) {
-    throwCatchableHostHalt(
+    throwFatalHostHalt(
       { location, sourceId: s.ctx.sourceId, fn: 'setVariable' },
       ERROR_ATOMS[ERROR_IDS.RILL_R001],
       `Cannot reassign outer variable $${name} from child scope`,
@@ -154,8 +162,13 @@ export function setVariable(
       const alreadyStored =
         s.ctx.variables.has(name) && s.ctx.variables.get(name) === value;
       if (!alreadyStored && !structureMatches(value, lockedType)) {
+        gateTypeMismatch(value, lockedType, {
+          location,
+          sourceId: s.ctx.sourceId,
+          fn: 'setVariable',
+        });
         const expectedLabel = formatStructure(lockedType);
-        throwCatchableHostHalt(
+        throwFatalHostHalt(
           { location, sourceId: s.ctx.sourceId, fn: 'setVariable' },
           ERROR_ATOMS[ERROR_IDS.RILL_R001],
           `Type mismatch: cannot assign ${valueType} to $${name} (locked as ${expectedLabel})`,
@@ -167,7 +180,12 @@ export function setVariable(
         );
       }
     } else if (lockedType !== valueType) {
-      throwCatchableHostHalt(
+      accessHaltGate(value, {
+        location,
+        sourceId: s.ctx.sourceId,
+        fn: 'setVariable',
+      });
+      throwFatalHostHalt(
         { location, sourceId: s.ctx.sourceId, fn: 'setVariable' },
         ERROR_ATOMS[ERROR_IDS.RILL_R001],
         `Type mismatch: cannot assign ${valueType} to $${name} (locked as ${lockedType})`,
@@ -207,7 +225,7 @@ export function evaluateVariable(s: EvalState, node: VariableNode): RillValue {
   // Handle pipe variable ($)
   if (node.isPipeVar && (node.name === null || node.name === '')) {
     if (s.ctx.pipeValue === null) {
-      throwCatchableHostHalt(
+      throwFatalHostHalt(
         {
           location: getNodeLocation(s, node),
           sourceId: s.ctx.sourceId,
@@ -225,7 +243,7 @@ export function evaluateVariable(s: EvalState, node: VariableNode): RillValue {
   if (node.name !== null && node.name !== '') {
     const result = getVariable(s.ctx, node.name);
     if (result === undefined) {
-      throwCatchableHostHalt(
+      throwFatalHostHalt(
         {
           location: getNodeLocation(s, node),
           sourceId: s.ctx.sourceId,
@@ -240,7 +258,7 @@ export function evaluateVariable(s: EvalState, node: VariableNode): RillValue {
   }
 
   // Should not reach here - all variable nodes have either isPipeVar or name
-  return throwCatchableHostHalt(
+  return throwFatalHostHalt(
     {
       location: getNodeLocation(s, node),
       sourceId: s.ctx.sourceId,
@@ -350,6 +368,7 @@ export function selectByBracketKey(
   receiverDeclared: TypeStructure | undefined,
   allowMissing: boolean
 ): Carried {
+  accessHaltGate(receiver, site);
   const key = bracketKey(receiver, indexValue, site, receiverDeclared);
   const located = locateOrRecover(receiver, key, allowMissing, (miss) =>
     throwBracketMiss(receiver, key, miss, site)
@@ -388,15 +407,6 @@ export async function evaluateExistenceCheck(
     );
     return structureMatches(fieldValue, resolved.structure);
   };
-
-  // Bare `.?` probe: no field/key follows, so the check is against the
-  // receiver itself (the accumulated access-chain result) rather than a
-  // field on it. Returns whether the receiver is a valid value (and, when
-  // type-qualified, whether it also matches that type).
-  if (finalAccess === null) {
-    if (value === null || isInvalid(value)) return false;
-    return await matchesType(value);
-  }
 
   // `.?^key` reports whether a callable stores the annotation. Non-callables
   // (streams, type values, invalid values) carry none, so the answer is
@@ -443,7 +453,7 @@ export async function evaluateExistenceCheck(
         ? (s.ctx.pipeValue ?? undefined)
         : getVariable(s.ctx, finalAccess.variableName);
     if (keyValue === undefined) {
-      throwCatchableHostHalt(
+      throwFatalHostHalt(
         site,
         ERROR_ATOMS[ERROR_IDS.RILL_R005],
         `Variable '${finalAccess.variableName ?? '$'}' is undefined`
@@ -512,7 +522,7 @@ export async function evaluateVariableCarried(
   if (node.isPipeVar && (node.name === null || node.name === '')) {
     // Pipe variable ($)
     if (s.ctx.pipeValue === null) {
-      throwCatchableHostHalt(
+      throwFatalHostHalt(
         {
           location: getNodeLocation(s, node),
           sourceId: s.ctx.sourceId,
@@ -530,7 +540,7 @@ export async function evaluateVariableCarried(
     const owner = findVariableScope(s.ctx, node.name);
     const result = owner?.variables.get(node.name);
     if (owner === undefined || result === undefined) {
-      throwCatchableHostHalt(
+      throwFatalHostHalt(
         {
           location: getNodeLocation(s, node),
           sourceId: s.ctx.sourceId,
@@ -544,7 +554,7 @@ export async function evaluateVariableCarried(
     value = result;
     declared = scopeVariableDeclared(owner, node.name);
   } else {
-    throwCatchableHostHalt(
+    throwFatalHostHalt(
       {
         location: getNodeLocation(s, node),
         sourceId: s.ctx.sourceId,
@@ -564,40 +574,34 @@ export async function evaluateVariableCarried(
       node.defaultValue !== null &&
       !node.existenceCheck &&
       step === node.accessChain.length - 1;
-    // An intermediate step's LHS short-circuits to the default only when
-    // it is null or carries an invalid status — a structurally empty but
-    // valid value (empty list, empty dict, empty string) must still flow
-    // into the next access step (e.g. `.empty`) rather than trigger the
-    // default early. Only the final result's vacancy (empty OR invalid)
-    // triggers `??`, handled after the loop.
-    if (value === null || isInvalid(value)) {
-      // Use default value if available
+    // A null intermediate value short-circuits to the default. An invalid one
+    // raises the halt it holds, default or not: reading through it is access,
+    // not a miss. A structurally empty but valid value (empty list, empty
+    // dict, empty string) flows into the next step (e.g. `.empty`).
+    if (value === null) {
       if (node.defaultValue) {
         return {
           value: await evaluateBody(s, node.defaultValue),
           declared: undefined,
         };
       }
-      if (value === null) {
-        throwCatchableHostHalt(
-          {
-            location: getNodeLocation(s, node),
-            sourceId: s.ctx.sourceId,
-            fn: 'evaluateVariableAsync',
-          },
-          ERROR_ATOMS[ERROR_IDS.RILL_R009],
-          `Cannot access property on null`
-        );
-      }
-      // Invalid (non-null) value with no default: route through the
-      // access-halt gate so the halt carries an `access` trace frame.
-      value = accessHaltGateFast(
+      throwFatalHostHalt(
+        {
+          location: getNodeLocation(s, node),
+          sourceId: s.ctx.sourceId,
+          fn: 'evaluateVariableAsync',
+        },
+        ERROR_ATOMS[ERROR_IDS.RILL_R009],
+        `Cannot access property on null`
+      );
+    }
+    if (isInvalid(value)) {
+      accessHaltGateFast(
         value,
         '.',
         () => getNodeLocation(s, node),
         s.ctx.sourceId
       );
-      declared = undefined;
     }
 
     // A pipe target leaves a held block at the end of its chain unrun; the
@@ -641,7 +645,7 @@ export async function evaluateVariableCarried(
         if (recoverable) {
           value = null;
         } else {
-          throwCatchableHostHalt(
+          throwFatalHostHalt(
             {
               location: getNodeLocation(s, node),
               sourceId: s.ctx.sourceId,
@@ -652,9 +656,7 @@ export async function evaluateVariableCarried(
             { field }
           );
         }
-      } else if (
-        s.ctx.typeMethodDicts.get(inferType(value))?.[field] !== undefined
-      ) {
+      } else if (findTypeMethod(s, inferType(value), field) !== undefined) {
         // Field is a built-in method - invoke it
         // Create a synthetic MethodCallNode with no args and call evaluateMethod
         const methodNode: MethodCallNode = {

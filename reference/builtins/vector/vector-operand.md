@@ -37,17 +37,16 @@ script.
 
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
-| The argument is not a vector | `#TYPE_MISMATCH` | Yes |
-| The argument has a different number of components | `#INVALID_INPUT` | Yes |
+| The argument is not a vector | `#TYPE_MISMATCH` | No |
+| The argument has a different number of components | `#INVALID_INPUT` | No |
 | A host value holds a vector with no components (`vector-operand.non-empty`) | RILL-R074 | No |
 
 ## Examples
 
 ```rill
+# Error: expected vector, got list
 use<ext:app> => $app
-guard { $app.embed("a").dot(list[1, 2, 3]) } => $r
-$r.!code
-# Result: #TYPE_MISMATCH
+$app.embed("a").dot(list[1, 2, 3])
 ```
 
 ## Notes

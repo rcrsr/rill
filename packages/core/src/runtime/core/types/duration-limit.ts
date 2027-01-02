@@ -9,7 +9,8 @@
 import type { RillDuration } from './structures.js';
 import {
   throwCatchableHostHalt,
-  throwTypeHalt,
+  throwCatchableTypeHalt,
+  throwFatalHostHalt,
   type TypeHaltSite,
 } from './halt.js';
 import { isDurationInRange, parseDurationText } from './duration-units.js';
@@ -24,7 +25,7 @@ export function requireFixedDuration(
   site: TypeHaltSite
 ): number {
   if (value.months !== 0) {
-    throwCatchableHostHalt(
+    throwFatalHostHalt(
       site,
       'INVALID_INPUT',
       `${optionName}: duration with a months part has no fixed length; use a duration without months or years`
@@ -46,7 +47,7 @@ export function requireTimerDelay(
   site: TypeHaltSite
 ): number {
   if (ms > MAX_TIMER_DELAY_MS) {
-    throwCatchableHostHalt(
+    throwFatalHostHalt(
       site,
       'INVALID_INPUT',
       `${optionName}: ${ms} ms exceeds the timer ceiling of ${MAX_TIMER_DELAY_MS} ms`
@@ -85,7 +86,7 @@ export function durationFromText(
 ): RillDuration {
   const parsed = parseDurationText(text);
   if (parsed === undefined) {
-    throwTypeHalt(
+    throwCatchableTypeHalt(
       site,
       'INVALID_INPUT',
       `duration() cannot parse "${text}"`,

@@ -7,7 +7,7 @@ issues: []
 grammar: [bool]
 errors: [RILL-R002, RILL-R036, TYPE_MISMATCH]
 depends: [notation, halt, type-value]
-tests: [boolean.test.ts, literals.test.ts, conditionals.test.ts, type-assertions.test.ts]
+tests: [boolean.test.ts, literals.test.ts, conditionals.test.ts, type-assertions.test.ts, invalid-value-bool.test.ts]
 ---
 
 # Booleans
@@ -44,10 +44,12 @@ r[bool.unordered] Bools have no order
 Equality against a non-bool value follows `equality.no-overlap`.
 
 r[bool.no-truthiness] No other type stands in for a bool
-A non-bool operand of `!` MUST halt with RILL-R002, and MUST NOT be coerced.
+A valid non-bool operand of `!` MUST halt with RILL-R002, and MUST NOT be coerced. An invalid one
+raises the halt it holds (`invalid-value.access`).
 
 r[bool.condition] A condition must be a bool
-A non-bool condition of `?` MUST halt with RILL-R002, and MUST NOT be coerced.
+A valid non-bool condition of `?` MUST halt with RILL-R002, and MUST NOT be coerced. An invalid
+one raises the halt it holds (`invalid-value.access`).
 
 r[bool.from-number] The numbers zero and one convert to bools
 `0 -> bool` MUST yield `false` and `1 -> bool` MUST yield `true`.
@@ -73,10 +75,10 @@ A bool MUST satisfy `:bool`. A value of any other type MUST halt `:bool` with `#
 
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
-| A bool is ordered with `<`, `>`, `<=`, or `>=` | RILL-R002 | Yes |
-| `!` or a `?` condition receives a non-bool | RILL-R002 | Yes |
-| A value outside the bool routes is converted to bool | RILL-R036 | Yes |
-| A non-bool is asserted as `:bool` | `#TYPE_MISMATCH` | Yes |
+| A bool is ordered with `<`, `>`, `<=`, or `>=` | RILL-R002 | No |
+| `!` or a `?` condition receives a valid non-bool | RILL-R002 | No |
+| A value outside the bool routes is converted to bool | RILL-R036 | No |
+| A non-bool is asserted as `:bool` | `#TYPE_MISMATCH` | No |
 
 ## Examples
 

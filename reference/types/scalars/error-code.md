@@ -74,9 +74,9 @@ bool.
 
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
-| `error_code` receives a type argument in a type position | `#INVALID_INPUT` | Yes |
-| A value outside the closed set is asserted as `:error_code` | `#TYPE_MISMATCH` | Yes |
-| `.!code` is compared with an atom outside its carried type | `#TYPE_MISMATCH` | Yes |
+| `error_code` receives a type argument in a type position | `#INVALID_INPUT` | No |
+| A value outside the closed set is asserted as `:error_code` | `#TYPE_MISMATCH` | No |
+| `.!code` is compared with an atom outside its carried type | `#TYPE_MISMATCH` | No |
 
 ## Examples
 
@@ -91,20 +91,20 @@ bool.
 ```
 
 ```rill
-guard { 1 / 0 } => $r
+guard { json(tuple[1]) } => $r
 $r.!code -> :?error_code
 # Result: true
 ```
 
 ```rill
-guard { 1 / 0 } => $r
+guard { json(tuple[1]) } => $r
 $r.!code.^type.signature
 # Result: "union(error_code, #ok)"
 ```
 
 ```rill
 # Error: #TIMEUOT is outside union(error_code, #ok)
-guard { 1 / 0 } => $r
+guard { json(tuple[1]) } => $r
 $r.!code == #TIMEUOT
 ```
 

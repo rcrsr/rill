@@ -90,6 +90,17 @@ describe('runRules', () => {
       ]);
     });
 
+    it('does not report a capture as unused when the unparsed text reads it', () => {
+      const source = '5 => $x\n$x.?\n';
+      const parsed = parseWithRecovery(source);
+
+      const result = runRules(parsed, source, makeConfig());
+
+      expect(result.map((diagnostic) => diagnostic.code)).not.toContain(
+        'THROWAWAY_CAPTURE'
+      );
+    });
+
     it('does not throw on a PartialExpressionNode input and returns survivable findings', () => {
       const source = 'error(1 + 2))\n"after"';
       const parsed = parseWithRecovery(source);

@@ -482,18 +482,9 @@ interface TraceFrame {
 | `site` | `string` | Source location in `file.rill:line[:col]` form. `""` when location is unavailable. |
 | `kind` | `TraceKind` | One of the 6 normative kinds below. |
 | `fn` | `string` | Host function name, operator, or type op. `""` when not applicable. |
-| `wrapped` | `Record<string, RillValue>` | Prior status dict on `wrap` frames. `{}` on all other kinds. |
+| `wrapped` | `Record<string, RillValue>` | Status dict of the `error` halt on `wrap` frames. `{}` on all other kinds. |
 
-**Kind values:**
-
-| Kind | Appended when |
-|------|---------------|
-| `host` | Extension calls `ctx.invalidate`. First frame. |
-| `type` | Type assertion or conversion fails. |
-| `access` | Invalid value is accessed via pipe, method, or encode. |
-| `guard-caught` | A `guard` block catches the halt. |
-| `guard-rethrow` | A caught invalid value is re-accessed and halts again. |
-| `wrap` | `error "..."` wraps an invalid value. `wrapped` carries prior status. |
+**Kind values:** `host`, `type`, `access`, `guard-caught`, `guard-rethrow`, and `wrap`. See [Trace Model](topic-error-handling.md#trace-model) for when each is appended.
 
 ---
 

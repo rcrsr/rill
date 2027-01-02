@@ -30,7 +30,7 @@ r[string.le.operator] .le yields what <= yields
 
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
-| The argument is not a string (`string.cross-order`) | RILL-R002 | Yes |
+| The argument is not a string (`string.cross-order`) | RILL-R002 | No |
 
 ## Examples
 

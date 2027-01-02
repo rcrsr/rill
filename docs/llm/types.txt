@@ -170,7 +170,7 @@ To validate a shape write `-> :dict(a: string)`, never `-> dict(a: string)`. To 
     ⁴ true → 1, false → 0
     ⁵ 0 → false, 1 → true; all other values halt with RILL-R036
 
-    fn, iterator, and vector have no -> string, nor does a list, dict, tuple, or ordered holding one at any depth; converting, interpolating, or .join-ing one halts RILL-R036
+    fn, iterator, and vector have no -> string, nor does a list, dict, tuple, or ordered holding one at any depth; converting, interpolating (an error message included), or .join-ing one halts RILL-R036, which guard does not catch
     datetime and duration interpolate as their printed form, and duration -> string yields it; -> string on a datetime, or on a collection holding a datetime or duration, halts RILL-R036
 
 ## Default values in type constructors

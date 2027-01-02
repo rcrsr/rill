@@ -17,7 +17,7 @@ rill provides six core collection operators for transforming, filtering, reducin
 
 All six operators are host-callable functions. They share similar invocation patterns but differ in execution model and output.
 
-Every operator accepts these sources: list, tuple, string, dict, ordered, map, iterator, and stream. Any other value halts with a catchable RILL-R002 that names the source kind. A source holding more than 10,000 elements halts fatally with RILL-R010 in `seq`, `fan`, `filter`, `fold`, `acc`, and `sort`; bound it with `take(n)`. The slicing operators `take`, `batch`, `window`, `start_when`, and `stop_when` instead cap their output at 10,000 elements and halt with a catchable RILL-R010 that `guard` recovers.
+Every operator accepts these sources: list, tuple, string, dict, ordered, map, iterator, and stream. Any other value halts with a non-catchable RILL-R002 that names the source kind. A source holding more than 10,000 elements halts with RILL-R010 in `seq`, `fan`, `filter`, `fold`, `acc`, and `sort`; bound it with `take(n)`. The slicing operators `take`, `batch`, `window`, `start_when`, and `stop_when` instead cap their output at 10,000 elements and halt with RILL-R010. Every RILL-R010 halt is fatal: `guard` and `retry` do not catch it.
 
 > **Important:** Loop bodies cannot modify outer-scope variables (see [Variables](topic-variables.md)). Use `fold` or `acc` with accumulators instead.
 
@@ -248,7 +248,7 @@ An empty stream returns `[]`.
 
 **Signature:** `filter(list: list[T], body: (item: T) => bool, options?: dict): list[T]`
 
-`filter` keeps elements where the predicate returns `true`. Predicates must return boolean values. Executes concurrently. Does not catch `break`.
+`filter` keeps elements where the predicate returns `true`. Predicates must return boolean values; an invalid result raises the halt it holds. Executes concurrently. Does not catch `break`.
 
 > **Backward compatibility:** Existing `$list -> filter({...})` forms continue to work via auto-prepend. No migration needed.
 
@@ -661,9 +661,9 @@ Empty list returns `[]`. Empty dict returns an empty `ordered`.
 | Error | Cause | Reference |
 |-------|-------|-----------|
 | `#TYPE_MISMATCH` | Key extractor returns mixed types (e.g., number and string) | See [Error Handling](topic-error-handling.md) |
-| `#INVALID_INPUT` | Key extractor returns a vacant value | See [Error Handling](topic-error-handling.md) |
+| `#INVALID_INPUT` | Key extractor returns a vacant value; an invalid key raises the halt it holds instead | See [Error Handling](topic-error-handling.md) |
 | `#TYPE_MISMATCH` | `key_fn` argument is not callable | See [Error Handling](topic-error-handling.md) |
-| `RILL-R002` | Source is not a list, tuple, string, dict, ordered, map, iterator, or stream (catchable) | See [Error Handling](topic-error-handling.md) |
+| `RILL-R002` | Source is not a list, tuple, string, dict, ordered, map, iterator, or stream (non-catchable) | See [Error Handling](topic-error-handling.md) |
 | `RILL-R010` | Source holds more than 10,000 elements (fatal) | See [Error Handling](topic-error-handling.md) |
 
 ---
@@ -805,13 +805,13 @@ Combine operators for multi-stage transformations.
 
 | Case | Example | Error |
 |------|---------|-------|
-| Non-callable body | `[1,2] -> seq(42)` | `#TYPE_MISMATCH` (catchable) |
-| Non-source input (number, bool, vector, datetime, duration) | `42 -> seq({ $ })` | RILL-R002 (catchable) |
+| Non-callable body | `[1,2] -> seq(42)` | `#TYPE_MISMATCH` (non-catchable) |
+| Non-source input (number, bool, vector, datetime, duration) | `42 -> seq({ $ })` | RILL-R002 (non-catchable) |
 | Source exceeds 10,000 elements | `range(0, 10001) -> seq({ $ })` | RILL-R010 (fatal) |
-| Options not a dict | `[1] -> filter({ $ > 0 }, 42)` | `#TYPE_MISMATCH` (catchable) |
-| Concurrency not a number | `[1] -> fan({ $ }, dict[concurrency: "a"])` | `#TYPE_MISMATCH` (catchable) |
-| Concurrency not positive integer | `[1] -> fan({ $ }, dict[concurrency: -1])` | `#INVALID_INPUT` (catchable) |
-| Unknown option key | `[1] -> fan({ $ }, dict[bogus: 1])` | `#INVALID_INPUT` (catchable) |
+| Options not a dict | `[1] -> filter({ $ > 0 }, 42)` | `#TYPE_MISMATCH` (non-catchable) |
+| Concurrency not a number | `[1] -> fan({ $ }, dict[concurrency: "a"])` | `#TYPE_MISMATCH` (non-catchable) |
+| Concurrency not positive integer | `[1] -> fan({ $ }, dict[concurrency: -1])` | `#INVALID_INPUT` (non-catchable) |
+| Unknown option key | `[1] -> fan({ $ }, dict[bogus: 1])` | `#INVALID_INPUT` (non-catchable) |
 | Typed function type violation | `[1,2,3] -> fold(0, fn(string, number) { $@ + $ })` | RILL-R001 |
 
 ---

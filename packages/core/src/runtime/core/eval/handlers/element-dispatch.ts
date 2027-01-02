@@ -18,6 +18,7 @@ import type { Carried } from '../../types/declared.js';
 import type { RillValue, TypeStructure } from '../../types/structures.js';
 import { isPropertyCallable } from '../../callable.js';
 import { isOrdered, isTuple } from '../../types/guards.js';
+import { accessHaltGate } from '../../types/halt.js';
 import type { TypeHaltSite } from '../../types/halt.js';
 import { ERROR_IDS, ERROR_ATOMS } from '../../../../error-registry.js';
 import type { EvalState } from '../state.js';
@@ -59,7 +60,7 @@ import {
  * @param defaultValue - Default body for a miss, or null
  * @param location - Source location for error reporting
  * @returns The element with its projected declared type
- * @throws RuntimeHaltSignal (catchable) on a non-number list key, a fractional
+ * @throws RuntimeHaltSignal (non-catchable) on a non-number list key, a fractional
  *   index, a wrong-typed key, or a miss without a default
  */
 export async function selectElement(
@@ -222,7 +223,8 @@ export async function evaluateHierarchicalDispatch(
  * A plain dict or stream takes a string key (any other type halts as a dict key type
  * mismatch) and a list a number key; any other combination is a type error.
  * A selected held block runs with the step key as `$`; any other element,
- * a function included, is returned uncalled.
+ * a function included, is returned uncalled. An invalid current value raises
+ * the halt it holds, with or without a dispatch default.
  */
 function traversePathStep(
   s: EvalState,
@@ -230,6 +232,11 @@ function traversePathStep(
   key: RillValue,
   location?: SourceLocation
 ): Promise<Carried> {
+  accessHaltGate(current.value, {
+    location,
+    sourceId: s.ctx.sourceId,
+    fn: 'traversePathStep',
+  });
   // Every value selects as the bracket read does, so a key the receiver
   // rejects, or a receiver that cannot be indexed, halts with the bracket
   // read's message.

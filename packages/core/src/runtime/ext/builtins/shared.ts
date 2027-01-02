@@ -1,4 +1,5 @@
 import type { RillValue, TypeStructure } from '../../core/types/structures.js';
+import { runtimeStep } from '../../core/step-origin.js';
 import {
   iterationElement,
   recordArgDeclared,
@@ -24,11 +25,12 @@ import { createChildContext } from '../../core/context.js';
 import { validateStreamChunk } from '../../core/eval/handlers/collections.js';
 import { accessHaltGate } from '../../core/eval/handlers/access.js';
 import {
-  throwCatchableHostHalt,
-  throwTypeHalt,
+  throwCatchableTypeHalt,
+  throwFatalHostHalt,
   type TypeHaltSite,
 } from '../../core/types/halt.js';
 import { inferType } from '../../core/types/registrations.js';
+import { ERROR_ATOMS, ERROR_IDS } from '../../../error-registry.js';
 
 const EMPTY_STEP: Record<string, RillValue> = Object.freeze({});
 
@@ -39,7 +41,8 @@ function getStepView(step: RillValue): Record<string, RillValue> {
 
 /**
  * Validate that `value` is a non-negative integer and return it.
- * Halts catchably with #INVALID_INPUT otherwise. `site` must carry `fn`.
+ * Halts with #INVALID_INPUT otherwise; recovery does not catch the halt.
+ * `site` must carry `fn`.
  */
 export function requireNonNegativeInteger(
   value: number,
@@ -48,14 +51,14 @@ export function requireNonNegativeInteger(
   site: TypeHaltSite
 ): number {
   if (!Number.isInteger(value)) {
-    throwCatchableHostHalt(
+    throwFatalHostHalt(
       site,
       'INVALID_INPUT',
       `${fn}: ${param} must be an integer, got ${value}`
     );
   }
   if (value < 0) {
-    throwCatchableHostHalt(
+    throwFatalHostHalt(
       site,
       'INVALID_INPUT',
       `${fn}: ${param} cannot be negative, got ${value}`
@@ -88,9 +91,8 @@ export function requireNonNegativeInteger(
  * user-authored iterator that returns `{done: false, next: ...}` with no
  * `value` field never increments `produced` and would otherwise loop
  * forever. Mirrors the expandIterator/expandStream DEFAULT_MAX_ITERATIONS guard. Raised as
- * a catchable #RILL_R010, matching batch/window/start_when/stop_when
- * (functions/slicing.ts): a guard block can recover from a runaway
- * take()/skip() input.
+ * a non-catchable #RILL_R010, matching batch/window/start_when/stop_when
+ * (functions/slicing.ts): a step limit is never recovered.
  */
 export async function walkIteratorSteps(
   start: RillValue,
@@ -99,7 +101,11 @@ export async function walkIteratorSteps(
   location: { line: number; column: number; offset: number },
   sourceId: string | undefined,
   stopAtCap: boolean = false
-): Promise<{ elements: RillValue[]; tail: RillValue }> {
+): Promise<{
+  elements: RillValue[];
+  tail: RillValue;
+  kind: string | undefined;
+}> {
   const elements: RillValue[] = [];
   let current: RillValue = start;
   // The `__rill_stream` discriminator persists across every step a stream
@@ -123,9 +129,9 @@ export async function walkIteratorSteps(
     const view = getStepView(current);
     if (view['done'] === true) break;
     if (steps >= DEFAULT_MAX_ITERATIONS) {
-      throwCatchableHostHalt(
+      throwFatalHostHalt(
         site,
-        'RILL_R010',
+        ERROR_ATOMS[ERROR_IDS.RILL_R010],
         `Iterator/stream exceeded ${DEFAULT_MAX_ITERATIONS} step limit without producing ${cap} value(s)`
       );
     }
@@ -151,7 +157,7 @@ export async function walkIteratorSteps(
       if (expectedType === undefined) {
         expectedType = actualType;
       } else if (actualType !== expectedType) {
-        throwTypeHalt(
+        throwCatchableTypeHalt(
           site,
           'TYPE_MISMATCH',
           `Chunk type mismatch: expected ${expectedType}, got ${actualType}`,
@@ -177,9 +183,10 @@ export async function walkIteratorSteps(
     // reach the first chunk.
     const nextClosure = view['next'];
     if (nextClosure === undefined || !isCallable(nextClosure)) {
-      throwCatchableHostHalt(
+      if (nextClosure !== undefined) accessHaltGate(nextClosure, site);
+      throwFatalHostHalt(
         site,
-        'RILL_R002',
+        ERROR_ATOMS[ERROR_IDS.RILL_R002],
         'Iterator/stream .next must be a function'
       );
     }
@@ -200,16 +207,16 @@ export async function walkIteratorSteps(
     // `.next` protocol violation.
     accessHaltGate(nextStep, site);
     if (typeof nextStep !== 'object' || nextStep === null) {
-      throwCatchableHostHalt(
+      throwFatalHostHalt(
         site,
-        'RILL_R002',
+        ERROR_ATOMS[ERROR_IDS.RILL_R002],
         'Iterator/stream .next must return an object'
       );
     }
     current = nextStep;
   }
 
-  return { elements, tail: current };
+  return { elements, tail: current, kind: expectedType };
 }
 
 /**
@@ -266,16 +273,16 @@ export type RillMethod = (
 export function makeListIterator(list: RillValue[], index: number): RillValue {
   const value = list[index];
   if (value === undefined) {
-    return {
+    return runtimeStep({
       done: true,
       next: internalCallable(() => makeListIterator(list, index)),
-    };
+    });
   }
-  return {
+  return runtimeStep({
     value,
     done: false,
     next: internalCallable(() => makeListIterator(list, index + 1)),
-  };
+  });
 }
 
 /**
@@ -299,16 +306,16 @@ export function makeStringIterator(str: string, index: number): RillValue {
 function makeCodePointIterator(codePoints: string[], index: number): RillValue {
   const value = codePoints[index];
   if (value === undefined) {
-    return {
+    return runtimeStep({
       done: true,
       next: internalCallable(() => makeCodePointIterator(codePoints, index)),
-    };
+    });
   }
-  return {
+  return runtimeStep({
     value,
     done: false,
     next: internalCallable(() => makeCodePointIterator(codePoints, index + 1)),
-  };
+  });
 }
 
 /**
@@ -326,16 +333,16 @@ export function makeDictIterator(
   }
   const entry = entries[index];
   if (entry === undefined) {
-    return {
+    return runtimeStep({
       done: true,
       next: internalCallable(() => makeDictIterator(dict, index)),
-    };
+    });
   }
-  return {
+  return runtimeStep({
     value: { key: entry.key, value: entry.value },
     done: false,
     next: internalCallable(() => makeDictIterator(dict, index + 1)),
-  };
+  });
 }
 
 /**
@@ -365,13 +372,16 @@ export function makeGenericIterator(
   const step = (current: number): RillValue => {
     const result = fn(current);
     if (result.done) {
-      return { done: true, next: internalCallable(() => step(current)) };
+      return runtimeStep({
+        done: true,
+        next: internalCallable(() => step(current)),
+      });
     }
-    return {
+    return runtimeStep({
       value: result.value,
       done: false,
       next: internalCallable(() => step(result.next)),
-    };
+    });
   };
   return step(seed);
 }
@@ -404,7 +414,7 @@ function bindElement(
 }
 
 /**
- * Assert that `value` is a function, halting catchably otherwise with
+ * Assert that `value` is a function, halting non-catchably otherwise with
  * "<op>: <role> must be a function, got <type>". `code` is the halt's error
  * code and `site` must carry `fn`.
  */
@@ -416,7 +426,8 @@ export function requireFunctionArg(
   site: TypeHaltSite
 ): asserts value is RillCallable {
   if (!isCallable(value)) {
-    throwCatchableHostHalt(
+    accessHaltGate(value, site);
+    throwFatalHostHalt(
       site,
       code,
       `${op}: ${role} must be a function, got ${inferType(value)}`

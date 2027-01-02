@@ -7,7 +7,7 @@ issues: []
 grammar: [interpolation, brace-escape]
 errors: [RILL-L005, RILL-P004, RILL-R005, RILL-R036]
 depends: [pipe]
-tests: [interpolation.test.ts, interpolation-locations.test.ts, interpolation-scope.test.ts]
+tests: [interpolation.test.ts, interpolation-locations.test.ts, interpolation-scope.test.ts, identifier-prototype-names.test.ts]
 ---
 
 # Interpolation
@@ -65,8 +65,8 @@ A pipe into a string literal binds `$` for its interpolations (`pipe.string`). A
 |-----------|-------|-----------|
 | An empty interpolation | RILL-P004 | No |
 | A backslash before a brace | RILL-L005 | No |
-| `{$}` with no `$` bound | RILL-R005 | Yes |
-| The value is a function, an iterator, or a vector, or a collection that holds one at any depth | RILL-R036 | Yes |
+| `{$}` with no `$` bound | RILL-R005 | No |
+| The value is a function, an iterator, or a vector, or a collection that holds one at any depth | RILL-R036 | No |
 
 ## Examples
 

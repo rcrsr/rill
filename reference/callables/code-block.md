@@ -133,10 +133,10 @@ r[code-block.assert-construct] A conditional branch accepts an assertion
 
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
-| `$` or `$@` read where none is bound | RILL-R005 | Yes |
-| A code block's result fails its assertion | `#TYPE_MISMATCH` | Yes |
-| A read that selects no entry reaches a held block | `#TYPE_MISMATCH` | Yes |
-| A host function argument holds a code block | `#TYPE_MISMATCH` | Yes |
+| `$` or `$@` read where none is bound | RILL-R005 | No |
+| A code block's result fails its assertion | `#TYPE_MISMATCH` | No |
+| A read that selects no entry reaches a held block | `#TYPE_MISMATCH` | No |
+| A host function argument holds a code block | `#TYPE_MISMATCH` | No |
 
 ## Examples
 

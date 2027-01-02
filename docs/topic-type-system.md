@@ -771,12 +771,12 @@ tuple[$one, $two]
 
 ### Error Behavior
 
-A failed assertion names the whole union and the offending value:
+A failed assertion names the whole union and the offending value. `guard` does not catch it:
 
 ```rill
-guard { "x" -> :union("c", "f") } => $out
-$out.!message
-# Result: Type assertion failed: expected union("c", "f"), got "x"
+# Error: #TYPE_MISMATCH
+"x" -> :union("c", "f")
+# Type assertion failed: expected union("c", "f"), got "x"
 ```
 
 See [Operators](topic-operators.md) for union types in destructure and existence positions.

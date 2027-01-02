@@ -96,7 +96,7 @@ atom has none (`bool.unordered`, `atom.unordered`). The arithmetic operators are
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
 | A chained comparison, or empty parentheses | RILL-P001 | No |
-| An ordering operand is a collection other than a tuple, a function, a type, or an iterator | RILL-R002 | Yes |
+| An ordering operand is a collection other than a tuple, a function, a type, or an iterator | RILL-R002 | No |
 
 ## Examples
 

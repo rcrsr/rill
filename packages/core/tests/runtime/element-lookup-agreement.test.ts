@@ -828,10 +828,11 @@ describe('element lookup: a non-string selector on a dict halts alike in every f
       }
     );
 
-    it('is caught by guard', async () => {
-      expect(
-        await run(`${SETUP}guard { ${read} } => $r\n$r.!code == #TYPE_MISMATCH`)
-      ).toBe(true);
+    it('escapes guard', async () => {
+      await expectHalt(() => run(`${SETUP}guard { ${read} }`), {
+        code: 'TYPE_MISMATCH',
+        messagePattern: 'Dict key must be string, got number',
+      });
     });
   });
 });

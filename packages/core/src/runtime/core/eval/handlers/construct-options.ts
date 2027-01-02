@@ -32,10 +32,14 @@ import type {
   TypeStructure,
 } from '../../types/structures.js';
 import { formatValue, inferType } from '../../types/registrations.js';
-import { formatStructure, structureMatches } from '../../types/operations.js';
+import {
+  formatStructure,
+  gateTypeMismatch,
+  structureMatches,
+} from '../../types/operations.js';
 import { isAtom, isDuration } from '../../types/guards.js';
 import { ERROR_CODE_STRUCTURE } from '../../types/error-code.js';
-import { throwCatchableHostHalt, throwTypeHalt } from '../../types/halt.js';
+import { throwFatalHostHalt, throwTypeHalt } from '../../types/halt.js';
 import type { TypeHaltSite } from '../../types/halt.js';
 import type { EvalState } from '../state.js';
 import { getNodeLocation, setDictField } from '../shared.js';
@@ -182,6 +186,7 @@ export async function evaluateConstructOptions(
       continue;
     }
     if (!structureMatches(value, spec.structure)) {
+      gateTypeMismatch(value, spec.structure, site);
       throwTypeHalt(
         site,
         'TYPE_MISMATCH',
@@ -195,7 +200,7 @@ export async function evaluateConstructOptions(
       );
     }
     if (BOUND_FIELDS.has(name) && !isPositiveInteger(value)) {
-      throwCatchableHostHalt(
+      throwFatalHostHalt(
         site,
         'INVALID_INPUT',
         `Option '${name}' of ${keyword}(...) must be a positive integer, got ${formatValue(value)}`,
@@ -241,7 +246,7 @@ async function mergeEntries(
     const fields = await evaluateDict(s, single);
     for (const [name, value] of Object.entries(fields)) {
       if (Object.hasOwn(merged, name)) {
-        throwCatchableHostHalt(
+        throwFatalHostHalt(
           site,
           'INVALID_INPUT',
           `Option '${name}' is given more than once in ${keyword}(...)`,
@@ -271,7 +276,7 @@ function codeNames(
     if (isAtom(code)) names.add(code.atom.name);
   }
   if (names.size === 0) {
-    throwCatchableHostHalt(
+    throwFatalHostHalt(
       site,
       'INVALID_INPUT',
       `Option 'on' of ${keyword}(...) is an empty list; omit it to handle every catchable halt`,

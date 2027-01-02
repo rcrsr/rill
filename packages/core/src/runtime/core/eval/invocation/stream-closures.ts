@@ -5,7 +5,7 @@
  * - Stream creation from a ScriptCallable with a stream return type
  * - Scope-level stream tracking for disposal on scope exit
  * - Dispose error propagation: halt and control signals re-thrown directly;
- *   other errors wrapped as catchable RILL_R002 halts
+ *   other errors wrapped as fatal RILL_R002 halts
  *
  * Methods added:
  * - invokeStreamClosure(closure, args, location) -> Promise<RillStream>
@@ -35,7 +35,11 @@ import type {
 import { inferType } from '../../types/registrations.js';
 import { isStructureKind } from '../../types/guards.js';
 import { setPipe } from '../../types/declared.js';
-import { structureMatches, formatStructure } from '../../types/operations.js';
+import {
+  structureMatches,
+  formatStructure,
+  gateTypeMismatch,
+} from '../../types/operations.js';
 import {
   createRillStream,
   invokeStreamDispose,
@@ -50,6 +54,7 @@ import {
   createCallableContext,
 } from '../handlers/closures.js';
 import { isPipeParam } from '../../types/fn-params.js';
+import { markRillChunks } from '../../step-origin.js';
 import { ERROR_IDS, ERROR_ATOMS } from '../../../../error-registry.js';
 
 // ============================================================
@@ -386,12 +391,14 @@ export async function invokeStreamClosure(
         if (!structureMatches(result, streamStructure.ret)) {
           const expected = formatStructure(streamStructure.ret);
           const actual = inferType(result);
+          const site = {
+            location: callLocation,
+            sourceId: callableCtx.sourceId,
+            fn: 'stream-resolve',
+          };
+          gateTypeMismatch(result, streamStructure.ret, site);
           throwTypeHalt(
-            {
-              location: callLocation,
-              sourceId: callableCtx.sourceId,
-              fn: 'stream-resolve',
-            },
+            site,
             'TYPE_MISMATCH',
             `Stream resolution type mismatch: expected ${expected}, got ${actual}`,
             'runtime',
@@ -409,12 +416,14 @@ export async function invokeStreamClosure(
             const expected = formatStructure(streamStructure.ret);
             const actual = inferType(result);
             try {
+              const site = {
+                location: callLocation,
+                sourceId: callableCtx.sourceId,
+                fn: 'stream-resolve',
+              };
+              gateTypeMismatch(result, streamStructure.ret, site);
               throwTypeHalt(
-                {
-                  location: callLocation,
-                  sourceId: callableCtx.sourceId,
-                  fn: 'stream-resolve',
-                },
+                site,
                 'TYPE_MISMATCH',
                 `Stream resolution type mismatch: expected ${expected}, got ${actual}`,
                 'runtime',
@@ -449,9 +458,11 @@ export async function invokeStreamClosure(
     }
   }
 
-  // Build the RillStream
+  // Build the RillStream. Its chunks are rill values, not host ones.
+  const chunks = generateChunks();
+  markRillChunks(chunks);
   const stream = createRillStream({
-    chunks: generateChunks(),
+    chunks,
     resolve: async () => {
       // A partially consumed body may be suspended inside push(), waiting for
       // a pull that will never come. Cancel the channel so that park resolves

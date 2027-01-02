@@ -45,19 +45,19 @@ describe('Rill Language: built-in method calls', () => {
   );
 
   rule('method.unknown').it(
-    'an unknown method name halts RILL-R007, and guard catches it',
+    'an unknown method name halts RILL-R007, and guard does not catch it',
     async () => {
       await expect(run('"abc" -> .nope')).rejects.toMatchObject({
         errorId: 'RILL-R007',
       });
-      expect(await run('guard { "abc" -> .nope } => $r\n$r.!code')).toEqual(
-        await run('#RILL_R007')
-      );
+      await expectHalt(() => run('guard { "abc" -> .nope }'), {
+        code: 'RILL_R007',
+      });
     }
   );
 
   rule('method.wrong-kind').it(
-    'a method another kind defines halts RILL-R003, and guard catches it',
+    'a method another kind defines halts RILL-R003, and guard does not catch it',
     async () => {
       await expect(run('5 -> .trim')).rejects.toMatchObject({
         errorId: 'RILL-R003',
@@ -65,9 +65,9 @@ describe('Rill Language: built-in method calls', () => {
       await expect(run('list[1] -> .upper()')).rejects.toMatchObject({
         errorId: 'RILL-R003',
       });
-      expect(await run('guard { 5 -> .trim } => $r\n$r.!code')).toEqual(
-        await run('#RILL_R003')
-      );
+      await expectHalt(() => run('guard { 5 -> .trim }'), {
+        code: 'RILL_R003',
+      });
     }
   );
 

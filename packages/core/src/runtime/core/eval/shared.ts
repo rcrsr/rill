@@ -18,6 +18,7 @@ import {
   throwAbortHalt,
   throwAutoExceptionHalt,
   throwCatchableHostHalt,
+  throwFatalHostHalt,
   type TypeHaltSite,
 } from '../types/halt.js';
 import { ERROR_IDS, ERROR_ATOMS } from '../../../error-registry.js';
@@ -309,7 +310,8 @@ function joinKinds(kinds: readonly string[]): string {
 }
 
 /**
- * Halt with a catchable RILL-R002 when a collection source has the wrong kind.
+ * Halt with a non-catchable RILL-R002 when a collection source has the wrong
+ * kind.
  * The message names the accepted kinds and the inferred kind of `value`;
  * the inferred kind is also carried as `raw.got`. Pass `verb` as `'require'`
  * when `subject` is plural.
@@ -322,7 +324,7 @@ export function throwSourceKindHalt(
   verb: 'requires' | 'require' = 'requires'
 ): never {
   const got = inferType(value);
-  return throwCatchableHostHalt(
+  return throwFatalHostHalt(
     site,
     ERROR_ATOMS[ERROR_IDS.RILL_R002],
     `${subject} ${verb} ${joinKinds(accepted)}, got ${got}`,

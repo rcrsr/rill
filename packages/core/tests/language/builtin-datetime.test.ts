@@ -145,7 +145,7 @@ describe('Rill Language: datetime formatters', () => {
   );
 
   rule('datetime.iso.offset-range').it(
-    'halts on an offset of 24 hours or more, and guard catches it',
+    'halts on an offset of 24 hours or more, past guard',
     async () => {
       for (const src of [
         `${DT} -> .iso(24)`,
@@ -154,9 +154,9 @@ describe('Rill Language: datetime formatters', () => {
       ]) {
         await expectHalt(() => run(src), { code: 'INVALID_INPUT' });
       }
-      expect(await run(`guard { ${DT} -> .iso(24) } => $r\n$r.!code`)).toEqual(
-        await run('#INVALID_INPUT')
-      );
+      await expectHalt(() => run(`guard { ${DT} -> .iso(24) }`), {
+        code: 'INVALID_INPUT',
+      });
     }
   );
 
@@ -242,6 +242,23 @@ describe('Rill Language: datetime local formatters', () => {
       code: 'INVALID_INPUT',
     });
   });
+
+  rule('halt.world-failure').it(
+    'lets guard catch a host time zone past its range',
+    async () => {
+      for (const [src, timezone] of [
+        ['.local_date', NaN],
+        ['.local_iso', 30],
+      ] as const) {
+        expect(
+          await run(
+            `guard { ${DT} -> ${src} } => $r\n$r.!code == #INVALID_INPUT`,
+            { timezone }
+          )
+        ).toBe(true);
+      }
+    }
+  );
 });
 
 describe('Rill Language: datetime arithmetic', () => {
@@ -289,6 +306,9 @@ describe('Rill Language: datetime arithmetic', () => {
         await expectHalt(() => run(`${DT} -> .add(${arg})`), {
           code: 'TYPE_MISMATCH',
         });
+        await expectHalt(() => run(`guard { ${DT} -> .add(${arg}) }`), {
+          code: 'TYPE_MISMATCH',
+        });
       }
     }
   );
@@ -317,6 +337,9 @@ describe('Rill Language: datetime arithmetic', () => {
         await expectHalt(() => run(`${DT} -> .diff(${arg})`), {
           code: 'TYPE_MISMATCH',
         });
+        await expectHalt(() => run(`guard { ${DT} -> .diff(${arg}) }`), {
+          code: 'TYPE_MISMATCH',
+        });
       }
     }
   );
@@ -341,8 +364,8 @@ describe('Rill Language: datetime ordering methods', () => {
         errorId: 'RILL-R002',
       });
     }
-    expect(await run(`guard { ${a} -> .lt("x") } => $r\n$r.!code`)).toEqual(
-      await run('#RILL_R002')
-    );
+    await expectHalt(() => run(`guard { ${a} -> .lt("x") }`), {
+      code: 'RILL_R002',
+    });
   });
 });

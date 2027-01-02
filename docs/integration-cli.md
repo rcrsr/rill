@@ -181,8 +181,8 @@ Rule states: `"on"` (enabled), `"off"` (disabled), `"warn"` (downgrade to warnin
 | `ATOM_NOT_ERROR_CODE` | errors | warning | `.!code` compared with `==`, `!=`, `.eq`, or `.ne` (operator, method, or pipe form) to an atom that is not `#ok` or a core error code, so the comparison halts `#TYPE_MISMATCH` |
 | `ATOM_DISCARDED` | anti-patterns | warning | Bare atom as a discarded statement; a comment needs a space after `#` |
 | `ON_LIST_SINGLE` | errors | info | `on: list[#X]` or `on: [#X]` holds one code; write `on: #X` |
-| `GUARD_BARE` | errors | info | Bare `guard` catches every error; a `guard` with spread options is not bare |
-| `GUARD_OVER_TRY_CATCH` | errors | info | Branching on `.!` is manual try/catch |
+| `GUARD_BARE` | errors | info | Bare `guard` catches every catchable halt; a `guard` with spread options is not bare |
+| `GUARD_OVER_TRY_CATCH` | errors | info | Branching on a `.!code` comparison is manual try/catch |
 | `PRESENCE_OVER_NULL_GUARD` | errors | info | Nil-checking conditional instead of `??` |
 | `RETRY_TRIVIAL` | errors | warning | `retry(attempts: N)` with N <= 1 has no effect |
 | `TIMEOUT_TRIVIAL` | errors | warning | `timeout()` with no `total:` or `idle:` limit has no effect |

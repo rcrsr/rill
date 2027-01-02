@@ -55,7 +55,7 @@ function eqDict(a: RillValue, b: RillValue): boolean {
   const bKeys = Object.keys(bDict);
   if (aKeys.length !== bKeys.length) return false;
   for (const key of aKeys) {
-    if (!(key in bDict)) return false;
+    if (!Object.hasOwn(bDict, key)) return false;
     const aVal = aDict[key];
     const bVal = bDict[key];
     // undefined here means "key present but no value" (e.g. from deserialization);

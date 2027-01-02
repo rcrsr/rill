@@ -34,7 +34,7 @@ stream, or a vector MUST be passed, at any depth, as a debug form such as
 
 r[log.immediate] Each call writes once, when it runs
 Each call of `log` MUST pass its text once, before it yields, in evaluation order. A halt raised
-after the call MUST NOT withdraw the text: `guard { log(1)` then `1 / 0 }` passes `1`.
+after the call MUST NOT withdraw the text: `guard { log(1)` then `json(tuple[1]) }` passes `1`.
 
 ## Interactions
 
@@ -45,7 +45,7 @@ A held code block anywhere in the argument halts before any text is passed
 
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
-| The argument holds a code block (`code-block.non-selecting`) | `#TYPE_MISMATCH` | Yes |
+| The argument holds a code block (`code-block.non-selecting`) | `#TYPE_MISMATCH` | No |
 | No argument is passed (`defaults.param-required`) | RILL-R044 | No |
 | More than one argument is passed (`invocation.excess`) | RILL-R045 | No |
 

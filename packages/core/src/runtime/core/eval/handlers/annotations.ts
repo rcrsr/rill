@@ -21,7 +21,7 @@ import type {
   AnnotationArg,
   SourceLocation,
 } from '../../../../types.js';
-import { throwCatchableHostHalt } from '../../types/halt.js';
+import { throwFatalHostHalt } from '../../types/halt.js';
 import type { RillValue } from '../../types/structures.js';
 import { isCallable } from '../../callable.js';
 import { isReservedBrandKey } from '../../values.js';
@@ -103,7 +103,7 @@ function assertUsableAnnotationKey(
   sourceId?: string
 ): void {
   if (isReservedBrandKey(key)) {
-    throwCatchableHostHalt(
+    throwFatalHostHalt(
       { location, sourceId, fn: 'evaluateAnnotations' },
       ERROR_ATOMS[ERROR_IDS.RILL_R002],
       `Cannot use reserved brand key '${key}' as annotation key`
@@ -154,7 +154,7 @@ export async function evaluateAnnotations(
         }
       } else if (Array.isArray(spreadValue)) {
         // Tuple/list: not valid for annotations (need named keys)
-        throwCatchableHostHalt(
+        throwFatalHostHalt(
           {
             location: spreadArg.span.start,
             sourceId: s.ctx.sourceId,
@@ -164,7 +164,7 @@ export async function evaluateAnnotations(
           'Annotation spread requires dict with named keys, got list'
         );
       } else {
-        throwCatchableHostHalt(
+        throwFatalHostHalt(
           {
             location: spreadArg.span.start,
             sourceId: s.ctx.sourceId,

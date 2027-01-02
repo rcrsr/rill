@@ -397,7 +397,7 @@ use-expr      = "use" "<" use-id ">" [ ":" , type-ref ] ;
                  Variable form ("$" identifier) and computed form ("(" pipe-chain ")") are runtime-only.
                  Strict mode rejects variable and computed forms.
                  A type after use<...> asserts the result at runtime; a mismatch halts
-                 #TYPE_MISMATCH (catchable) and the result carries the type.
+                 #TYPE_MISMATCH (not catchable) and the result carries the type.
                  Example: use<ext:tool>:fn(input: string, count: number).
                  The removed use<..>:|params| form raises RILL-P012. *)
 
@@ -1170,12 +1170,12 @@ do_while_loop = "do" , [ construct-options ] , block , "while" , "(" , expressio
      retry(attempts: 3) { fetch("url") }    -- re-run on transient failures
 
    Guard:
-   - guard { body }                  -- catch every error; body runs once
+   - guard { body }                  -- catch every catchable halt; body runs once
    - guard(on: #X) { body }          -- catch only that code; rethrow others
    - guard(on: list[#X, #Y]) { body } -- catch only the listed codes; rethrow others
 
    Retry:
-   - retry(attempts: N) { body }                       -- retry up to N attempts on any error
+   - retry(attempts: N) { body }                       -- retry up to N attempts on any catchable halt
    - retry(attempts: N, on: #X) { body }                -- retry only when error code matches
    - retry(attempts: N, on: list[#X, #Y]) { body }      -- retry only when error code in list
    - "attempts:" is a REQUIRED option; N must be a positive integer literal.
@@ -1186,7 +1186,11 @@ do_while_loop = "do" , [ construct-options ] , block , "while" , "(" , expressio
    outside the set is a parse error (RILL-P004), and so is a written
    on: list[]. A computed on: is checked when it runs. Names are
    case-sensitive, so #timeout is outside the set. Omit on: to catch every
-   catchable halt. *)
+   catchable halt. A halt that a probe, a comparison, or the source text
+   could have ruled out is not catchable, and neither is a step, depth, or
+   in-flight limit or a host contract violation. A halt raised by error,
+   a failed assert, and a parameter type mismatch at a call are not
+   catchable either. *)
 
 guard-block   = "guard" , [ construct-options ] , block ;
 retry-block   = "retry" , construct-options , block ;

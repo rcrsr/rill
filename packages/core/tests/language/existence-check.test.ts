@@ -5,6 +5,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
+import { parse } from '@rcrsr/rill';
 import { run } from '../helpers/runtime.js';
 import { rule } from '../helpers/rule.js';
 import { expectHalt } from '../helpers/halt.js';
@@ -156,26 +157,27 @@ describe('Existence Check', () => {
     });
   });
 
-  describe('Bare Existence Check (.?)', () => {
-    it('returns true when the receiver is a valid value', async () => {
-      const result = await run(`
-        5 => $x
-        $x.?
-      `);
-      expect(result).toBe(true);
-    });
-
-    it('returns false when the receiver is an invalid value caught by guard', async () => {
-      const result = await run(`
-        guard { 1 -> :string } => $x
-        $x.?
-      `);
-      expect(result).toBe(false);
-    });
-
-    it('returns true for a bare probe on the pipe variable', async () => {
-      const result = await run(`5 -> ($.?)`);
-      expect(result).toBe(true);
+  describe('A bare .? is a parse error', () => {
+    rule('existence.element').it.each([
+      '5 => $x\n$x.?',
+      '5 => $x\n$x.?\n$x',
+      '5 => $x\n$x\n.?',
+      '5 => $x\n$x.? ?? "fallback"',
+      '5 => $x\n$x.?&number',
+      '5 => $x\n"{$x.?}"',
+      '5 -> .?',
+      '5 -> .?&number',
+      '5 -> ($.?)',
+      'list[1] -> seq({ $.? })',
+      'list[dict[a: 1]][0].?',
+      'dict[a: 1] -> .?+1',
+    ])('%j raises RILL-P006', (source) => {
+      expect(() => parse(source)).toThrow(
+        expect.objectContaining({
+          errorId: 'RILL-P006',
+          message: expect.stringContaining("Expected field name after '.?'"),
+        })
+      );
     });
 
     it('leaves .?field access unchanged when a field is present', async () => {
@@ -230,11 +232,6 @@ describe('Existence Check', () => {
         "Expected field name after '.?'"
       );
     });
-
-    it('is unaffected for a bare .? at end of statement', async () => {
-      const result = await run(`list[dict[a: 1]][0].?`);
-      expect(result).toEqual({ a: 1 });
-    });
   });
 
   describe('A missing step before .? halts', () => {
@@ -256,12 +253,11 @@ describe('Existence Check', () => {
       expect(await run('dict[a: 1] => $d\n$d.?x')).toBe(false);
     });
 
-    it('is catchable under guard', async () => {
-      expect(
-        await run(
-          'dict[a: 1] => $d\nguard { $d.x.?y } => $r\n$r.!code == #RILL_R009'
-        )
-      ).toBe(true);
+    it('escapes guard', async () => {
+      await expectHalt(() => run('dict[a: 1] => $d\nguard { $d.x.?y }'), {
+        code: 'RILL_R009',
+        messagePattern: "Dict has no field 'x'",
+      });
     });
 
     rule('selection.default-last-step').it(

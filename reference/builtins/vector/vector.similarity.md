@@ -34,8 +34,8 @@ When either vector's norm is 0, `.similarity` MUST yield 0.
 
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
-| The argument is not a vector (`vector-operand.type`) | `#TYPE_MISMATCH` | Yes |
-| The argument has a different number of components (`vector-operand.dimensions`) | `#INVALID_INPUT` | Yes |
+| The argument is not a vector (`vector-operand.type`) | `#TYPE_MISMATCH` | No |
+| The argument has a different number of components (`vector-operand.dimensions`) | `#INVALID_INPUT` | No |
 
 ## Examples
 
@@ -47,8 +47,7 @@ $v.similarity($v)
 ```
 
 ```rill
+# Error: expected vector, got string
 use<ext:app> => $app
-guard { $app.embed("a").similarity("a") } => $r
-$r.!code
-# Result: #TYPE_MISMATCH
+$app.embed("a").similarity("a")
 ```

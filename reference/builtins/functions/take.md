@@ -41,7 +41,7 @@ fractional `n` in `slicing.integer`. `take` reads an iterator one element at a t
 
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
-| `n` is negative | `#INVALID_INPUT` | Yes |
+| `n` is negative | `#INVALID_INPUT` | No |
 
 ## Examples
 

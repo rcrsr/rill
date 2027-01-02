@@ -104,8 +104,7 @@ const MAX_BRAND_MEMBERS = 10_000;
  * @throws RILL-R090 (catchable) if the value exceeds
  *   {@link MAX_BRAND_MEMBERS}. Halts rather than branding part of the
  *   tree: leaving the remainder unbranded would silently exempt it from
- *   policy. Catchable to match every other `use<>` failure, and safe to
- *   catch because the halt means no value binds.
+ *   policy. Safe to catch because the halt means no value binds.
  */
 export function brandExtensionValue(
   value: RillValue,

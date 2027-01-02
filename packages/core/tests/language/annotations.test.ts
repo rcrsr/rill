@@ -1621,11 +1621,10 @@ describe('Rill Runtime: Annotations', () => {
         await expect(
           run('list[1] => $o\n^(...$o) fn(x) { $x }')
         ).rejects.toMatchObject({ errorId: 'RILL-R002' });
-        expect(
-          await run(
-            'list[1] => $o\nguard { ^(...$o) fn(x) { $x } } => $r\n$r.!code == #RILL_R002'
-          )
-        ).toBe(true);
+        await expectHalt(
+          () => run('list[1] => $o\nguard { ^(...$o) fn(x) { $x } }'),
+          { code: 'RILL_R002' }
+        );
       }
     );
 

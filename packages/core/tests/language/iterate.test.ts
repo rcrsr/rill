@@ -28,8 +28,8 @@
  * `.add()` is a datetime/duration method; it is not defined on numbers. The
  * correct rill idiom for integer increment is `$ + 1`.
  *
- * [SPEC] AC-11 — take(15000) on an iterate stream halts with a catchable
- * RILL_R010, because the requested count exceeds the 10,000 element ceiling.
+ * [SPEC] AC-11 — take(15000) on an iterate stream halts with RILL_R010,
+ * because the requested count exceeds the 10,000 element ceiling.
  * The RILL_R010 from iterate also fires when a materialising operator (seq,
  * fan, fold, stop_when) tries to expand the full unbounded stream without a
  * prior take. Tests cover both the take-count halt and the RILL_R010-via-seq
@@ -153,7 +153,7 @@ describe('iterate: stop_when preceded by take()', () => {
 
 describe('iterate: RILL_R010 ceiling (AC-11, EC-16)', () => {
   rule('slicing-limit.step-walk').it(
-    'take(15000) halts with a catchable RILL_R010',
+    'take(15000) halts with RILL_R010',
     async () => {
       await expectHalt(() => run('iterate(0, { $ + 1 }) -> take(15000)'), {
         code: 'RILL_R010',
@@ -188,19 +188,19 @@ describe('iterate: RILL_R010 ceiling (AC-11, EC-16)', () => {
 // ---------------------------------------------------------------------------
 
 describe('iterate: EC-14 — catchable closure halt propagates', () => {
-  it('type assertion failure inside closure propagates as catchable halt', async () => {
-    // The closure body "not_a_number" : number produces a catchable TYPE_MISMATCH
-    // halt. iterate propagates it as-is.
+  it('conversion failure inside closure propagates as catchable halt', async () => {
+    // The closure body "a" -> number produces a catchable RILL_R038 halt.
+    // iterate propagates it as-is.
     await expectHalt(
-      () => run('iterate(0, fn(n) { "not_a_number" : number }) -> take(5)'),
-      { code: 'TYPE_MISMATCH' }
+      () => run('iterate(0, fn(n) { "a" -> number }) -> take(5)'),
+      { code: 'RILL_R038' }
     );
   });
 
   it('catchable halt can be recovered via guard', async () => {
     // guard intercepts catchable halts and converts them to the ?? fallback path.
     const result = await run(
-      'guard { iterate(0, fn(n) { "not_a_number" : number }) -> take(5) } ?? 99'
+      'guard { iterate(0, fn(n) { "a" -> number }) -> take(5) } ?? 99'
     );
     expect(result).toBe(99);
   });

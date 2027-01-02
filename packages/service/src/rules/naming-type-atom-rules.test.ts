@@ -379,7 +379,7 @@ describe('GUARD_BARE', () => {
       code: 'GUARD_BARE',
       severity: 'info',
       message:
-        'Bare guard catches every error. Prefer guard(on: list[#X, ...]) to make recoverability explicit.',
+        'Bare guard catches every catchable halt. Prefer guard(on: list[#X, ...]) to make recoverability explicit.',
       fix: null,
     });
   });
