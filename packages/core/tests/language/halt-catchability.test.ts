@@ -448,6 +448,41 @@ describe('Rill Language: halts', () => {
     );
   });
 
+  describe('host-initiated halts escape guard', () => {
+    rule('halt.non-catchable').it(
+      'lets the abort raised after the host aborts the run escape guard',
+      async () => {
+        const controller = new AbortController();
+        const ctx = createRuntimeContext({
+          signal: controller.signal,
+          functions: {
+            stop: hostFn(() => {
+              controller.abort();
+              return '';
+            }),
+          },
+        });
+        await expectHalt(
+          () => execute(parse('guard {\n stop()\n 1\n }'), ctx),
+          {
+            code: 'DISPOSED',
+          }
+        );
+      }
+    );
+
+    rule('halt.non-catchable').it(
+      'lets a result matching an autoExceptions pattern escape guard',
+      async () => {
+        const ctx = createRuntimeContext({ autoExceptions: ['^ERR'] });
+        await expectHalt(
+          () => execute(parse('guard {\n "ERR x"\n 1\n }'), ctx),
+          { code: 'R999' }
+        );
+      }
+    );
+  });
+
   describe('halts sorted by what could have ruled them out', () => {
     rule('halt.probe-rule').it.each(PROBE_ROWS)(
       'lets $name escape guard with $code',

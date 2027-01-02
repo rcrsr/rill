@@ -43,7 +43,6 @@ For design principles, see [Design Principles](topic-design-principles.md).
 | Default | `?? value` |
 | Existence | `.?field`, `.?$var`, `.?[expr]`, `.?field&type`, `.?field&union(T1, T2)` (union), `.?field&list(T)` (parameterized) |
 | Status probe | `.!` (bool: is the value invalid), `.!field` (sidecar field: `code`, `message`, `provider`, `trace`, or a `raw` key) |
-| Presence probe | `.?` (presence bool, current `$`) |
 
 See [Operators](topic-operators.md) for detailed documentation.
 

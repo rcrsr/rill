@@ -62,10 +62,6 @@ describe('Checking an invalid value against a type', () => {
     );
   });
 
-  rule('invalid-value.access').it('probes $b:?number as false', async () => {
-    expect(await runWithInvalid('bad() => $b\n$b:?number')).toBe(false);
-  });
-
   rule('invalid-value.access').it.each([
     '"a" => $x:number',
     'held_list() -> :number',

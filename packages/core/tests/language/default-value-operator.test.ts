@@ -474,10 +474,7 @@ describe('Default Value Operator (??)', () => {
     //      access) returns a bool. `??` trigger never fires on a valid bool,
     //      so the default is effectively dead code. The expression always
     //      evaluates to the existence bool.
-    //   2. `$x.?` with no final access is NOT an existence check. The parser
-    //      accepts the trailing `.?` but produces no existence-check node;
-    //      the variable value passes through. `??` then applies the
-    //      bare-variable vacancy trigger (null or invalid).
+    //   2. `$x.?` with no final access is a parse error, with or without `??`.
     //   3. Access-chain vacancy rule still applies when a chain precedes a
     //      non-existence-check final access (covered by other suites).
 
@@ -529,15 +526,17 @@ describe('Default Value Operator (??)', () => {
       expect(result).toBe(false);
     });
 
-    it('passes non-empty valid $x through when trailing .? has no field', async () => {
-      // `$x.?` with nothing after `.?` is parsed without an existence check,
-      // so it behaves as `$x ?? default`. Valid non-empty LHS passes through.
-      const result = await run(`
+    rule('existence.element').it(
+      'rejects a trailing .? that has no field before ??',
+      async () => {
+        await expect(
+          run(`
         "hello" => $x
         $x.? ?? "fallback"
-      `);
-      expect(result).toBe('hello');
-    });
+      `)
+        ).rejects.toMatchObject({ errorId: 'RILL-P006' });
+      }
+    );
   });
 
   describe('Intermediate access-chain steps do not short-circuit on empty', () => {

@@ -116,6 +116,28 @@ async function invokeTypeMethod(
 }
 
 /**
+ * Entry a method dict holds under `name`. A script supplies the name, so only
+ * own properties count: `toString` or `__proto__` must miss like any other
+ * unknown name.
+ */
+function ownMethod(
+  dict: Readonly<Record<string, RillValue>>,
+  name: string
+): RillValue | undefined {
+  return Object.hasOwn(dict, name) ? dict[name] : undefined;
+}
+
+/** Built-in method `name` of the type `typeName`, if that type defines one. */
+export function findTypeMethod(
+  s: EvalState,
+  typeName: string,
+  name: string
+): RillValue | undefined {
+  const dict = s.ctx.typeMethodDicts.get(typeName);
+  return dict === undefined ? undefined : ownMethod(dict, name);
+}
+
+/**
  * Own field a method-call node names on a dict, ordered, or stream receiver, located
  * by locateField. Other receivers carry no own fields.
  */
@@ -141,9 +163,7 @@ export function locateOwnFieldRead(
   if (node.type === 'Invoke') return undefined;
   if (node.hasParens || node.args.length > 0) return undefined;
   if (isCallable(receiver) || isTypeValue(receiver)) return undefined;
-  const typeMethod = s.ctx.typeMethodDicts.get(inferType(receiver))?.[
-    node.name
-  ];
+  const typeMethod = findTypeMethod(s, inferType(receiver), node.name);
   if (typeMethod !== undefined && isApplicationCallable(typeMethod)) {
     return undefined;
   }
@@ -206,8 +226,7 @@ export async function evaluateMethod(
 
   const args = await evaluateArgs(s, node.args);
   const typeName = inferType(receiver);
-  const typeDict = s.ctx.typeMethodDicts.get(typeName);
-  const typeMethod = typeDict?.[node.name];
+  const typeMethod = findTypeMethod(s, typeName, node.name);
   if (typeMethod !== undefined && isApplicationCallable(typeMethod)) {
     const result = await invokeTypeMethod(
       s,
@@ -292,7 +311,7 @@ export async function evaluateMethod(
   if (!s.ctx.unvalidatedMethodReceivers.has(node.name)) {
     const supportedTypes: string[] = [];
     for (const [dictType, dict] of s.ctx.typeMethodDicts) {
-      if (dict[node.name] !== undefined) {
+      if (ownMethod(dict, node.name) !== undefined) {
         supportedTypes.push(dictType);
       }
     }
@@ -315,7 +334,7 @@ export async function evaluateMethod(
     }
   } else {
     for (const [, dict] of s.ctx.typeMethodDicts) {
-      const fallbackMethod = dict[node.name];
+      const fallbackMethod = ownMethod(dict, node.name);
       if (
         fallbackMethod !== undefined &&
         isApplicationCallable(fallbackMethod)

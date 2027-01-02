@@ -79,6 +79,7 @@ import {
   evaluateAnnotationAccess,
   invokeCallable,
 } from './closures.js';
+import { findTypeMethod } from './methods.js';
 import type { FieldKey } from './field-access.js';
 import { resolveTypeRef, assertTypeRefCarried } from './types.js';
 import {
@@ -407,15 +408,6 @@ export async function evaluateExistenceCheck(
     return structureMatches(fieldValue, resolved.structure);
   };
 
-  // Bare `.?` probe: no field/key follows, so the check is against the
-  // receiver itself (the accumulated access-chain result) rather than a
-  // field on it. Returns whether the receiver is a valid value (and, when
-  // type-qualified, whether it also matches that type).
-  if (finalAccess === null) {
-    if (value === null || isInvalid(value)) return false;
-    return await matchesType(value);
-  }
-
   // `.?^key` reports whether a callable stores the annotation. Non-callables
   // (streams, type values, invalid values) carry none, so the answer is
   // false. Reads never fall back to defaults, so an unset key is false.
@@ -670,9 +662,7 @@ export async function evaluateVariableCarried(
             { field }
           );
         }
-      } else if (
-        s.ctx.typeMethodDicts.get(inferType(value))?.[field] !== undefined
-      ) {
+      } else if (findTypeMethod(s, inferType(value), field) !== undefined) {
         // Field is a built-in method - invoke it
         // Create a synthetic MethodCallNode with no args and call evaluateMethod
         const methodNode: MethodCallNode = {

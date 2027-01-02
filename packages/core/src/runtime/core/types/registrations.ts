@@ -88,13 +88,17 @@ export function inferTypeName(value: RillValue): RillTypeName {
 
 /** Format a value as a human-readable string. */
 export function formatValue(value: RillValue): string {
-  return dispatchByIdentity(
+  const formatted = dispatchByIdentity<string | null>(
     value,
     (reg) => reg.protocol.format(value),
-    // A raw JS function stringifies to its source text; render an opaque label.
-    // oxlint-disable-next-line typescript/no-base-to-string -- every non-function RillValue that reaches this fallback is a primitive or has a registered protocol
-    typeof value === 'function' ? '[host function]' : String(value)
+    null
   );
+  if (formatted !== null) return formatted;
+  // Coerced only here: `String()` on a dict holding a `toString` key throws.
+  // A raw JS function stringifies to its source text; render an opaque label.
+  if (typeof value === 'function') return '[host function]';
+  // oxlint-disable-next-line typescript/no-base-to-string -- every non-function RillValue that reaches this fallback is a primitive or has a registered protocol
+  return String(value);
 }
 initFormatNested(formatValue);
 

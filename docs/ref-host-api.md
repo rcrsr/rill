@@ -1351,7 +1351,7 @@ Three helpers on `RuntimeContext` support error-aware extension functions.
 invalidate(error: unknown, meta: InvalidateMeta): RillValue
 ```
 
-Wraps a JavaScript error as an invalid rill value the script can test with `.?` and `.!`. `meta.code` must belong to the core error set (every built-in atom except `ok`). Any other code throws `RILL-R084` at the call; carry domain detail in `raw`.
+Wraps a JavaScript error as an invalid rill value the script can test with `.!`, reading `.!code` and `.!message` for the reason. `meta.code` must belong to the core error set (every built-in atom except `ok`). Any other code throws `RILL-R084` at the call; carry domain detail in `raw`.
 
 | Parameter | Type | Description |
 |-----------|------|-------------|

@@ -849,7 +849,7 @@ Atoms, status sidecars, `guard`, `retry`, vacancy, and recovery patterns.
 | Failure | Caused by | Caught by |
 |---|---|---|
 | Script could have checked (uncatchable) | `error`, `assert`, `:type` mismatch, divide-by-zero (`RILL-R002`), OOB index or missing field (`RILL-R009`), undefined name, arity or type error. Also uncatchable: step limits (`RILL-R010`), host contract violations, any halt inside a source module loaded by `use<>` | nothing — propagates |
-| No check exists (catchable) | Host failure (extension `ctx.invalidate`, missing or failing resolver), time bound, value past its range, content that cannot convert (`"a" -> number`, `RILL-R038`) or serialize (`json(tuple[1])`) | `guard { }`, `retry(attempts: N) { }` |
+| No check exists (catchable) | Host failure (use of an invalid value from `ctx.invalidate` or, with code `#R999`, from a host function that threw; a missing or failing resolver), time bound, value past its range, content that cannot convert (`"a" -> number`, `RILL-R038`) or serialize (`json(tuple[1])`) | `guard { }`, `retry(attempts: N) { }` |
 
 ## Assert and error
 
@@ -991,9 +991,9 @@ A value is **vacant** when empty (`""`, `0`, `false`, `list[]`, `dict[]`) or inv
     guard { json(tuple[1]) } => $out
     $out ?? "fallback"              # "fallback" (invalid is vacant)
 
-## Existence check without halting
+## Existence check
 
-`.?field` returns a boolean; never halts. See `types` for type-combined checks like `.?field&string`.
+`.?field` returns a boolean. On a value that may be invalid, test `.!` before probing a field or type. See `types` for type-combined checks like `.?field&string`.
 
 ## Timeout error atoms
 

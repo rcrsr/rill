@@ -54,7 +54,7 @@ assert.bool 5a7e8e9cfc46
 assert.dollar 191bc4e9bb97
 assert.fail 8b58b422606f
 assert.message-string a54418ecae1a
-assert.non-catchable 6a005e13d63e halt.non-catchable@8eb8c26644b7
+assert.non-catchable 6a005e13d63e halt.non-catchable@f0edbc5f4d43
 assert.pass f9943a52d133
 assertion 93b7f8ab07b7 assertion.trailing-bracket@33ffb806e4b6
 assertion.any c486fea6b8eb
@@ -425,7 +425,7 @@ dispatch.ordered 3922f001c122
 dispatch.path c29bfb0fca3e
 dispatch.select b43bf6dece5b
 dispatch.tuple 2908349a89b3
-duration 198ee8444106 equality.no-overlap@39f213f599cf halt.non-catchable@8eb8c26644b7
+duration 198ee8444106 equality.no-overlap@39f213f599cf halt.non-catchable@f0edbc5f4d43
 duration-split 237e64038cdf duration.months.count@64a3d32ce350 duration.total_ms.count@07e1f741f580
 duration-split.no-months ae06dd327a1c
 duration-split.order 5a9254ad773e duration.value@27f61a90f6a3
@@ -513,11 +513,13 @@ error-code.status-value 968f4dc2232e
 error.halt 47e4fdc51d64
 error.interpolation d6109c97e3c9
 error.no-message 379553b98df8
-error.non-catchable 5384696a5840 halt.non-catchable@8eb8c26644b7
+error.non-catchable 5384696a5840 halt.non-catchable@f0edbc5f4d43
 error.string ad262088c62d
 error.written-message dcbdfd9448de
+existence 4c7ba3fd9cd9 existence.element@a5c4cd82311e
 existence.bracket 34f6bc46ea46
 existence.chain 2782e18dc1fa
+existence.element a5c4cd82311e invalid-value.probe@024c35ff18e2
 existence.found e543db21d88e
 existence.index 2a5509ce5f92
 existence.integer 7852fe326328
@@ -592,7 +594,7 @@ frontmatter.removed-key f19008e24bfa
 frontmatter.unclosed a8d6a6fea972
 guard.catch bf78f704cbc6
 guard.dollar 1f03b764b461
-guard.non-catchable 515624fb6e44 halt.host-contract@17b571d3afe8 halt.limit-fatal@91f1b6663608 halt.non-catchable@8eb8c26644b7 halt.probe-rule@9f93ede68bf9
+guard.non-catchable 515624fb6e44 halt.host-contract@17b571d3afe8 halt.limit-fatal@91f1b6663608 halt.non-catchable@f0edbc5f4d43 halt.probe-rule@9f93ede68bf9
 guard.not-target 00f6cb30f842
 guard.on-codes 2937862d4b07
 guard.on-empty 65db40915a6d
@@ -608,7 +610,7 @@ halt.error-id 83b52ca472fa
 halt.host-contract 17b571d3afe8
 halt.limit-fatal 91f1b6663608
 halt.no-exceptions d77835f93c91
-halt.non-catchable 8eb8c26644b7
+halt.non-catchable f0edbc5f4d43
 halt.parse 6d138afba141
 halt.probe-rule 9f93ede68bf9
 halt.signals 8be052dc02e2
@@ -676,16 +678,19 @@ introspection.presence 0bcfe8c44eaa
 introspection.print-bare 53cda9338c61
 introspection.signature d11d5cc8fffc
 introspection.type-probe 98d4ed5945dd carried-type.effective-probe@da1ca7bbf1a7 carried-type.type-probe@eaad72137ace
-invalid-value 8d76065d82f9 error-code.status@6c04aa70d1af halt.catchable@929ad6135c87 invalid-value.host-code@fb375954e2be invalid-value.unknown-field@e6b22d5d95cc vacancy.vacant@93e05a6e4241
+invalid-value c8fb979083ff error-code.status@6c04aa70d1af halt.catchable@929ad6135c87 invalid-value.host-code@fb375954e2be invalid-value.host-nested@32b214377986 invalid-value.unknown-field@e6b22d5d95cc vacancy.vacant@93e05a6e4241
 invalid-value.access 6b0c47fbf977
 invalid-value.collection b164fa8d8e42
 invalid-value.hold 57118413b4f8
 invalid-value.host-code fb375954e2be
+invalid-value.host-nested 32b214377986 invalid-value.origin@f59e88d4cf82
 invalid-value.host-throw fa96b517004e halt.host-contract@17b571d3afe8 halt.limit-fatal@91f1b6663608
 invalid-value.interpolate c5addb31436e
 invalid-value.map 0cf8609c4ce9
+invalid-value.operator-result 684e7f6d6f06
 invalid-value.origin f59e88d4cf82
 invalid-value.probe 024c35ff18e2
+invalid-value.probe-access 8d1e489582df
 invalid-value.status 7d727ece29c6
 invalid-value.trace-access ce4f15dc4b3b
 invalid-value.trace-catch 297e7f66a14b
@@ -694,7 +699,7 @@ invalid-value.trace-name 28b1fdca175b
 invalid-value.trace-order 53e4a23c153b
 invalid-value.unknown-field e6b22d5d95cc
 invalid-value.valid-status 413a1a114f6b
-invocation 24e6a9c71f68 defaults.param@4bd0a3bd35c5 defaults.param-required@94b94909db07 halt.non-catchable@8eb8c26644b7 invocation.not-function@51244897e4da keyword.other@11d39ac6f7d5 pipe.call-operand@3a33d5a45012 pipe.script-operand@6cce33562a21 scope.child@fb0f345c5707 scope.late-binding@80ad28cdc782 selection.property@a2c17ab01fb9 spread.arg-dict@60818904593b spread.arg-tuple@ca06a765a105
+invocation 24e6a9c71f68 defaults.param@4bd0a3bd35c5 defaults.param-required@94b94909db07 halt.non-catchable@f0edbc5f4d43 invocation.not-function@51244897e4da keyword.other@11d39ac6f7d5 pipe.call-operand@3a33d5a45012 pipe.script-operand@6cce33562a21 scope.child@fb0f345c5707 scope.late-binding@80ad28cdc782 selection.property@a2c17ab01fb9 spread.arg-dict@60818904593b spread.arg-tuple@ca06a765a105
 invocation.arguments-first 506b39f747fd
 invocation.bare-name 02c253c5afa8
 invocation.before-body 248c16d5ba59

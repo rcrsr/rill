@@ -245,7 +245,7 @@ function annotationsEqual(
   if (keysA.length !== keysB.length) return false;
 
   for (const key of keysA) {
-    if (!(key in b)) return false;
+    if (!Object.hasOwn(b, key)) return false;
     const valueA = a[key];
     const valueB = b[key];
     if (valueA === undefined || valueB === undefined) return false;

@@ -281,7 +281,8 @@ async function evaluateStatusProbeValue(
       // Provider-specific raw bag; missing keys surface as "" so
       // `.!foo` never halts on a valid or invalid value.
       const raw = status.raw as Record<string, RillValue>;
-      const val = raw[node.field];
+      // The field name comes from the script, so inherited members miss.
+      const val = Object.hasOwn(raw, node.field) ? raw[node.field] : undefined;
       return val === undefined ? '' : val;
     }
   }

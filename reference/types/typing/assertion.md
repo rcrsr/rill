@@ -132,6 +132,9 @@ dict[a: 1] -> :dict(a: number, b: number = 0)
 
 ## Notes
 
+When #763 is built, `invalid-value.probe-access` narrows `assertion.check`, which then covers
+valid values only.
+
 When #732 is built, `type-form.leaf-parens` replaces `assertion.leaf-args`.
 
 How the asserted type travels is stated by `carried-type`.

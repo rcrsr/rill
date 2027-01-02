@@ -119,5 +119,8 @@ $f.?^type
 
 ## Notes
 
+When #763 is built, `invalid-value.probe-access` narrows `annotation-access.presence-other`,
+which then covers valid values only.
+
 On 0.23.0 `.params` on a function yields a dict of its parameters, and parameter annotations are
 read as `$f.params.x.__annotations.key`.

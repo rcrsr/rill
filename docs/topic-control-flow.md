@@ -772,7 +772,7 @@ range(1, 4) -> seq({ $ * 10 }) -> pass { log($) }
 
 ## Operational Recovery with `guard`
 
-`guard { body }` executes its body. When the body raises a catchable halt (one no check could have ruled out, such as a failing extension call), `guard` replaces the halt with an invalid value instead of stopping execution. The invalid value carries a `:atom` value identifying the failure.
+`guard { body }` executes its body. When the body raises a catchable halt (one no check could have ruled out, such as text that does not parse as a number), `guard` replaces the halt with an invalid value instead of stopping execution. The invalid value carries a `:atom` value identifying the failure.
 
 Mistakes in the script (such as a type error or division by zero), `error`, `assert`, limit halts, and a halt inside a module loaded by `use<>` are never caught and stop the script. See [What Guard Catches](topic-error-handling.md#what-guard-catches).
 
@@ -780,14 +780,14 @@ Mistakes in the script (such as a type error or division by zero), `error`, `ass
 use<ext:app> => $app
 
 guard { $app.fetch("https://api.example.com/data") } => $result
-$result.? ? $result.data ! error "fetch failed: {$result.!}"
+$result.! ? { error "fetch failed: {$result.!message}" } ! $result.data
 ```
 
-The `.?` operator tests whether `$result` is valid. The `.!code` probe reads the error atom when it is not.
+The `.!` probe tests whether `$result` is invalid. The `.!code` and `.!message` probes read why.
 
 ### Invalid Value
 
-An invalid value is a first-class rill value that carries a `:atom` value. It is not an exception. Capture, `??`, and the `.!` and `.?` probes handle it without halting; using it in a pipe, an operator, an interpolation, or a collection literal halts. See [Access vs Non-Access](topic-error-handling.md#access-vs-non-access).
+An invalid value is a first-class rill value that carries a `:atom` value. It is not an exception. Capture, `??`, and the `.!` status probes handle it without halting; using it in a pipe, an operator, an interpolation, or a collection literal halts. See [Access vs Non-Access](topic-error-handling.md#access-vs-non-access).
 
 ```text
 use<ext:app> => $app
@@ -795,10 +795,10 @@ use<ext:app> => $app
 guard { $app.risky_call() } => $r
 $r.!code          # #ok if valid, else an error code such as #TIMEOUT
 $r.!              # bool: true if invalid
-$r.?              # bool: true if valid
+$r.!message       # string: why it failed, empty if valid
 ```
 
-Using an invalid value in a pipe, an operator, an interpolation, or a collection literal halts execution. Test with `.?` before use. See [Access vs Non-Access](topic-error-handling.md#access-vs-non-access).
+Using an invalid value in a pipe, an operator, an interpolation, or a collection literal halts execution. Test with `.!` before use. See [Access vs Non-Access](topic-error-handling.md#access-vs-non-access).
 
 See [Error Handling](topic-error-handling.md) for full patterns and [Error Reference](ref-errors.md) for error codes. The atoms that serve as codes are listed in [Built-in Atoms and the Core Error Set](topic-error-handling.md#built-in-atoms-and-the-core-error-set).
 

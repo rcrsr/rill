@@ -6,9 +6,9 @@
 
 rill has no exceptions and no try/catch. Errors are values.
 
-When a computation fails, the result becomes an **invalid value**. Invalid values carry a status sidecar with an error code, message, and trace. Any access on an invalid value halts execution.
+A failure that `guard` or `retry(attempts: N)` catches, or one a host reports, becomes an **invalid value**; any other failure halts the script. Invalid values carry a status sidecar with an error code, message, and trace. Any access on an invalid value halts execution.
 
-Recovery requires explicit `guard` or `retry(attempts: N)` blocks, which catch only the halts no check could have ruled out. A mistake in the script, such as a type error, halts through them; see [What Guard Catches](#what-guard-catches).
+Recovering from a halt requires explicit `guard` or `retry(attempts: N)` blocks, which catch only the halts no check could have ruled out. A mistake in the script, such as a type error, halts through them; see [What Guard Catches](#what-guard-catches).
 
 | Concept | Syntax | Purpose |
 |---------|--------|---------|
@@ -72,7 +72,6 @@ Not all operations behave the same when applied to an invalid value. The access 
 |------|---------|
 | Capture | `$x => $y` |
 | Status probe | `$x.!` |
-| Presence check | `$x.?field` |
 | Default operator | `$x ?? fallback` |
 | `guard` / `retry(attempts: N)` wrapping | `guard { $x.name }` |
 
@@ -88,6 +87,14 @@ $v.upper
 # Error: access halt
 guard { json(tuple[1]) } => $x
 $x.upper
+```
+
+Test `.!` before probing a field or type of a value that may be invalid:
+
+```rill
+guard { "x" -> number } => $r
+$r.! ? "no value" ! ($r.?name ? "named" ! "unnamed")
+# Result: "no value"
 ```
 
 ---
@@ -283,6 +290,7 @@ One question decides whether `guard` and `retry(attempts: N)` catch a halt: coul
 | Halt | Examples |
 |------|----------|
 | Access to an invalid value | A value a host function returned with `ctx.invalidate` |
+| Host function failure | An error a host function throws, raised when the script uses the `#R999` result |
 | Resolution failure | A resolver that is missing (`RILL-R054`) or fails (`RILL-R056`) |
 | Policy and extension failure | A policy denial (`RILL-R088`), a policy transform cycle (`RILL-R089`), an extension too large to brand (`RILL-R090`) |
 | Time bound | `RILL-R012`, `RILL-R082`, `RILL-R083` |
@@ -443,6 +451,8 @@ Attempt count rules:
 
 `attempts` is required; `retry { body }` and `retry() { body }` halt `#TYPE_MISMATCH`. Any spread in `retry(...)` is a parse error (`RILL-P004`). `retry(attempts: N)` accepts the same `on:` forms as `guard` (`on: #CODE` or `on: list[#CODE, ...]`) and the same core error set. Non-matching halts propagate immediately.
 
+`retry` re-runs the body only when it halts. A body that returns an invalid value, such as a host result from `ctx.invalidate`, is not a failed attempt: `retry` yields that value without running the body again.
+
 ```text
 use<ext:app> => $app
 retry(attempts: 3, on: #UNAVAILABLE) {
@@ -523,18 +533,18 @@ Frame fields:
 | `site` | string | Source location (`file.rill:line`) |
 | `kind` | string | One of six kinds; see table below |
 | `fn` | string | Host fn name, operator, or type op; `""` when not applicable |
-| `wrapped` | dict | Prior status dict; empty except on `wrap` frames |
+| `wrapped` | dict | Status dict (`code`, `message`, `provider`, `raw`); empty except on `wrap` frames |
 
 Frame kinds:
 
 | Kind | Appended when |
 |------|--------------|
-| `host` | Extension calls `ctx.invalidate`. First frame on a new invalid value. |
-| `type` | A type assertion or conversion fails. |
-| `access` | An invalid value is accessed (pipe, method, arithmetic, etc.). |
+| `host` | A host function calls `ctx.invalidate` or throws, or the runtime raises an evaluation failure, such as a string that does not parse as a number or a time bound. A halt leaving a built-in, method, or host function call adds another. |
+| `type` | A type assertion fails, or a built-in rejects content, such as `json` of a tuple or `datetime` of unparsable text. |
+| `access` | An invalid value is accessed (pipe, method, arithmetic, etc.), or a halt leaves a script function call. |
 | `guard-caught` | A `guard` or `retry(attempts: N)` block catches a halt. |
-| `guard-rethrow` | A caught invalid value is re-accessed and halts again. |
-| `wrap` | `error "..."` wraps an invalid value; `wrapped` carries the prior status. |
+| `guard-rethrow` | Reserved; nothing appends it. Accessing a caught value again appends `access`. |
+| `wrap` | An `error` statement has an interpolated message; `wrapped` carries that error's own status. |
 
 Read the trace with `.!trace`:
 
@@ -546,18 +556,17 @@ $result.!trace -> seq({
 })
 ```
 
-A trace with 3 frames from `retry(attempts: 3)` exhaustion looks like:
+When `retry(attempts: 3)` exhausts its attempts, the trace holds three `guard-caught` frames:
 
-```text
-[
-  [kind: "access", site: "script:2", fn: "pipe"],
-  [kind: "guard-caught", site: "script:1", fn: "retry"],
-  [kind: "guard-caught", site: "script:1", fn: "retry"],
-  [kind: "guard-caught", site: "script:1", fn: "retry"]
-]
+```rill
+retry(attempts: 3) {
+  "x" -> number
+} => $result
+$result.!trace -> filter({ $.kind == "guard-caught" }) -> .len
+# Result: 3
 ```
 
-Each `retry(attempts: N)` exhaustion adds one `guard-caught` frame per attempt.
+The frames before them record the failure from the last attempt only. `retry(attempts: N)` adds one `guard-caught` frame per attempt, so an exhausted block carries `N` of them.
 
 ---
 

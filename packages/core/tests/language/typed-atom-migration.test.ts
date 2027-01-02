@@ -7,10 +7,8 @@
  *           on the RILL-R004 sites migrated to typed atoms.
  * - IC-6  : Type assertion failure produces an invalid `#TYPE_MISMATCH`
  *           with a `type` trace frame; `guard` does not catch it (FR-ERR-17).
- * - IC-6  : Stream chunk-type mismatch at yield produces an invalid
- *           `#TYPE_MISMATCH` that `guard` does not catch.
- * - FR-ERR-17 (test remediation): `.!code` probes confirm the migrated
- *           sites raise the new typed atom rather than RILL-R004.
+ * - FR-ERR-17 (test remediation): halt assertions confirm the migrated
+ *           sites raise the typed atom rather than RILL-R004.
  */
 
 import { describe, expect, it } from 'vitest';
@@ -41,16 +39,13 @@ describe('Phase 4.1: RILL-R004 migrated to typed atoms (FR-ERR-17)', () => {
       expect(kinds).not.toContain('guard-caught');
     });
 
-    it('`42 -> :string` throws `RuntimeHaltSignal` when ungarded', async () => {
+    it('`42 -> :string` throws `RuntimeHaltSignal` when unguarded', async () => {
       const src = `42 -> :string`;
       await expect(runScript(src)).rejects.toBeInstanceOf(RuntimeHaltSignal);
     });
 
     it('does not let guard recover `42 -> :string`', async () => {
-      const src = `
-        guard { 42 -> :string } => $x
-        $x.!code
-      `;
+      const src = `guard { 42 -> :string }`;
       await expectHalt(() => runScript(src), { code: 'TYPE_MISMATCH' });
     });
   });

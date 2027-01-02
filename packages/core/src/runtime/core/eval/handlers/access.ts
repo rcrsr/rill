@@ -57,7 +57,7 @@ export { RuntimeHaltSignal };
 
 /**
  * `accessHaltGate` is defined in `types/halt.ts` so the type-layer helpers
- * can gate too; evaluator handlers import it from here.
+ * can gate too; it is re-exported here for existing importers.
  */
 export { accessHaltGate };
 

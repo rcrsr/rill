@@ -1040,7 +1040,7 @@ describe('protocol converter halt remap', () => {
       expect(result).toBe('recovered');
     });
 
-    it('remaps a string-to-bool protocol halt to catchable R036', async () => {
+    it('remaps a string-to-bool protocol halt to non-catchable R036', async () => {
       stubConverter(
         'string',
         'bool',
@@ -1055,9 +1055,12 @@ describe('protocol converter halt remap', () => {
       expect(status.message).toBe('cannot convert string to bool');
       expect(status.raw['source']).toBe('string');
       expect(status.raw['target']).toBe('bool');
+      await expectHalt(() => run('guard { "maybe" -> bool }'), {
+        code: ERROR_ATOMS[ERROR_IDS.RILL_R036],
+      });
     });
 
-    it('remaps a number-to-bool protocol halt to catchable R036', async () => {
+    it('remaps a number-to-bool protocol halt to non-catchable R036', async () => {
       stubConverter(
         'number',
         'bool',
@@ -1070,6 +1073,9 @@ describe('protocol converter halt remap', () => {
       const status = getStatus(halt.value);
       expect(status.code).toBe(resolveAtom(ERROR_ATOMS[ERROR_IDS.RILL_R036]));
       expect(status.message).toBe('cannot convert number to bool');
+      await expectHalt(() => run('guard { 5 -> bool }'), {
+        code: ERROR_ATOMS[ERROR_IDS.RILL_R036],
+      });
     });
   });
 });

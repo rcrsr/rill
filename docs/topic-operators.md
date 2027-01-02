@@ -796,7 +796,7 @@ $result.!message       # string message
 | `$v.!trace` | `list` of trace-frame dicts |
 | `$v.!<other>` | provider-specific raw field; missing keys yield `""` |
 
-Compare with existence probes: `.?` tests presence (returns `bool`). `.!` bare also returns `bool`; field projections (`.!code`, `.!message`, ...) return the projected value's type. See [Error Handling](topic-error-handling.md) for guard and invalid value patterns.
+Use `.!` after `guard` to branch on an invalid result; `.!code` and `.!message` give the reason. Compare with existence probes: `.?field` tests presence (returns `bool`). `.!` bare also returns `bool`; field projections (`.!code`, `.!message`, ...) return the projected value's type. See [Error Handling](topic-error-handling.md) for guard and invalid value patterns.
 
 ---
 
@@ -839,17 +839,6 @@ Method calls evaluate fully before the default operator applies.
 ---
 
 ## Existence Operators
-
-### Presence Probe `.?`
-
-`.?` on a bare value (no field name) returns `true` when the current `$` is a valid (non-halted) value.
-
-```text
-$result.?           # true if $result is valid, false if invalid
-$value -> .?        # bool: present and valid?
-```
-
-Use `.?` after `guard` to branch on success vs. invalid result. The status probe `.!code` retrieves the specific code when `.?` returns false.
 
 ### Field Existence `.?field`
 

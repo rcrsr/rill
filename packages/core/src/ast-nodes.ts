@@ -620,16 +620,11 @@ export interface VariableNode extends BaseNode {
 
 /**
  * Existence check configuration.
- * For .?path (just exists), .?path&type (exists AND type matches), or a bare
- * .? probe (finalAccess: null) that checks the receiver itself rather than a
- * field/index on it.
+ * For .?path (just exists) or .?path&type (exists AND type matches).
  */
 export interface ExistenceCheck {
-  /**
-   * The final field/index being checked for existence, or null for a bare
-   * `.?` probe that checks the validity of the receiver itself.
-   */
-  readonly finalAccess: PropertyAccess | null;
+  /** The final field/index/annotation being checked for existence */
+  readonly finalAccess: PropertyAccess;
   /** Optional type check: returns true only if exists AND matches type */
   readonly typeRef: TypeRef | null;
 }

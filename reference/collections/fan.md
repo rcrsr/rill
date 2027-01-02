@@ -77,3 +77,8 @@ list[1, 2, 3, 4] -> fan({ $ + 1 }, dict[concurrency: 2])
 # Error: fan: options.concurrency must be a positive integer, got 0
 list[1] -> fan({ $ }, dict[concurrency: 0])
 ```
+
+## Notes
+
+When #764 is built, `invalid-value.operator-result` narrows `fan.result`, which then covers
+valid results only.

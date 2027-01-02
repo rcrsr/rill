@@ -68,3 +68,8 @@ list[1, 2, 3, 4] -> seq({
 list[1, 2] -> seq({ ($ == 1) ? 1 ! "a" }) -> .^type
 # Result: list(union(number, string))
 ```
+
+## Notes
+
+When #764 is built, `invalid-value.operator-result` narrows `seq.result`, which then covers
+valid results only.

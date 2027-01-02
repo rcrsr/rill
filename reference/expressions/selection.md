@@ -7,7 +7,7 @@ issues: []
 grammar: []
 errors: [INVALID_INPUT, RILL-P012, RILL-R002, RILL-R003, RILL-R005, RILL-R009, TYPE_MISMATCH]
 depends: [dict, ordered, list, tuple, map, string, carried-type]
-tests: [property-access.test.ts, dynamic-field-access.test.ts, list-dispatch.test.ts, unified-dispatch.test.ts, ordered-access.test.ts, access-halt.test.ts, default-value-operator.test.ts, map-selection.test.ts, map-membership.test.ts]
+tests: [property-access.test.ts, dynamic-field-access.test.ts, list-dispatch.test.ts, unified-dispatch.test.ts, ordered-access.test.ts, access-halt.test.ts, default-value-operator.test.ts, map-selection.test.ts, map-membership.test.ts, identifier-prototype-names.test.ts]
 ---
 
 # Selection

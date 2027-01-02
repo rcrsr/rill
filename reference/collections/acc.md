@@ -56,3 +56,8 @@ list[1, 2, 3] -> acc(0, {
 list[] -> acc(0, { $@ + $ })
 # Result: list[]
 ```
+
+## Notes
+
+When #764 is built, `invalid-value.operator-result` narrows `acc.result`, which then covers
+valid results only.

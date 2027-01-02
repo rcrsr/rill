@@ -844,7 +844,7 @@ $f.^timeout  # No ^(timeout: ...) set
 
 **Cause:** A dict, ordered, or map key, or a list, tuple or ordered index, does not exist in the value. Index access through [], .at, or list[...] dispatch raises it when the index is outside the valid range.
 
-**Resolution:** Check property name spelling, verify the property exists, or use null-coalescing (??) to provide default. For safe access, use .? operator.
+**Resolution:** Check property name spelling, verify the property exists, or use null-coalescing (??) to provide default. For safe access, test with an existence check such as .?field.
 
 **Example:**
 

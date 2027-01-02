@@ -237,6 +237,8 @@ Consult the owner before acting when the reference:
 - conflicts with an accepted ADR or a decided issue, or
 - otherwise looks wrong.
 
+Verify every claim about language behavior against `reference/` before stating it or recommending from it, including claims from subagents, reviews, and issues. Read the owning rules yourself, cite their ids, and quote the text that decides the case. Before saying the reference is silent, search it by concept as well as by syntax: `.?` on an invalid value is decided in part by `invalid-value.access` and `invalid-value.hold`, which never mention `.?`. A locked test is evidence only when the rule it cites says what the test asserts.
+
 Never resolve such an ambiguity alone, and never encode the runtime's current behavior as a rule. Bring the question with the rules involved, the evidence, and a proposed amendment. Every rule change, once agreed, follows `reference/CLAUDE.md` and its gates (`pnpm ref lint`, `pnpm ref check`).
 
 ADRs record why a decision was made; `reference/` records what the language does. An ADR that contradicts a rule is a defect to raise with the owner, not a tiebreaker.

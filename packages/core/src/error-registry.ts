@@ -1137,7 +1137,7 @@ const ERROR_DEFINITIONS: ErrorDefinition[] = [
     cause:
       'A dict, ordered, or map key, or a list, tuple or ordered index, does not exist in the value. Index access through [], .at, or list[...] dispatch raises it when the index is outside the valid range.',
     resolution:
-      'Check property name spelling, verify the property exists, or use null-coalescing (??) to provide default. For safe access, use .? operator.',
+      'Check property name spelling, verify the property exists, or use null-coalescing (??) to provide default. For safe access, test with an existence check such as .?field.',
     examples: [
       {
         description: 'Missing dict key',

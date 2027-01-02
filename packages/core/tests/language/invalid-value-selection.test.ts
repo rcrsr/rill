@@ -49,14 +49,6 @@ describe.each(INVALID_SOURCES)(
       }
     );
 
-    rule('invalid-value.access').it.each(['$b.?a', '$b.?["a"]', '$b.?'])(
-      'answers false to the probe %s',
-      async (probe) => {
-        const result = await runWithInvalid(`${setup}${probe}`);
-        expect(result).toBe(false);
-      }
-    );
-
     rule('invalid-value.access').it.each(['$b.a ?? 1', '$b[0] ?? 1'])(
       'recovers %s with the default',
       async (read) => {

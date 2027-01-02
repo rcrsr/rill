@@ -19216,8 +19216,8 @@
     "file": "default-value-operator.test.ts",
     "diagnostics": [
       {
-        "code": "CAPTURE_INLINE_CHAIN",
-        "message": "Consider inline capture: '=> $x -> ...' instead of separate statements",
+        "code": "THROWAWAY_CAPTURE",
+        "message": "'$x' is captured but never referenced",
         "severity": "info",
         "location": {
           "line": 2,
@@ -27132,59 +27132,6 @@
     "diagnostics": [
       {
         "code": "CAPTURE_INLINE_CHAIN",
-        "message": "Consider inline capture: '=> $x -> ...' instead of separate statements",
-        "severity": "info",
-        "location": {
-          "line": 2,
-          "column": 14,
-          "offset": 14
-        },
-        "context": "5 => $x",
-        "fix": null
-      }
-    ]
-  },
-  {
-    "index": 2468,
-    "file": "existence-check.test.ts",
-    "diagnostics": [
-      {
-        "location": {
-          "line": 2,
-          "column": 9,
-          "offset": 9
-        },
-        "severity": "info",
-        "code": "GUARD_BARE",
-        "message": "Bare guard catches every catchable halt. Prefer guard(on: list[#X, ...]) to make recoverability explicit.",
-        "context": "guard { \"a\" -> number } => $x",
-        "fix": null
-      },
-      {
-        "code": "CAPTURE_INLINE_CHAIN",
-        "message": "Consider inline capture: '=> $x -> ...' instead of separate statements",
-        "severity": "info",
-        "location": {
-          "line": 2,
-          "column": 36,
-          "offset": 36
-        },
-        "context": "guard { \"a\" -> number } => $x",
-        "fix": null
-      }
-    ]
-  },
-  {
-    "index": 2469,
-    "file": "existence-check.test.ts",
-    "diagnostics": []
-  },
-  {
-    "index": 2470,
-    "file": "existence-check.test.ts",
-    "diagnostics": [
-      {
-        "code": "CAPTURE_INLINE_CHAIN",
         "message": "Consider inline capture: '=> $result -> ...' instead of separate statements",
         "severity": "info",
         "location": {
@@ -27198,7 +27145,7 @@
     ]
   },
   {
-    "index": 2471,
+    "index": 2468,
     "file": "existence-check.test.ts",
     "diagnostics": [
       {
@@ -27216,7 +27163,7 @@
     ]
   },
   {
-    "index": 2472,
+    "index": 2469,
     "file": "existence-check.test.ts",
     "diagnostics": [
       {
@@ -27234,32 +27181,27 @@
     ]
   },
   {
+    "index": 2470,
+    "file": "existence-check.test.ts",
+    "diagnostics": []
+  },
+  {
+    "index": 2471,
+    "file": "existence-check.test.ts",
+    "diagnostics": []
+  },
+  {
+    "index": 2472,
+    "file": "existence-check.test.ts",
+    "diagnostics": []
+  },
+  {
     "index": 2473,
     "file": "existence-check.test.ts",
     "diagnostics": []
   },
   {
     "index": 2474,
-    "file": "existence-check.test.ts",
-    "diagnostics": []
-  },
-  {
-    "index": 2475,
-    "file": "existence-check.test.ts",
-    "diagnostics": []
-  },
-  {
-    "index": 2476,
-    "file": "existence-check.test.ts",
-    "diagnostics": []
-  },
-  {
-    "index": 2477,
-    "file": "existence-check.test.ts",
-    "diagnostics": []
-  },
-  {
-    "index": 2478,
     "file": "existence-check.test.ts",
     "diagnostics": [
       {
@@ -27277,7 +27219,7 @@
     ]
   },
   {
-    "index": 2479,
+    "index": 2475,
     "file": "existence-check.test.ts",
     "diagnostics": [
       {
@@ -27295,7 +27237,7 @@
     ]
   },
   {
-    "index": 2480,
+    "index": 2476,
     "file": "existence-check.test.ts",
     "diagnostics": [
       {
@@ -27313,7 +27255,7 @@
     ]
   },
   {
-    "index": 2481,
+    "index": 2477,
     "file": "existence-check.test.ts",
     "diagnostics": [
       {
@@ -27331,7 +27273,7 @@
     ]
   },
   {
-    "index": 2482,
+    "index": 2478,
     "file": "existence-check.test.ts",
     "diagnostics": [
       {
@@ -27349,7 +27291,7 @@
     ]
   },
   {
-    "index": 2483,
+    "index": 2479,
     "file": "existence-check.test.ts",
     "diagnostics": [
       {
@@ -27365,6 +27307,26 @@
         "fix": null
       }
     ]
+  },
+  {
+    "index": 2480,
+    "file": "expressions.test.ts",
+    "diagnostics": []
+  },
+  {
+    "index": 2481,
+    "file": "expressions.test.ts",
+    "diagnostics": []
+  },
+  {
+    "index": 2482,
+    "file": "expressions.test.ts",
+    "diagnostics": []
+  },
+  {
+    "index": 2483,
+    "file": "expressions.test.ts",
+    "diagnostics": []
   },
   {
     "index": 2484,
@@ -27384,7 +27346,20 @@
   {
     "index": 2487,
     "file": "expressions.test.ts",
-    "diagnostics": []
+    "diagnostics": [
+      {
+        "code": "CAPTURE_INLINE_CHAIN",
+        "message": "Consider inline capture: '=> $s -> ...' instead of separate statements",
+        "severity": "info",
+        "location": {
+          "line": 1,
+          "column": 12,
+          "offset": 11
+        },
+        "context": "\"hello\" => $s",
+        "fix": null
+      }
+    ]
   },
   {
     "index": 2488,
@@ -27404,20 +27379,7 @@
   {
     "index": 2491,
     "file": "expressions.test.ts",
-    "diagnostics": [
-      {
-        "code": "CAPTURE_INLINE_CHAIN",
-        "message": "Consider inline capture: '=> $s -> ...' instead of separate statements",
-        "severity": "info",
-        "location": {
-          "line": 1,
-          "column": 12,
-          "offset": 11
-        },
-        "context": "\"hello\" => $s",
-        "fix": null
-      }
-    ]
+    "diagnostics": []
   },
   {
     "index": 2492,
@@ -27472,26 +27434,6 @@
   {
     "index": 2502,
     "file": "expressions.test.ts",
-    "diagnostics": []
-  },
-  {
-    "index": 2503,
-    "file": "expressions.test.ts",
-    "diagnostics": []
-  },
-  {
-    "index": 2504,
-    "file": "expressions.test.ts",
-    "diagnostics": []
-  },
-  {
-    "index": 2505,
-    "file": "expressions.test.ts",
-    "diagnostics": []
-  },
-  {
-    "index": 2506,
-    "file": "expressions.test.ts",
     "diagnostics": [
       {
         "code": "IMPLICIT_DOLLAR_FUNCTION",
@@ -27508,7 +27450,7 @@
     ]
   },
   {
-    "index": 2507,
+    "index": 2503,
     "file": "expressions.test.ts",
     "diagnostics": [
       {
@@ -27526,7 +27468,7 @@
     ]
   },
   {
-    "index": 2508,
+    "index": 2504,
     "file": "expressions.test.ts",
     "diagnostics": [
       {
@@ -27542,6 +27484,26 @@
         "fix": null
       }
     ]
+  },
+  {
+    "index": 2505,
+    "file": "expressions.test.ts",
+    "diagnostics": []
+  },
+  {
+    "index": 2506,
+    "file": "expressions.test.ts",
+    "diagnostics": []
+  },
+  {
+    "index": 2507,
+    "file": "expressions.test.ts",
+    "diagnostics": []
+  },
+  {
+    "index": 2508,
+    "file": "expressions.test.ts",
+    "diagnostics": []
   },
   {
     "index": 2509,
@@ -27566,7 +27528,20 @@
   {
     "index": 2513,
     "file": "expressions.test.ts",
-    "diagnostics": []
+    "diagnostics": [
+      {
+        "code": "PREFER_MAP",
+        "message": "Consider using 'fan' instead of 'seq' for pure transformations (no side effects)",
+        "severity": "info",
+        "location": {
+          "line": 1,
+          "column": 21,
+          "offset": 20
+        },
+        "context": "3 -> range(0, $) -> seq({ $ })",
+        "fix": null
+      }
+    ]
   },
   {
     "index": 2514,
@@ -27586,20 +27561,7 @@
   {
     "index": 2517,
     "file": "expressions.test.ts",
-    "diagnostics": [
-      {
-        "code": "PREFER_MAP",
-        "message": "Consider using 'fan' instead of 'seq' for pure transformations (no side effects)",
-        "severity": "info",
-        "location": {
-          "line": 1,
-          "column": 21,
-          "offset": 20
-        },
-        "context": "3 -> range(0, $) -> seq({ $ })",
-        "fix": null
-      }
-    ]
+    "diagnostics": []
   },
   {
     "index": 2518,
@@ -27608,26 +27570,6 @@
   },
   {
     "index": 2519,
-    "file": "expressions.test.ts",
-    "diagnostics": []
-  },
-  {
-    "index": 2520,
-    "file": "expressions.test.ts",
-    "diagnostics": []
-  },
-  {
-    "index": 2521,
-    "file": "expressions.test.ts",
-    "diagnostics": []
-  },
-  {
-    "index": 2522,
-    "file": "expressions.test.ts",
-    "diagnostics": []
-  },
-  {
-    "index": 2523,
     "file": "expressions.test.ts",
     "diagnostics": [
       {
@@ -27645,7 +27587,7 @@
     ]
   },
   {
-    "index": 2524,
+    "index": 2520,
     "file": "expressions.test.ts",
     "diagnostics": [
       {
@@ -27663,7 +27605,7 @@
     ]
   },
   {
-    "index": 2525,
+    "index": 2521,
     "file": "expressions.test.ts",
     "diagnostics": [
       {
@@ -27676,6 +27618,39 @@
           "offset": 12
         },
         "context": "tuple[1] => $t",
+        "fix": null
+      }
+    ]
+  },
+  {
+    "index": 2522,
+    "file": "expressions.test.ts",
+    "diagnostics": []
+  },
+  {
+    "index": 2523,
+    "file": "expressions.test.ts",
+    "diagnostics": []
+  },
+  {
+    "index": 2524,
+    "file": "expressions.test.ts",
+    "diagnostics": []
+  },
+  {
+    "index": 2525,
+    "file": "expressions.test.ts",
+    "diagnostics": [
+      {
+        "code": "CAPTURE_INLINE_CHAIN",
+        "message": "Consider inline capture: '=> $d -> ...' instead of separate statements",
+        "severity": "info",
+        "location": {
+          "line": 1,
+          "column": 33,
+          "offset": 32
+        },
+        "context": "dict[a: dict[b: list[5, 6]]] => $d",
         "fix": null
       }
     ]
@@ -27698,20 +27673,7 @@
   {
     "index": 2529,
     "file": "expressions.test.ts",
-    "diagnostics": [
-      {
-        "code": "CAPTURE_INLINE_CHAIN",
-        "message": "Consider inline capture: '=> $d -> ...' instead of separate statements",
-        "severity": "info",
-        "location": {
-          "line": 1,
-          "column": 33,
-          "offset": 32
-        },
-        "context": "dict[a: dict[b: list[5, 6]]] => $d",
-        "fix": null
-      }
-    ]
+    "diagnostics": []
   },
   {
     "index": 2530,
@@ -27755,22 +27717,22 @@
   },
   {
     "index": 2538,
-    "file": "expressions.test.ts",
+    "file": "extraction.test.ts",
     "diagnostics": []
   },
   {
     "index": 2539,
-    "file": "expressions.test.ts",
+    "file": "extraction.test.ts",
     "diagnostics": []
   },
   {
     "index": 2540,
-    "file": "expressions.test.ts",
+    "file": "extraction.test.ts",
     "diagnostics": []
   },
   {
     "index": 2541,
-    "file": "expressions.test.ts",
+    "file": "extraction.test.ts",
     "diagnostics": []
   },
   {
@@ -27921,7 +27883,20 @@
   {
     "index": 2571,
     "file": "extraction.test.ts",
-    "diagnostics": []
+    "diagnostics": [
+      {
+        "code": "THROWAWAY_CAPTURE",
+        "message": "'$start' is captured and used only once, away from its capture; consider inlining instead",
+        "severity": "info",
+        "location": {
+          "line": 2,
+          "column": 16,
+          "offset": 16
+        },
+        "context": "2 => $start",
+        "fix": null
+      }
+    ]
   },
   {
     "index": 2572,
@@ -27941,25 +27916,25 @@
   {
     "index": 2575,
     "file": "extraction.test.ts",
-    "diagnostics": [
-      {
-        "code": "THROWAWAY_CAPTURE",
-        "message": "'$start' is captured and used only once, away from its capture; consider inlining instead",
-        "severity": "info",
-        "location": {
-          "line": 2,
-          "column": 16,
-          "offset": 16
-        },
-        "context": "2 => $start",
-        "fix": null
-      }
-    ]
+    "diagnostics": []
   },
   {
     "index": 2576,
     "file": "extraction.test.ts",
-    "diagnostics": []
+    "diagnostics": [
+      {
+        "location": {
+          "line": 1,
+          "column": 1,
+          "offset": 0
+        },
+        "severity": "info",
+        "code": "GUARD_BARE",
+        "message": "Bare guard catches every catchable halt. Prefer guard(on: list[#X, ...]) to make recoverability explicit.",
+        "context": "guard { list[1, 2, 3] -> slice<::0> }",
+        "fix": null
+      }
+    ]
   },
   {
     "index": 2577,
@@ -27979,20 +27954,7 @@
   {
     "index": 2580,
     "file": "extraction.test.ts",
-    "diagnostics": [
-      {
-        "location": {
-          "line": 1,
-          "column": 1,
-          "offset": 0
-        },
-        "severity": "info",
-        "code": "GUARD_BARE",
-        "message": "Bare guard catches every catchable halt. Prefer guard(on: list[#X, ...]) to make recoverability explicit.",
-        "context": "guard { list[1, 2, 3] -> slice<::0> }",
-        "fix": null
-      }
-    ]
+    "diagnostics": []
   },
   {
     "index": 2581,
@@ -28046,22 +28008,22 @@
   },
   {
     "index": 2591,
-    "file": "extraction.test.ts",
+    "file": "fn-literal.test.ts",
     "diagnostics": []
   },
   {
     "index": 2592,
-    "file": "extraction.test.ts",
+    "file": "fn-literal.test.ts",
     "diagnostics": []
   },
   {
     "index": 2593,
-    "file": "extraction.test.ts",
+    "file": "fn-literal.test.ts",
     "diagnostics": []
   },
   {
     "index": 2594,
-    "file": "extraction.test.ts",
+    "file": "fn-literal.test.ts",
     "diagnostics": []
   },
   {
@@ -28117,26 +28079,6 @@
   {
     "index": 2605,
     "file": "fn-literal.test.ts",
-    "diagnostics": []
-  },
-  {
-    "index": 2606,
-    "file": "fn-literal.test.ts",
-    "diagnostics": []
-  },
-  {
-    "index": 2607,
-    "file": "fn-literal.test.ts",
-    "diagnostics": []
-  },
-  {
-    "index": 2608,
-    "file": "fn-literal.test.ts",
-    "diagnostics": []
-  },
-  {
-    "index": 2609,
-    "file": "fn-literal.test.ts",
     "diagnostics": [
       {
         "code": "THROWAWAY_CAPTURE",
@@ -28153,12 +28095,12 @@
     ]
   },
   {
-    "index": 2610,
+    "index": 2606,
     "file": "fn-literal.test.ts",
     "diagnostics": []
   },
   {
-    "index": 2611,
+    "index": 2607,
     "file": "fn-literal.test.ts",
     "diagnostics": [
       {
@@ -28176,7 +28118,7 @@
     ]
   },
   {
-    "index": 2612,
+    "index": 2608,
     "file": "fn-literal.test.ts",
     "diagnostics": [
       {
@@ -28189,6 +28131,52 @@
           "offset": 61
         },
         "context": "fn(^(description: \"the input\") x: number) { $x } => $f",
+        "fix": null
+      }
+    ]
+  },
+  {
+    "index": 2609,
+    "file": "fn-type.test.ts",
+    "diagnostics": [
+      {
+        "code": "CAPTURE_INLINE_CHAIN",
+        "message": "Consider inline capture: '=> $f -> ...' instead of separate statements",
+        "severity": "info",
+        "location": {
+          "line": 1,
+          "column": 25,
+          "offset": 24
+        },
+        "context": "fn(x: number) { $x } => $f",
+        "fix": null
+      }
+    ]
+  },
+  {
+    "index": 2610,
+    "file": "fn-type.test.ts",
+    "diagnostics": []
+  },
+  {
+    "index": 2611,
+    "file": "fn-type.test.ts",
+    "diagnostics": []
+  },
+  {
+    "index": 2612,
+    "file": "fn-type.test.ts",
+    "diagnostics": [
+      {
+        "code": "CAPTURE_INLINE_CHAIN",
+        "message": "Consider inline capture: '=> $f -> ...' instead of separate statements",
+        "severity": "info",
+        "location": {
+          "line": 1,
+          "column": 25,
+          "offset": 24
+        },
+        "context": "fn(x: number) { $x } => $f",
         "fix": null
       }
     ]
@@ -28219,7 +28207,20 @@
   {
     "index": 2615,
     "file": "fn-type.test.ts",
-    "diagnostics": []
+    "diagnostics": [
+      {
+        "code": "THROWAWAY_CAPTURE",
+        "message": "'$fns' is captured but never referenced",
+        "severity": "info",
+        "location": {
+          "line": 1,
+          "column": 31,
+          "offset": 30
+        },
+        "context": "list[fn(x: number) { $x }] => $fns:list(fn(x: string):string)",
+        "fix": null
+      }
+    ]
   },
   {
     "index": 2616,
@@ -28249,65 +28250,6 @@
         "severity": "info",
         "location": {
           "line": 1,
-          "column": 25,
-          "offset": 24
-        },
-        "context": "fn(x: number) { $x } => $f",
-        "fix": null
-      }
-    ]
-  },
-  {
-    "index": 2618,
-    "file": "fn-type.test.ts",
-    "diagnostics": []
-  },
-  {
-    "index": 2619,
-    "file": "fn-type.test.ts",
-    "diagnostics": [
-      {
-        "code": "THROWAWAY_CAPTURE",
-        "message": "'$fns' is captured but never referenced",
-        "severity": "info",
-        "location": {
-          "line": 1,
-          "column": 31,
-          "offset": 30
-        },
-        "context": "list[fn(x: number) { $x }] => $fns:list(fn(x: string):string)",
-        "fix": null
-      }
-    ]
-  },
-  {
-    "index": 2620,
-    "file": "fn-type.test.ts",
-    "diagnostics": [
-      {
-        "code": "CAPTURE_INLINE_CHAIN",
-        "message": "Consider inline capture: '=> $f -> ...' instead of separate statements",
-        "severity": "info",
-        "location": {
-          "line": 1,
-          "column": 25,
-          "offset": 24
-        },
-        "context": "fn(x: number) { $x } => $f",
-        "fix": null
-      }
-    ]
-  },
-  {
-    "index": 2621,
-    "file": "fn-type.test.ts",
-    "diagnostics": [
-      {
-        "code": "CAPTURE_INLINE_CHAIN",
-        "message": "Consider inline capture: '=> $f -> ...' instead of separate statements",
-        "severity": "info",
-        "location": {
-          "line": 1,
           "column": 21,
           "offset": 20
         },
@@ -28315,6 +28257,39 @@
         "fix": null
       }
     ]
+  },
+  {
+    "index": 2618,
+    "file": "fn-type.test.ts",
+    "diagnostics": [
+      {
+        "code": "CAPTURE_INLINE_CHAIN",
+        "message": "Consider inline capture: '=> $f -> ...' instead of separate statements",
+        "severity": "info",
+        "location": {
+          "line": 1,
+          "column": 15,
+          "offset": 14
+        },
+        "context": "fn() { 1 } => $f",
+        "fix": null
+      }
+    ]
+  },
+  {
+    "index": 2619,
+    "file": "fn-type.test.ts",
+    "diagnostics": []
+  },
+  {
+    "index": 2620,
+    "file": "fn-type.test.ts",
+    "diagnostics": []
+  },
+  {
+    "index": 2621,
+    "file": "fn-type.test.ts",
+    "diagnostics": []
   },
   {
     "index": 2622,
@@ -28337,39 +28312,6 @@
   {
     "index": 2623,
     "file": "fn-type.test.ts",
-    "diagnostics": []
-  },
-  {
-    "index": 2624,
-    "file": "fn-type.test.ts",
-    "diagnostics": []
-  },
-  {
-    "index": 2625,
-    "file": "fn-type.test.ts",
-    "diagnostics": []
-  },
-  {
-    "index": 2626,
-    "file": "fn-type.test.ts",
-    "diagnostics": [
-      {
-        "code": "CAPTURE_INLINE_CHAIN",
-        "message": "Consider inline capture: '=> $f -> ...' instead of separate statements",
-        "severity": "info",
-        "location": {
-          "line": 1,
-          "column": 15,
-          "offset": 14
-        },
-        "context": "fn() { 1 } => $f",
-        "fix": null
-      }
-    ]
-  },
-  {
-    "index": 2627,
-    "file": "fn-type.test.ts",
     "diagnostics": [
       {
         "code": "CAPTURE_INLINE_CHAIN",
@@ -28384,6 +28326,26 @@
         "fix": null
       }
     ]
+  },
+  {
+    "index": 2624,
+    "file": "fn-type.test.ts",
+    "diagnostics": []
+  },
+  {
+    "index": 2625,
+    "file": "fn-type.test.ts",
+    "diagnostics": []
+  },
+  {
+    "index": 2626,
+    "file": "fn-type.test.ts",
+    "diagnostics": []
+  },
+  {
+    "index": 2627,
+    "file": "fn-type.test.ts",
+    "diagnostics": []
   },
   {
     "index": 2628,
@@ -28473,61 +28435,41 @@
   {
     "index": 2645,
     "file": "fn-type.test.ts",
-    "diagnostics": []
+    "diagnostics": [
+      {
+        "code": "CAPTURE_INLINE_CHAIN",
+        "message": "Consider inline capture: '=> $f -> ...' instead of separate statements",
+        "severity": "info",
+        "location": {
+          "line": 1,
+          "column": 29,
+          "offset": 28
+        },
+        "context": "fn(x: number = 3) { $x } => $f",
+        "fix": null
+      }
+    ]
   },
   {
     "index": 2646,
     "file": "fn-type.test.ts",
-    "diagnostics": []
+    "diagnostics": [
+      {
+        "code": "CAPTURE_INLINE_CHAIN",
+        "message": "Consider inline capture: '=> $f -> ...' instead of separate statements",
+        "severity": "info",
+        "location": {
+          "line": 1,
+          "column": 29,
+          "offset": 28
+        },
+        "context": "fn(x: number = 3) { $x } => $f",
+        "fix": null
+      }
+    ]
   },
   {
     "index": 2647,
-    "file": "fn-type.test.ts",
-    "diagnostics": []
-  },
-  {
-    "index": 2648,
-    "file": "fn-type.test.ts",
-    "diagnostics": []
-  },
-  {
-    "index": 2649,
-    "file": "fn-type.test.ts",
-    "diagnostics": [
-      {
-        "code": "CAPTURE_INLINE_CHAIN",
-        "message": "Consider inline capture: '=> $f -> ...' instead of separate statements",
-        "severity": "info",
-        "location": {
-          "line": 1,
-          "column": 29,
-          "offset": 28
-        },
-        "context": "fn(x: number = 3) { $x } => $f",
-        "fix": null
-      }
-    ]
-  },
-  {
-    "index": 2650,
-    "file": "fn-type.test.ts",
-    "diagnostics": [
-      {
-        "code": "CAPTURE_INLINE_CHAIN",
-        "message": "Consider inline capture: '=> $f -> ...' instead of separate statements",
-        "severity": "info",
-        "location": {
-          "line": 1,
-          "column": 29,
-          "offset": 28
-        },
-        "context": "fn(x: number = 3) { $x } => $f",
-        "fix": null
-      }
-    ]
-  },
-  {
-    "index": 2651,
     "file": "fn-type.test.ts",
     "diagnostics": [
       {
@@ -28545,7 +28487,7 @@
     ]
   },
   {
-    "index": 2652,
+    "index": 2648,
     "file": "fn-type.test.ts",
     "diagnostics": [
       {
@@ -28561,6 +28503,26 @@
         "fix": null
       }
     ]
+  },
+  {
+    "index": 2649,
+    "file": "fn-type.test.ts",
+    "diagnostics": []
+  },
+  {
+    "index": 2650,
+    "file": "fn-type.test.ts",
+    "diagnostics": []
+  },
+  {
+    "index": 2651,
+    "file": "fn-type.test.ts",
+    "diagnostics": []
+  },
+  {
+    "index": 2652,
+    "file": "fn-type.test.ts",
+    "diagnostics": []
   },
   {
     "index": 2653,
@@ -28605,7 +28567,20 @@
   {
     "index": 2661,
     "file": "fn-type.test.ts",
-    "diagnostics": []
+    "diagnostics": [
+      {
+        "code": "CAPTURE_INLINE_CHAIN",
+        "message": "Consider inline capture: '=> $f -> ...' instead of separate statements",
+        "severity": "info",
+        "location": {
+          "line": 1,
+          "column": 25,
+          "offset": 24
+        },
+        "context": "fn(x: number) { $x } => $f:fn",
+        "fix": null
+      }
+    ]
   },
   {
     "index": 2662,
@@ -28628,39 +28603,6 @@
     "diagnostics": [
       {
         "code": "CAPTURE_INLINE_CHAIN",
-        "message": "Consider inline capture: '=> $f -> ...' instead of separate statements",
-        "severity": "info",
-        "location": {
-          "line": 1,
-          "column": 25,
-          "offset": 24
-        },
-        "context": "fn(x: number) { $x } => $f:fn",
-        "fix": null
-      }
-    ]
-  },
-  {
-    "index": 2666,
-    "file": "fn-type.test.ts",
-    "diagnostics": []
-  },
-  {
-    "index": 2667,
-    "file": "fn-type.test.ts",
-    "diagnostics": []
-  },
-  {
-    "index": 2668,
-    "file": "fn-type.test.ts",
-    "diagnostics": []
-  },
-  {
-    "index": 2669,
-    "file": "fn-type.test.ts",
-    "diagnostics": [
-      {
-        "code": "CAPTURE_INLINE_CHAIN",
         "message": "Consider inline capture: '=> $t -> ...' instead of separate statements",
         "severity": "info",
         "location": {
@@ -28674,7 +28616,7 @@
     ]
   },
   {
-    "index": 2670,
+    "index": 2666,
     "file": "fn-type.test.ts",
     "diagnostics": [
       {
@@ -28692,17 +28634,17 @@
     ]
   },
   {
-    "index": 2671,
+    "index": 2667,
     "file": "fn-type.test.ts",
     "diagnostics": []
   },
   {
-    "index": 2672,
+    "index": 2668,
     "file": "fn-type.test.ts",
     "diagnostics": []
   },
   {
-    "index": 2673,
+    "index": 2669,
     "file": "fn-type.test.ts",
     "diagnostics": [
       {
@@ -28720,7 +28662,7 @@
     ]
   },
   {
-    "index": 2674,
+    "index": 2670,
     "file": "fn-type.test.ts",
     "diagnostics": [
       {
@@ -28790,12 +28732,12 @@
     ]
   },
   {
-    "index": 2675,
+    "index": 2671,
     "file": "fn-type.test.ts",
     "diagnostics": []
   },
   {
-    "index": 2676,
+    "index": 2672,
     "file": "fn-type.test.ts",
     "diagnostics": [
       {
@@ -28811,6 +28753,26 @@
         "fix": null
       }
     ]
+  },
+  {
+    "index": 2673,
+    "file": "frontmatter.test.ts",
+    "diagnostics": []
+  },
+  {
+    "index": 2674,
+    "file": "frontmatter.test.ts",
+    "diagnostics": []
+  },
+  {
+    "index": 2675,
+    "file": "frontmatter.test.ts",
+    "diagnostics": []
+  },
+  {
+    "index": 2676,
+    "file": "frontmatter.test.ts",
+    "diagnostics": []
   },
   {
     "index": 2677,
@@ -28865,7 +28827,20 @@
   {
     "index": 2687,
     "file": "frontmatter.test.ts",
-    "diagnostics": []
+    "diagnostics": [
+      {
+        "code": "THROWAWAY_CAPTURE",
+        "message": "'$x' is captured and used only once, away from its capture; consider inlining instead",
+        "severity": "info",
+        "location": {
+          "line": 4,
+          "column": 8,
+          "offset": 41
+        },
+        "context": "\"a\" => $x",
+        "fix": null
+      }
+    ]
   },
   {
     "index": 2688,
@@ -28885,20 +28860,7 @@
   {
     "index": 2691,
     "file": "frontmatter.test.ts",
-    "diagnostics": [
-      {
-        "code": "THROWAWAY_CAPTURE",
-        "message": "'$x' is captured and used only once, away from its capture; consider inlining instead",
-        "severity": "info",
-        "location": {
-          "line": 4,
-          "column": 8,
-          "offset": 41
-        },
-        "context": "\"a\" => $x",
-        "fix": null
-      }
-    ]
+    "diagnostics": []
   },
   {
     "index": 2692,
@@ -28908,7 +28870,20 @@
   {
     "index": 2693,
     "file": "frontmatter.test.ts",
-    "diagnostics": []
+    "diagnostics": [
+      {
+        "code": "PREFER_MAP",
+        "message": "Consider using 'fan' instead of 'seq' for pure transformations (no side effects)",
+        "severity": "info",
+        "location": {
+          "line": 4,
+          "column": 18,
+          "offset": 36
+        },
+        "context": "list[1, 2, 3] -> seq({ ($ * 2) })",
+        "fix": null
+      }
+    ]
   },
   {
     "index": 2694,
@@ -28928,20 +28903,7 @@
   {
     "index": 2697,
     "file": "frontmatter.test.ts",
-    "diagnostics": [
-      {
-        "code": "PREFER_MAP",
-        "message": "Consider using 'fan' instead of 'seq' for pure transformations (no side effects)",
-        "severity": "info",
-        "location": {
-          "line": 4,
-          "column": 18,
-          "offset": 36
-        },
-        "context": "list[1, 2, 3] -> seq({ ($ * 2) })",
-        "fix": null
-      }
-    ]
+    "diagnostics": []
   },
   {
     "index": 2698,
@@ -28980,22 +28942,22 @@
   },
   {
     "index": 2705,
-    "file": "frontmatter.test.ts",
+    "file": "functions.test.ts",
     "diagnostics": []
   },
   {
     "index": 2706,
-    "file": "frontmatter.test.ts",
+    "file": "functions.test.ts",
     "diagnostics": []
   },
   {
     "index": 2707,
-    "file": "frontmatter.test.ts",
+    "file": "functions.test.ts",
     "diagnostics": []
   },
   {
     "index": 2708,
-    "file": "frontmatter.test.ts",
+    "file": "functions.test.ts",
     "diagnostics": []
   },
   {
@@ -29276,26 +29238,6 @@
   {
     "index": 2764,
     "file": "functions.test.ts",
-    "diagnostics": []
-  },
-  {
-    "index": 2765,
-    "file": "functions.test.ts",
-    "diagnostics": []
-  },
-  {
-    "index": 2766,
-    "file": "functions.test.ts",
-    "diagnostics": []
-  },
-  {
-    "index": 2767,
-    "file": "functions.test.ts",
-    "diagnostics": []
-  },
-  {
-    "index": 2768,
-    "file": "functions.test.ts",
     "diagnostics": [
       {
         "code": "IMPLICIT_DOLLAR_CLOSURE",
@@ -29312,7 +29254,7 @@
     ]
   },
   {
-    "index": 2769,
+    "index": 2765,
     "file": "functions.test.ts",
     "diagnostics": [
       {
@@ -29330,63 +29272,63 @@
     ]
   },
   {
-    "index": 2770,
+    "index": 2766,
     "file": "functions.test.ts",
     "diagnostics": []
+  },
+  {
+    "index": 2767,
+    "file": "functions.test.ts",
+    "diagnostics": []
+  },
+  {
+    "index": 2768,
+    "file": "functions.test.ts",
+    "diagnostics": []
+  },
+  {
+    "index": 2769,
+    "file": "functions.test.ts",
+    "diagnostics": []
+  },
+  {
+    "index": 2770,
+    "file": "functions.test.ts",
+    "diagnostics": [
+      {
+        "code": "THROWAWAY_CAPTURE",
+        "message": "'$g' is captured and used only once, away from its capture; consider inlining instead",
+        "severity": "info",
+        "location": {
+          "line": 1,
+          "column": 34,
+          "offset": 33
+        },
+        "context": "fn() { error \"argument ran\" } => $g",
+        "fix": null
+      }
+    ]
   },
   {
     "index": 2771,
     "file": "functions.test.ts",
-    "diagnostics": []
+    "diagnostics": [
+      {
+        "code": "THROWAWAY_CAPTURE",
+        "message": "'$g' is captured and used only once, away from its capture; consider inlining instead",
+        "severity": "info",
+        "location": {
+          "line": 1,
+          "column": 34,
+          "offset": 33
+        },
+        "context": "fn() { error \"argument ran\" } => $g",
+        "fix": null
+      }
+    ]
   },
   {
     "index": 2772,
-    "file": "functions.test.ts",
-    "diagnostics": []
-  },
-  {
-    "index": 2773,
-    "file": "functions.test.ts",
-    "diagnostics": []
-  },
-  {
-    "index": 2774,
-    "file": "functions.test.ts",
-    "diagnostics": [
-      {
-        "code": "THROWAWAY_CAPTURE",
-        "message": "'$g' is captured and used only once, away from its capture; consider inlining instead",
-        "severity": "info",
-        "location": {
-          "line": 1,
-          "column": 34,
-          "offset": 33
-        },
-        "context": "fn() { error \"argument ran\" } => $g",
-        "fix": null
-      }
-    ]
-  },
-  {
-    "index": 2775,
-    "file": "functions.test.ts",
-    "diagnostics": [
-      {
-        "code": "THROWAWAY_CAPTURE",
-        "message": "'$g' is captured and used only once, away from its capture; consider inlining instead",
-        "severity": "info",
-        "location": {
-          "line": 1,
-          "column": 34,
-          "offset": 33
-        },
-        "context": "fn() { error \"argument ran\" } => $g",
-        "fix": null
-      }
-    ]
-  },
-  {
-    "index": 2776,
     "file": "functions.test.ts",
     "diagnostics": [
       {
@@ -29416,27 +29358,27 @@
     ]
   },
   {
+    "index": 2773,
+    "file": "functions.test.ts",
+    "diagnostics": []
+  },
+  {
+    "index": 2774,
+    "file": "functions.test.ts",
+    "diagnostics": []
+  },
+  {
+    "index": 2775,
+    "file": "functions.test.ts",
+    "diagnostics": []
+  },
+  {
+    "index": 2776,
+    "file": "functions.test.ts",
+    "diagnostics": []
+  },
+  {
     "index": 2777,
-    "file": "functions.test.ts",
-    "diagnostics": []
-  },
-  {
-    "index": 2778,
-    "file": "functions.test.ts",
-    "diagnostics": []
-  },
-  {
-    "index": 2779,
-    "file": "functions.test.ts",
-    "diagnostics": []
-  },
-  {
-    "index": 2780,
-    "file": "functions.test.ts",
-    "diagnostics": []
-  },
-  {
-    "index": 2781,
     "file": "functions.test.ts",
     "diagnostics": [
       {
@@ -29454,17 +29396,17 @@
     ]
   },
   {
-    "index": 2782,
+    "index": 2778,
     "file": "functions.test.ts",
     "diagnostics": []
   },
   {
-    "index": 2783,
+    "index": 2779,
     "file": "functions.test.ts",
     "diagnostics": []
   },
   {
-    "index": 2784,
+    "index": 2780,
     "file": "guard-retry.test.ts",
     "diagnostics": [
       {
@@ -29482,7 +29424,7 @@
     ]
   },
   {
-    "index": 2785,
+    "index": 2781,
     "file": "guard-retry.test.ts",
     "diagnostics": [
       {
@@ -29500,7 +29442,7 @@
     ]
   },
   {
-    "index": 2786,
+    "index": 2782,
     "file": "guard-retry.test.ts",
     "diagnostics": [
       {
@@ -29518,7 +29460,7 @@
     ]
   },
   {
-    "index": 2787,
+    "index": 2783,
     "file": "guard-retry.test.ts",
     "diagnostics": [
       {
@@ -29536,12 +29478,12 @@
     ]
   },
   {
-    "index": 2788,
+    "index": 2784,
     "file": "guard-retry.test.ts",
     "diagnostics": []
   },
   {
-    "index": 2789,
+    "index": 2785,
     "file": "guard-retry.test.ts",
     "diagnostics": [
       {
@@ -29559,7 +29501,7 @@
     ]
   },
   {
-    "index": 2790,
+    "index": 2786,
     "file": "guard-retry.test.ts",
     "diagnostics": [
       {
@@ -29577,17 +29519,17 @@
     ]
   },
   {
-    "index": 2791,
+    "index": 2787,
     "file": "guard-retry.test.ts",
     "diagnostics": []
   },
   {
-    "index": 2792,
+    "index": 2788,
     "file": "guard-retry.test.ts",
     "diagnostics": []
   },
   {
-    "index": 2793,
+    "index": 2789,
     "file": "guard-retry.test.ts",
     "diagnostics": [
       {
@@ -29605,7 +29547,7 @@
     ]
   },
   {
-    "index": 2794,
+    "index": 2790,
     "file": "guard-retry.test.ts",
     "diagnostics": [
       {
@@ -29623,7 +29565,7 @@
     ]
   },
   {
-    "index": 2795,
+    "index": 2791,
     "file": "guard-retry.test.ts",
     "diagnostics": [
       {
@@ -29636,6 +29578,52 @@
         "code": "GUARD_BARE",
         "message": "Bare guard catches every catchable halt. Prefer guard(on: list[#X, ...]) to make recoverability explicit.",
         "context": "guard { false -> assert $ \"must be true\" }",
+        "fix": null
+      }
+    ]
+  },
+  {
+    "index": 2792,
+    "file": "guard-retry.test.ts",
+    "diagnostics": []
+  },
+  {
+    "index": 2793,
+    "file": "guard-retry.test.ts",
+    "diagnostics": []
+  },
+  {
+    "index": 2794,
+    "file": "guard-retry.test.ts",
+    "diagnostics": [
+      {
+        "location": {
+          "line": 1,
+          "column": 1,
+          "offset": 0
+        },
+        "severity": "info",
+        "code": "GUARD_BARE",
+        "message": "Bare guard catches every catchable halt. Prefer guard(on: list[#X, ...]) to make recoverability explicit.",
+        "context": "guard { \"a\" -> number } ?? 0",
+        "fix": null
+      }
+    ]
+  },
+  {
+    "index": 2795,
+    "file": "guard-retry.test.ts",
+    "diagnostics": [
+      {
+        "location": {
+          "line": 1,
+          "column": 1,
+          "offset": 0
+        },
+        "severity": "info",
+        "code": "GUARD_BARE",
+        "message": "Bare guard catches every catchable halt. Prefer guard(on: list[#X, ...]) to make recoverability explicit.",
+        "context": "guard { \"a\" -> number } ?? \"fallback\"",
         "fix": null
       }
     ]
@@ -29661,9 +29649,9 @@
           "offset": 0
         },
         "severity": "info",
-        "code": "GUARD_BARE",
-        "message": "Bare guard catches every catchable halt. Prefer guard(on: list[#X, ...]) to make recoverability explicit.",
-        "context": "guard { \"a\" -> number } ?? 0",
+        "code": "ON_LIST_SINGLE",
+        "message": "on: list[#RILL_R038] holds one code; write on: #RILL_R038.",
+        "context": "guard(on: list[#RILL_R038]) { \"a\" -> number } ?? 0",
         "fix": null
       }
     ]
@@ -29681,59 +29669,13 @@
         "severity": "info",
         "code": "GUARD_BARE",
         "message": "Bare guard catches every catchable halt. Prefer guard(on: list[#X, ...]) to make recoverability explicit.",
-        "context": "guard { \"a\" -> number } ?? \"fallback\"",
-        "fix": null
-      }
-    ]
-  },
-  {
-    "index": 2800,
-    "file": "guard-retry.test.ts",
-    "diagnostics": []
-  },
-  {
-    "index": 2801,
-    "file": "guard-retry.test.ts",
-    "diagnostics": []
-  },
-  {
-    "index": 2802,
-    "file": "guard-retry.test.ts",
-    "diagnostics": [
-      {
-        "location": {
-          "line": 1,
-          "column": 1,
-          "offset": 0
-        },
-        "severity": "info",
-        "code": "ON_LIST_SINGLE",
-        "message": "on: list[#RILL_R038] holds one code; write on: #RILL_R038.",
-        "context": "guard(on: list[#RILL_R038]) { \"a\" -> number } ?? 0",
-        "fix": null
-      }
-    ]
-  },
-  {
-    "index": 2803,
-    "file": "guard-retry.test.ts",
-    "diagnostics": [
-      {
-        "location": {
-          "line": 1,
-          "column": 1,
-          "offset": 0
-        },
-        "severity": "info",
-        "code": "GUARD_BARE",
-        "message": "Bare guard catches every catchable halt. Prefer guard(on: list[#X, ...]) to make recoverability explicit.",
         "context": "guard { \"ok\" } ?? \"fb\"",
         "fix": null
       }
     ]
   },
   {
-    "index": 2804,
+    "index": 2800,
     "file": "guard-retry.test.ts",
     "diagnostics": [
       {
@@ -29751,7 +29693,7 @@
     ]
   },
   {
-    "index": 2805,
+    "index": 2801,
     "file": "guard-retry.test.ts",
     "diagnostics": [
       {
@@ -29769,7 +29711,7 @@
     ]
   },
   {
-    "index": 2806,
+    "index": 2802,
     "file": "guard-retry.test.ts",
     "diagnostics": [
       {
@@ -29787,7 +29729,7 @@
     ]
   },
   {
-    "index": 2807,
+    "index": 2803,
     "file": "guard-retry.test.ts",
     "diagnostics": [
       {
@@ -29805,7 +29747,7 @@
     ]
   },
   {
-    "index": 2808,
+    "index": 2804,
     "file": "guard-retry.test.ts",
     "diagnostics": [
       {
@@ -29823,7 +29765,7 @@
     ]
   },
   {
-    "index": 2809,
+    "index": 2805,
     "file": "guard-retry.test.ts",
     "diagnostics": [
       {
@@ -29841,7 +29783,7 @@
     ]
   },
   {
-    "index": 2810,
+    "index": 2806,
     "file": "guard-retry.test.ts",
     "diagnostics": [
       {
@@ -29859,7 +29801,7 @@
     ]
   },
   {
-    "index": 2811,
+    "index": 2807,
     "file": "guard-retry.test.ts",
     "diagnostics": [
       {
@@ -29877,7 +29819,7 @@
     ]
   },
   {
-    "index": 2812,
+    "index": 2808,
     "file": "guard-retry.test.ts",
     "diagnostics": [
       {
@@ -29895,7 +29837,7 @@
     ]
   },
   {
-    "index": 2813,
+    "index": 2809,
     "file": "guard-retry.test.ts",
     "diagnostics": [
       {
@@ -29908,6 +29850,39 @@
         "code": "ON_LIST_SINGLE",
         "message": "on: list[#TIMEOUT] holds one code; write on: #TIMEOUT.",
         "context": "guard(on: list[#TIMEOUT]) { \"a\" -> number }",
+        "fix": null
+      }
+    ]
+  },
+  {
+    "index": 2810,
+    "file": "guard-retry.test.ts",
+    "diagnostics": []
+  },
+  {
+    "index": 2811,
+    "file": "guard-retry.test.ts",
+    "diagnostics": []
+  },
+  {
+    "index": 2812,
+    "file": "guard-retry.test.ts",
+    "diagnostics": []
+  },
+  {
+    "index": 2813,
+    "file": "guard-retry.test.ts",
+    "diagnostics": [
+      {
+        "location": {
+          "line": 2,
+          "column": 1,
+          "offset": 46
+        },
+        "severity": "info",
+        "code": "STATUS_PROBE_NO_FIELD",
+        "message": "Bare .! only yields a boolean invalid-test. Project a field with .!code, .!message, or .!provider to read the status record.",
+        "context": "$r.!",
         "fix": null
       }
     ]
@@ -29933,9 +29908,9 @@
     "diagnostics": [
       {
         "location": {
-          "line": 2,
+          "line": 3,
           "column": 1,
-          "offset": 46
+          "offset": 68
         },
         "severity": "info",
         "code": "STATUS_PROBE_NO_FIELD",
@@ -29952,39 +29927,6 @@
   },
   {
     "index": 2819,
-    "file": "guard-retry.test.ts",
-    "diagnostics": []
-  },
-  {
-    "index": 2820,
-    "file": "guard-retry.test.ts",
-    "diagnostics": []
-  },
-  {
-    "index": 2821,
-    "file": "guard-retry.test.ts",
-    "diagnostics": [
-      {
-        "location": {
-          "line": 3,
-          "column": 1,
-          "offset": 68
-        },
-        "severity": "info",
-        "code": "STATUS_PROBE_NO_FIELD",
-        "message": "Bare .! only yields a boolean invalid-test. Project a field with .!code, .!message, or .!provider to read the status record.",
-        "context": "$r.!",
-        "fix": null
-      }
-    ]
-  },
-  {
-    "index": 2822,
-    "file": "guard-retry.test.ts",
-    "diagnostics": []
-  },
-  {
-    "index": 2823,
     "file": "guard-retry.test.ts",
     "diagnostics": [
       {
@@ -30014,17 +29956,17 @@
     ]
   },
   {
-    "index": 2824,
+    "index": 2820,
     "file": "guard-retry.test.ts",
     "diagnostics": []
   },
   {
-    "index": 2825,
+    "index": 2821,
     "file": "guard-retry.test.ts",
     "diagnostics": []
   },
   {
-    "index": 2826,
+    "index": 2822,
     "file": "guard-retry.test.ts",
     "diagnostics": [
       {
@@ -30042,12 +29984,12 @@
     ]
   },
   {
-    "index": 2827,
+    "index": 2823,
     "file": "guard-retry.test.ts",
     "diagnostics": []
   },
   {
-    "index": 2828,
+    "index": 2824,
     "file": "guard-retry.test.ts",
     "diagnostics": [
       {
@@ -30077,7 +30019,7 @@
     ]
   },
   {
-    "index": 2829,
+    "index": 2825,
     "file": "guard-retry.test.ts",
     "diagnostics": [
       {
@@ -30095,7 +30037,7 @@
     ]
   },
   {
-    "index": 2830,
+    "index": 2826,
     "file": "guard-retry.test.ts",
     "diagnostics": [
       {
@@ -30113,7 +30055,7 @@
     ]
   },
   {
-    "index": 2831,
+    "index": 2827,
     "file": "guard-retry.test.ts",
     "diagnostics": [
       {
@@ -30131,12 +30073,12 @@
     ]
   },
   {
-    "index": 2832,
+    "index": 2828,
     "file": "guard-retry.test.ts",
     "diagnostics": []
   },
   {
-    "index": 2833,
+    "index": 2829,
     "file": "guard-retry.test.ts",
     "diagnostics": [
       {
@@ -30166,7 +30108,7 @@
     ]
   },
   {
-    "index": 2834,
+    "index": 2830,
     "file": "guard-retry.test.ts",
     "diagnostics": [
       {
@@ -30208,7 +30150,7 @@
     ]
   },
   {
-    "index": 2835,
+    "index": 2831,
     "file": "guard-retry.test.ts",
     "diagnostics": [
       {
@@ -30226,7 +30168,7 @@
     ]
   },
   {
-    "index": 2836,
+    "index": 2832,
     "file": "guard-retry.test.ts",
     "diagnostics": [
       {
@@ -30244,7 +30186,7 @@
     ]
   },
   {
-    "index": 2837,
+    "index": 2833,
     "file": "guard-retry.test.ts",
     "diagnostics": [
       {
@@ -30262,12 +30204,12 @@
     ]
   },
   {
-    "index": 2838,
+    "index": 2834,
     "file": "guard-retry.test.ts",
     "diagnostics": []
   },
   {
-    "index": 2839,
+    "index": 2835,
     "file": "guard-retry.test.ts",
     "diagnostics": [
       {
@@ -30285,7 +30227,7 @@
     ]
   },
   {
-    "index": 2840,
+    "index": 2836,
     "file": "halt-catchability.test.ts",
     "diagnostics": [
       {
@@ -30315,7 +30257,7 @@
     ]
   },
   {
-    "index": 2841,
+    "index": 2837,
     "file": "halt-catchability.test.ts",
     "diagnostics": [
       {
@@ -30345,7 +30287,7 @@
     ]
   },
   {
-    "index": 2842,
+    "index": 2838,
     "file": "halt-catchability.test.ts",
     "diagnostics": [
       {
@@ -30363,7 +30305,7 @@
     ]
   },
   {
-    "index": 2843,
+    "index": 2839,
     "file": "halt-catchability.test.ts",
     "diagnostics": [
       {
@@ -30381,12 +30323,48 @@
     ]
   },
   {
-    "index": 2844,
+    "index": 2840,
+    "file": "halt-catchability.test.ts",
+    "diagnostics": [
+      {
+        "location": {
+          "line": 1,
+          "column": 1,
+          "offset": 0
+        },
+        "severity": "info",
+        "code": "GUARD_BARE",
+        "message": "Bare guard catches every catchable halt. Prefer guard(on: list[#X, ...]) to make recoverability explicit.",
+        "context": "guard {",
+        "fix": null
+      }
+    ]
+  },
+  {
+    "index": 2841,
+    "file": "halt-catchability.test.ts",
+    "diagnostics": [
+      {
+        "location": {
+          "line": 1,
+          "column": 1,
+          "offset": 0
+        },
+        "severity": "info",
+        "code": "GUARD_BARE",
+        "message": "Bare guard catches every catchable halt. Prefer guard(on: list[#X, ...]) to make recoverability explicit.",
+        "context": "guard {",
+        "fix": null
+      }
+    ]
+  },
+  {
+    "index": 2842,
     "file": "halt-catchability.test.ts",
     "diagnostics": []
   },
   {
-    "index": 2845,
+    "index": 2843,
     "file": "halt-catchability.test.ts",
     "diagnostics": [
       {
@@ -30428,7 +30406,7 @@
     ]
   },
   {
-    "index": 2846,
+    "index": 2844,
     "file": "halt-catchability.test.ts",
     "diagnostics": [
       {
@@ -30446,7 +30424,7 @@
     ]
   },
   {
-    "index": 2847,
+    "index": 2845,
     "file": "halt-catchability.test.ts",
     "diagnostics": [
       {
@@ -30462,6 +30440,16 @@
         "fix": null
       }
     ]
+  },
+  {
+    "index": 2846,
+    "file": "hierarchical-dispatch.test.ts",
+    "diagnostics": []
+  },
+  {
+    "index": 2847,
+    "file": "hierarchical-dispatch.test.ts",
+    "diagnostics": []
   },
   {
     "index": 2848,
@@ -30541,16 +30529,6 @@
   {
     "index": 2863,
     "file": "hierarchical-dispatch.test.ts",
-    "diagnostics": []
-  },
-  {
-    "index": 2864,
-    "file": "hierarchical-dispatch.test.ts",
-    "diagnostics": []
-  },
-  {
-    "index": 2865,
-    "file": "hierarchical-dispatch.test.ts",
     "diagnostics": [
       {
         "code": "CAPTURE_INLINE_CHAIN",
@@ -30567,17 +30545,17 @@
     ]
   },
   {
+    "index": 2864,
+    "file": "hierarchical-dispatch.test.ts",
+    "diagnostics": []
+  },
+  {
+    "index": 2865,
+    "file": "hierarchical-dispatch.test.ts",
+    "diagnostics": []
+  },
+  {
     "index": 2866,
-    "file": "hierarchical-dispatch.test.ts",
-    "diagnostics": []
-  },
-  {
-    "index": 2867,
-    "file": "hierarchical-dispatch.test.ts",
-    "diagnostics": []
-  },
-  {
-    "index": 2868,
     "file": "hierarchical-dispatch.test.ts",
     "diagnostics": [
       {
@@ -30595,7 +30573,7 @@
     ]
   },
   {
-    "index": 2869,
+    "index": 2867,
     "file": "hierarchical-dispatch.test.ts",
     "diagnostics": [
       {
@@ -30611,6 +30589,16 @@
         "fix": null
       }
     ]
+  },
+  {
+    "index": 2868,
+    "file": "hierarchical-dispatch.test.ts",
+    "diagnostics": []
+  },
+  {
+    "index": 2869,
+    "file": "hierarchical-dispatch.test.ts",
+    "diagnostics": []
   },
   {
     "index": 2870,
@@ -30664,16 +30652,6 @@
   },
   {
     "index": 2880,
-    "file": "hierarchical-dispatch.test.ts",
-    "diagnostics": []
-  },
-  {
-    "index": 2881,
-    "file": "hierarchical-dispatch.test.ts",
-    "diagnostics": []
-  },
-  {
-    "index": 2882,
     "file": "identifier-prototype-names.test.ts",
     "diagnostics": [
       {
@@ -30703,7 +30681,7 @@
     ]
   },
   {
-    "index": 2883,
+    "index": 2881,
     "file": "identifier-prototype-names.test.ts",
     "diagnostics": [
       {
@@ -30766,7 +30744,7 @@
     ]
   },
   {
-    "index": 2884,
+    "index": 2882,
     "file": "identifier-prototype-names.test.ts",
     "diagnostics": [
       {
@@ -30784,12 +30762,12 @@
     ]
   },
   {
-    "index": 2885,
+    "index": 2883,
     "file": "identifier-prototype-names.test.ts",
     "diagnostics": []
   },
   {
-    "index": 2886,
+    "index": 2884,
     "file": "identifier-prototype-names.test.ts",
     "diagnostics": [
       {
@@ -30823,7 +30801,7 @@
     ]
   },
   {
-    "index": 2887,
+    "index": 2885,
     "file": "identifier-prototype-names.test.ts",
     "diagnostics": [
       {
@@ -30837,6 +30815,198 @@
         },
         "context": "dict[\"toString\": 1] => $d",
         "fix": null
+      }
+    ]
+  },
+  {
+    "index": 2886,
+    "file": "identifier-prototype-names.test.ts",
+    "diagnostics": [
+      {
+        "location": {
+          "line": 1,
+          "column": 6,
+          "offset": 5
+        },
+        "severity": "error",
+        "code": "NAMING_SNAKE_CASE",
+        "message": "Dict key 'toString' should use snake_case (e.g., 'to_string'). For foreign API keys you don't own, use the quoted-key form: dict[\"toString\": ...]",
+        "context": "dict[toString: 1, valueOf: 2, toJSON: 3] => $d",
+        "fix": {
+          "description": "Rename 'toString' to 'to_string'",
+          "applicable": true,
+          "range": {
+            "start": {
+              "line": 1,
+              "column": 6,
+              "offset": 5
+            },
+            "end": {
+              "line": 1,
+              "column": 17,
+              "offset": 16
+            }
+          },
+          "replacement": "to_string: 1"
+        }
+      },
+      {
+        "location": {
+          "line": 1,
+          "column": 19,
+          "offset": 18
+        },
+        "severity": "error",
+        "code": "NAMING_SNAKE_CASE",
+        "message": "Dict key 'valueOf' should use snake_case (e.g., 'value_of'). For foreign API keys you don't own, use the quoted-key form: dict[\"valueOf\": ...]",
+        "context": "dict[toString: 1, valueOf: 2, toJSON: 3] => $d",
+        "fix": {
+          "description": "Rename 'valueOf' to 'value_of'",
+          "applicable": true,
+          "range": {
+            "start": {
+              "line": 1,
+              "column": 19,
+              "offset": 18
+            },
+            "end": {
+              "line": 1,
+              "column": 29,
+              "offset": 28
+            }
+          },
+          "replacement": "value_of: 2"
+        }
+      },
+      {
+        "location": {
+          "line": 1,
+          "column": 31,
+          "offset": 30
+        },
+        "severity": "error",
+        "code": "NAMING_SNAKE_CASE",
+        "message": "Dict key 'toJSON' should use snake_case (e.g., 'to_json'). For foreign API keys you don't own, use the quoted-key form: dict[\"toJSON\": ...]",
+        "context": "dict[toString: 1, valueOf: 2, toJSON: 3] => $d",
+        "fix": {
+          "description": "Rename 'toJSON' to 'to_json'",
+          "applicable": true,
+          "range": {
+            "start": {
+              "line": 1,
+              "column": 31,
+              "offset": 30
+            },
+            "end": {
+              "line": 1,
+              "column": 40,
+              "offset": 39
+            }
+          },
+          "replacement": "to_json: 3"
+        }
+      },
+      {
+        "code": "THROWAWAY_CAPTURE",
+        "message": "'$d' is captured but never referenced",
+        "severity": "info",
+        "location": {
+          "line": 1,
+          "column": 45,
+          "offset": 44
+        },
+        "context": "dict[toString: 1, valueOf: 2, toJSON: 3] => $d",
+        "fix": null
+      }
+    ]
+  },
+  {
+    "index": 2887,
+    "file": "identifier-prototype-names.test.ts",
+    "diagnostics": [
+      {
+        "location": {
+          "line": 1,
+          "column": 6,
+          "offset": 5
+        },
+        "severity": "error",
+        "code": "NAMING_SNAKE_CASE",
+        "message": "Dict key 'toJSON' should use snake_case (e.g., 'to_json'). For foreign API keys you don't own, use the quoted-key form: dict[\"toJSON\": ...]",
+        "context": "dict[toJSON: 3, toString: 1, valueOf: 2]",
+        "fix": {
+          "description": "Rename 'toJSON' to 'to_json'",
+          "applicable": true,
+          "range": {
+            "start": {
+              "line": 1,
+              "column": 6,
+              "offset": 5
+            },
+            "end": {
+              "line": 1,
+              "column": 15,
+              "offset": 14
+            }
+          },
+          "replacement": "to_json: 3"
+        }
+      },
+      {
+        "location": {
+          "line": 1,
+          "column": 17,
+          "offset": 16
+        },
+        "severity": "error",
+        "code": "NAMING_SNAKE_CASE",
+        "message": "Dict key 'toString' should use snake_case (e.g., 'to_string'). For foreign API keys you don't own, use the quoted-key form: dict[\"toString\": ...]",
+        "context": "dict[toJSON: 3, toString: 1, valueOf: 2]",
+        "fix": {
+          "description": "Rename 'toString' to 'to_string'",
+          "applicable": true,
+          "range": {
+            "start": {
+              "line": 1,
+              "column": 17,
+              "offset": 16
+            },
+            "end": {
+              "line": 1,
+              "column": 28,
+              "offset": 27
+            }
+          },
+          "replacement": "to_string: 1"
+        }
+      },
+      {
+        "location": {
+          "line": 1,
+          "column": 30,
+          "offset": 29
+        },
+        "severity": "error",
+        "code": "NAMING_SNAKE_CASE",
+        "message": "Dict key 'valueOf' should use snake_case (e.g., 'value_of'). For foreign API keys you don't own, use the quoted-key form: dict[\"valueOf\": ...]",
+        "context": "dict[toJSON: 3, toString: 1, valueOf: 2]",
+        "fix": {
+          "description": "Rename 'valueOf' to 'value_of'",
+          "applicable": true,
+          "range": {
+            "start": {
+              "line": 1,
+              "column": 30,
+              "offset": 29
+            },
+            "end": {
+              "line": 1,
+              "column": 40,
+              "offset": 39
+            }
+          },
+          "replacement": "value_of: 2"
+        }
       }
     ]
   },
@@ -53652,14 +53822,14 @@
     "diagnostics": [
       {
         "location": {
-          "line": 2,
-          "column": 9,
-          "offset": 9
+          "line": 1,
+          "column": 1,
+          "offset": 0
         },
         "severity": "info",
         "code": "GUARD_BARE",
         "message": "Bare guard catches every catchable halt. Prefer guard(on: list[#X, ...]) to make recoverability explicit.",
-        "context": "guard { 42 -> :string } => $x",
+        "context": "guard { 42 -> :string }",
         "fix": null
       }
     ]

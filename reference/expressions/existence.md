@@ -5,9 +5,9 @@ status: normative
 since: 0.24.0
 issues: []
 grammar: [existence-check]
-errors: [RILL-R009, INVALID_INPUT, TYPE_MISMATCH]
+errors: [RILL-P006, RILL-R009, INVALID_INPUT, TYPE_MISMATCH]
 depends: [selection]
-tests: [existence-check.test.ts, existence-check-dynamic.test.ts, map-selection.test.ts, map-membership.test.ts, parameterized-existence.test.ts]
+tests: [default-value-operator.test.ts, existence-check.test.ts, existence-check-dynamic.test.ts, map-selection.test.ts, map-membership.test.ts, parameterized-existence.test.ts]
 ---
 
 # Existence check
@@ -27,6 +27,15 @@ existence-check = ".?" , ( identifier
 $c.?name      by name               $c.?$k       by a selector in a variable
 $c.?[sel]     by a selector expression          $c.?name&T   by name and type
 ```
+
+The annotation form, `.?^key`, has its own production in `annotation-access`.
+
+## Static rules
+
+r[existence.element] The existence check needs an element after it
+`.?` MUST be followed by a field name, a variable key, a `[sel]` selector, or `^` and an annotation
+name. A bare `.?`, with none of these after it, MUST raise RILL-P006 in every position that accepts
+an existence check, including before `&` and `??`. `invalid-value.probe` tests whether a value is invalid.
 
 ## Evaluation
 
@@ -72,6 +81,7 @@ empty map MUST check `k` against its declared key type.
 
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
+| A bare `.?` (`existence.element`) | RILL-P006 | No |
 | A step before `.?` is missing | RILL-R009 | No |
 | An index is not an integer | `#INVALID_INPUT` | No |
 | A dict selector is not a string | `#TYPE_MISMATCH` | No |
@@ -100,6 +110,11 @@ $d.x.?y
 ```
 
 ## Notes
+
+When #763 is built, `invalid-value.probe-access` narrows `existence.missing`, which then covers
+valid values only.
+
+The bare form, `$c.?` with no field, key, or annotation, is removed in 0.24.0 and raises RILL-P006.
 
 The 0.23.0 form `$c.?(expr)` is removed in 0.24.0 (#607). Write `$c.?[expr]`. On 0.23.0
 `$o.?(0)` on an ordered yields true by number position.

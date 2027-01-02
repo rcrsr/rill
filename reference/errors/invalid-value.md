@@ -3,9 +3,9 @@ id: invalid-value
 title: Invalid values
 status: normative
 since: 0.24.0
-issues: [687, 740, 745]
+issues: [687, 740, 745, 763, 764]
 grammar: [status-probe]
-errors: [RILL-P001, RILL-R084]
+errors: [RILL-P001, RILL-R084, RILL-R085]
 depends: []
 tests: [status-probe.test.ts, guard-retry.test.ts, vacancy-coerce.test.ts, invalid-value-use.test.ts, map-literal.test.ts, trace-frames.test.ts, invalid-value-compare.test.ts, invalid-value-selection.test.ts, invalid-value-call.test.ts, invalid-value-type.test.ts, invalid-value-argument.test.ts]
 ---
@@ -56,6 +56,10 @@ r[invalid-value.access] Access raises the held halt
 A field read, an index read, a method call, an operator, or a pipe into a target that uses the
 value MUST raise the halt the invalid value holds, at the place of access.
 
+r[invalid-value.probe-access] A probe on an invalid value raises its halt {pending #763}
+An existence check (`.?name`, `.?$k`, `.?[sel]`, or `.?^key`, with or without `&T`) and a type
+check `:?T` on an invalid value MUST raise the halt the value holds, at the place of the probe.
+
 r[invalid-value.hold] Holding an invalid value is not access
 A capture, a variable read, a `??` test, and a status probe MUST NOT raise the held halt.
 
@@ -68,6 +72,13 @@ literal MUST raise the halt it holds.
 
 r[invalid-value.map] A map literal does not hold an invalid value
 An invalid value written as an entry of a map literal MUST raise the halt it holds.
+
+r[invalid-value.operator-result] seq, fan, and acc raise an invalid result's halt {pending #764}
+`seq`, `fan`, and `acc` MUST raise the halt that an invalid call result holds.
+
+r[invalid-value.host-nested] A host collection holding an invalid value halts {pending #764}
+A host function result that is a collection holding an invalid value at any depth MUST halt with
+RILL-R085. The whole result MAY still be invalid (`invalid-value.origin`).
 
 r[invalid-value.trace-order] The trace is append-only
 `.!trace` MUST list frames in the order they were added, origin first and latest last. Adding a
@@ -98,6 +109,7 @@ values is stated in `guard` and `halt.catchable`.
 |-----------|-------|-----------|
 | `.!` is followed by an unknown field name (`invalid-value.unknown-field`) | RILL-P001 | No |
 | A host invalidates with a code outside the general codes (`invalid-value.host-code`) | RILL-R084 | No |
+| A host function returns a collection holding an invalid value (`invalid-value.host-nested`) | RILL-R085 | No |
 
 ## Examples
 
@@ -129,6 +141,18 @@ guard { json(tuple[1]) } => $r
 # Error: tuples are not JSON-serializable
 guard { json(tuple[1]) } => $r
 list[$r]
+```
+
+```rill pending=763
+# Error: tuples are not JSON-serializable
+guard { json(tuple[1]) } => $r
+$r.?a
+```
+
+```rill pending=764
+# Error: tuples are not JSON-serializable
+guard { json(tuple[1]) } => $r
+list[1] -> seq({ ($ == 1) ? $r ! 0 })
 ```
 
 ## Notes

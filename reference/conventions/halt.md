@@ -40,8 +40,9 @@ let non-catchable halts propagate unchanged.
 r[halt.non-catchable] Some halts are never caught
 These halts MUST be non-catchable: a halt raised by `error`, a failed `assert`, a parameter type
 mismatch at a call, a call whose argument count does not match (RILL-R044 for a missing
-argument, RILL-R045 for an excess one), a call made after the runtime is disposed, and a fatal
-limit halt.
+argument, RILL-R045 for an excess one), a call made after the runtime is disposed, the `#DISPOSED`
+halt the runtime raises once the host aborts the run through its abort signal, the auto-exception
+halt for a statement result that matches a host `autoExceptions` pattern, and a fatal limit halt.
 
 r[halt.probe-rule] A halt a probe could have ruled out is not catchable
 A halt MUST be non-catchable when a probe, a comparison, or the source text could have ruled it
