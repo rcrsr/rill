@@ -65,7 +65,7 @@ export const CORE_FUNCTIONS: Record<string, RillFunction> = {
     },
   },
 
-  /** Convert any value to JSON string (halts with invalid #INVALID_INPUT on closures, tuples, vectors) */
+  /** Convert any value to JSON string (halts with invalid #INVALID_INPUT on ordered, tuple, map, fn, type value, iterator, stream, vector) */
   json: {
     params: [
       {

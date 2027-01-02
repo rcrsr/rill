@@ -482,7 +482,7 @@ const EXCLUDED: Record<string, string> = {
   'RILL-R066':
     'Retired: converting a non-binary number to bool raises RILL-R036.',
   'RILL-R067':
-    'Retired: serializing a function to JSON halts with #INVALID_INPUT.',
+    'Host only: serializeValue throws it; the json built-in halts with #INVALID_INPUT.',
   'RILL-R068':
     'Internal invariant: raised only when the built-in type table is frozen before methods are populated at module load.',
   'RILL-R071':
@@ -498,7 +498,7 @@ const EXCLUDED: Record<string, string> = {
 };
 
 /**
- * What each retired entry's documented scenario raises today. `raises` is the
+ * What each retired or host-only entry's documented scenario raises today. `raises` is the
  * errorId of a RillError, or the halt code of an invalid-value halt.
  */
 const REPLACEMENTS: Record<string, string> = {

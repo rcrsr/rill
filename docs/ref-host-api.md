@@ -1358,12 +1358,14 @@ Wraps a JavaScript error as an invalid rill value the script can test with `.?` 
 | `error` | `unknown` | The caught JavaScript error or any throwable |
 | `meta` | `InvalidateMeta` | Metadata: `{ code, provider, raw? }` identifying the failure |
 
+Without a `raw.message`, the first line of the error's message becomes `.!message`, which scripts can read.
+
 ```typescript
 fn: async (args, ctx) => {
   try {
     return await sdkClient.fetch(args.url as string);
   } catch (e) {
-    return ctx.invalidate(e, { code: 'UNAVAILABLE', provider: 'my-ext' });
+    return ctx.invalidate(e, { code: 'UNAVAILABLE', provider: 'my-ext', raw: { message: 'Fetch failed' } });
   }
 },
 ```
@@ -1377,7 +1379,7 @@ catch<T>(
 ): Promise<T | RillValue>
 ```
 
-Runs `thunk`. On throw, calls `detector(e)`. When `detector` returns `InvalidMeta`, returns an invalid value. When `detector` returns `null`, returns an invalid value with code `#R999`. A detector code outside the core error set rejects with `RILL-R084`.
+Runs `thunk`. When it throws an `Error`, calls `detector(e)`. When `detector` returns `InvalidMeta`, returns an invalid value. When `detector` returns `null`, returns an invalid `#R999` value. Its `.!message` is the first line of the error's message. A non-`Error` throw skips the detector and returns `#R999` with the value as a string in `.!original`. A detector code outside the core error set rejects with `RILL-R084`.
 
 | Parameter | Type | Description |
 |-----------|------|-------------|
@@ -1389,9 +1391,9 @@ fn: async (args, ctx) => {
   return ctx.catch(
     () => sdkClient.fetch(args.url as string),
     (e) => {
-      if (e instanceof TimeoutError) return { code: 'TIMEOUT', provider: 'my-ext' };
-      if (e instanceof AuthError) return { code: 'AUTH', provider: 'my-ext' };
-      return null; // unclassified errors become #R999
+      if (e instanceof TimeoutError) return { code: 'TIMEOUT', provider: 'my-ext', raw: { message: 'Fetch timed out' } };
+      if (e instanceof AuthError) return { code: 'AUTH', provider: 'my-ext', raw: { message: 'Not authorized' } };
+      return { code: 'R999', provider: 'my-ext', raw: { message: 'Fetch failed' } };
     }
   );
 },

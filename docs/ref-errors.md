@@ -1844,16 +1844,16 @@ use<module:greetings>  # resolver returns { kind: "source", text: "..." } but ho
 
 ### rill-r067
 
-**Description:** Retired: value is not JSON-serializable
+**Description:** Value is not JSON-serializable
 
-**Cause:** This error was raised when a value that cannot be represented in JSON, such as a function, was serialized.
+**Cause:** A value that cannot be represented in JSON, such as a function, was serialized. Host code calling serializeValue gets a thrown RILL-R067. Scripts do not see this code: the json built-in halts with #INVALID_INPUT instead.
 
-**Resolution:** This error code is no longer thrown. Serializing such a value now halts with #INVALID_INPUT. Convert the value to a serializable type (string, number, bool, list, or dict) before serializing; extract data from functions or iterators first.
+**Resolution:** Convert the value to a serializable type (string, number, bool, list, or dict) before serializing; extract data from functions or iterators first. Scripts check for #INVALID_INPUT; host code catches RILL-R067 from serializeValue.
 
 **Example:**
 
 ```text
-# Function in JSON context (no longer raised; now #INVALID_INPUT)
+# Function passed to json (the script halts with #INVALID_INPUT)
 fn(x) { $x + 1 } => $f
 $f -> json  # Functions are not serializable
 ```
