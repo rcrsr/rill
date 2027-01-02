@@ -40,23 +40,23 @@ const streamOf12345 = { functions: { s: makeStreamFn([1, 2, 3, 4, 5]) } };
 const mixedTypeStream = { functions: { s: makeStreamFn([1, 'a', 2]) } };
 
 /**
- * Host function returning a custom iterator that never carries a `value`
- * (every step is `{done: false, value: undefined, next: ...}`, looping
- * forever). walkIteratorSteps counts raw steps taken as well as produced
- * elements, so this must halt with #RILL_R010 instead of
- * spinning forever.
+ * Host function returning a custom iterator whose head carries one value and
+ * whose every later step carries no `value` key
+ * (`{done: false, next: ...}`, looping forever). walkIteratorSteps counts raw
+ * steps taken as well as produced elements, so this must halt with
+ * #RILL_R010 instead of spinning forever.
  */
 function makeValuelessIterFn(): RillFunction {
-  const step = (): RillValue =>
-    ({
-      done: false,
-      value: undefined,
-      next: callable(step),
-    }) as unknown as RillValue;
+  const step = (): RillValue => ({ done: false, next: callable(step) });
+  const head = (): RillValue => ({
+    done: false,
+    value: 0,
+    next: callable(step),
+  });
   return {
     params: [],
     returnType: anyTypeValue,
-    fn: step,
+    fn: head,
   };
 }
 

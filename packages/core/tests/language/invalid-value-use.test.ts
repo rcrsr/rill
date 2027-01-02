@@ -9,7 +9,17 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { createRuntimeContext, execute, parseWithRecovery } from '@rcrsr/rill';
+import {
+  anyTypeValue,
+  callable,
+  createRillStream,
+  createRuntimeContext,
+  execute,
+  parse,
+  parseWithRecovery,
+  type RillValue,
+  type RuntimeContext,
+} from '@rcrsr/rill';
 import { expectHalt } from '../helpers/halt.js';
 import {
   caughtCode,
@@ -257,4 +267,129 @@ describe('Invalid value picked by destructure', () => {
   ])('holds the invalid value bound by %s', async (_name, use) => {
     expect(await runWithInvalid(`${use}\n"{$x.!code}"`)).toBe('#CONFLICT');
   });
+});
+
+/**
+ * Runs a script with a host stream (`chunks()`) and host iterators
+ * (`first_step()`, `next_step()`) that invalidate what they yield.
+ */
+async function runWithInvalidSteps(script: string): Promise<RillValue> {
+  const bad = (): RillValue =>
+    ctx.invalidate(new Error('inner'), {
+      code: 'CONFLICT',
+      provider: 'test',
+    });
+  const host = (fn: () => RillValue) => ({
+    returnType: anyTypeValue,
+    params: [],
+    fn,
+  });
+  const finished = (): RillValue => ({
+    done: true,
+    next: callable(finished),
+  });
+  const invalidStep = (): RillValue => ({
+    value: bad(),
+    done: false,
+    next: callable(finished),
+  });
+  const ctx: RuntimeContext = createRuntimeContext({
+    functions: {
+      chunks: host(() =>
+        createRillStream({
+          chunks: (async function* () {
+            yield bad();
+          })(),
+          resolve: async () => '',
+        })
+      ),
+      first_step: host(invalidStep),
+      next_step: host(() => ({
+        value: 1,
+        done: false,
+        next: callable(invalidStep),
+      })),
+    },
+  });
+  const { result } = await execute(parse(script), ctx);
+  return result;
+}
+
+describe('Invalid values a host stream or iterator yields', () => {
+  rule('invalid-value.origin').it.each([
+    ['a stream chunk', 'chunks() -> seq({ "{$.!code}" })', ['#CONFLICT']],
+    [
+      'an iterator value',
+      'first_step() -> seq({ "{$.!code}" })',
+      ['#CONFLICT'],
+    ],
+    [
+      'a later iterator value',
+      'next_step() -> seq({ "{$.!code}" })',
+      ['#ok', '#CONFLICT'],
+    ],
+  ])('reads %s as the invalid value the host made', async (_n, use, codes) => {
+    expect(await runWithInvalidSteps(use)).toEqual(codes);
+  });
+});
+
+describe('Invalid values a resolver, a resolution, or recovery makes', () => {
+  rule('invalid-value.origin').it(
+    'reads the resolution value a host stream invalidated',
+    async () => {
+      const ctx: RuntimeContext = createRuntimeContext({
+        functions: {
+          source: {
+            returnType: anyTypeValue,
+            params: [],
+            fn: () =>
+              createRillStream({
+                chunks: (async function* () {
+                  yield 1;
+                })(),
+                resolve: async () =>
+                  ctx.invalidate(new Error('inner'), {
+                    code: 'CONFLICT',
+                    provider: 'test',
+                  }),
+              }),
+          },
+        },
+      });
+      const { result } = await execute(
+        parse('source() => $s\n"{$s().!code}"'),
+        ctx
+      );
+      expect(result).toBe('#CONFLICT');
+    }
+  );
+
+  rule('invalid-value.origin').it(
+    'reads a resolver result the host invalidated',
+    async () => {
+      const ctx: RuntimeContext = createRuntimeContext({
+        resolvers: {
+          ext: () => ({
+            kind: 'value',
+            value: ctx.invalidate(new Error('inner'), {
+              code: 'CONFLICT',
+              provider: 'test',
+            }),
+          }),
+        },
+      });
+      const { result } = await execute(
+        parse('use<ext:x> => $x\n"{$x.!code}"'),
+        ctx
+      );
+      expect(result).toBe('#CONFLICT');
+    }
+  );
+
+  rule('invalid-value.origin').it(
+    'reads a value parse recovery left invalid',
+    async () => {
+      expect(await runRecovered(`${HELD}$x.!code == #R001`)).toBe(true);
+    }
+  );
 });

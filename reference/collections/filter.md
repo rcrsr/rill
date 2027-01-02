@@ -79,4 +79,7 @@ list[1, 2] -> filter({ $ })
 
 ## Notes
 
+When #764 is built, `invalid-value.operator-result` narrows `filter.element`, which then covers
+valid elements only.
+
 When #702 is built, `filter.invalid` narrows `filter.bool`, which then covers valid values only.

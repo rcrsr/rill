@@ -5,9 +5,9 @@ status: normative
 since: 0.24.0
 issues: [689, 723]
 grammar: [fn-call, host-call, host-name, arguments, argument]
-errors: [RILL-P001, RILL-R001, RILL-R002, RILL-R006, RILL-R045]
+errors: [RILL-P001, RILL-R001, RILL-R002, RILL-R006, RILL-R045, RILL-R088, RILL-R089]
 depends: [keyword, fn, defaults, scope]
-tests: [args.test.ts, functions.test.ts, closure-semantics.test.ts, pipe-targets.test.ts, property-access.test.ts]
+tests: [args.test.ts, functions.test.ts, closure-semantics.test.ts, pipe-targets.test.ts, property-access.test.ts, halt-catchability.test.ts]
 ---
 
 # Invocation
@@ -77,6 +77,13 @@ r[invocation.bare-name] A bare function name calls it with no arguments
 A built-in or host function name written without parentheses, outside a pipe target, MUST call
 that function with no arguments. `now => $t` MUST bind a datetime, and `$f(now)` MUST pass one.
 
+r[invocation.policy-deny] A call the host policy denies halts
+A call that a host policy denies MUST halt with RILL-R088, and the halt MUST be catchable.
+
+r[invocation.policy-cycle] A policy transform that reaches itself halts
+A call whose host policy transform runs that same transform again before it ends MUST halt with
+RILL-R089, and the halt MUST be catchable.
+
 ## Interactions
 
 A host property function receives the collection it is selected or called from as `self` (`selection.property`).
@@ -96,6 +103,8 @@ A parameter without an argument takes its default (`defaults.param`), or the cal
 | A selection or a variable that holds no function is called (`invocation.not-function`) | RILL-R002 | No |
 | An argument written `name: value` | RILL-P001 | No |
 | A bare name names no function (`keyword.other`) | RILL-R006 | No |
+| The host policy denies the call | RILL-R088 | Yes |
+| A policy transform reaches itself | RILL-R089 | Yes |
 
 ## Examples
 

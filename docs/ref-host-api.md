@@ -761,7 +761,7 @@ type CallableFn = (
 | `ctx` | `RuntimeContext` | Runtime context for the current execution. Provides access to variables, abort signal, and callbacks |
 | `location` | `SourceLocation \| undefined` | Source location of the call site. Present when the call originates from a rill script; undefined in programmatic calls |
 
-**Returns:** `RillValue` or `Promise<RillValue>`. `RillStream` is a valid `RillValue` return. Use `createRillStream` to build a stream from an `AsyncIterable`. See [Stream Helpers](#stream-helpers) for construction details. A return value that is not a `RillValue`—including one nested inside a returned array or plain object—halts at the call boundary with `RILL-R085`. A returned non-finite number (`NaN`, `Infinity`, `-Infinity`) halts catchably with `#INVALID_INPUT` instead. See [Return Values](integration-host.md#return-values) for the full contract.
+**Returns:** `RillValue` or `Promise<RillValue>`. `RillStream` is a valid `RillValue` return. Use `createRillStream` to build a stream from an `AsyncIterable`. See [Stream Helpers](#stream-helpers) for construction details. A return value that is not a `RillValue`—including one nested inside a returned array or plain object—halts at the call boundary with `RILL-R085`. The same holds for a stream chunk and an iterator step value, at any depth: each halts with `RILL-R085`, which `guard` does not catch. A returned non-finite number (`NaN`, `Infinity`, `-Infinity`) halts catchably with `#INVALID_INPUT` instead. See [Return Values](integration-host.md#return-values) for the full contract.
 
 **Migration note:** The `args` parameter changed from `RillValue[]` (positional) to `Record<string, RillValue>` (named). Replace `args[0]` with `args.paramName` for each parameter. Every callable is marshaled, including those created via `callable()`. `callable(fn)` declares no parameters, so calling it with arguments halts with `RILL-R045`; property-style `callable(fn, true)` reads the collection it was selected from at `args.self`, not `args[0]`. Use `toCallable` with declared `params` or a `signature` for callables that take arguments.
 
@@ -930,7 +930,7 @@ Builds a `RillStream` from an `AsyncIterable` of chunk values and a resolution c
 
 | Parameter | Type | Description |
 |-----------|------|-------------|
-| `chunks` | `AsyncIterable<RillValue>` | Async source of chunk values. Each yielded value is one stream step |
+| `chunks` | `AsyncIterable<RillValue>` | Async source of chunk values. Each yielded value is one stream step. A `null`, `undefined`, or plain function chunk halts `RILL-R085`, which `guard` does not catch |
 | `resolve` | `() => Promise<RillValue>` | Called once when all chunks are consumed. Returns the final resolved value |
 | `dispose` | `() => void` | Optional cleanup function. Runs exactly once when consumption ends — see Stream disposal below |
 | `chunkType` | `TypeStructure` | Optional structural type descriptor for chunk values |

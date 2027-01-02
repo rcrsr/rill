@@ -3,6 +3,7 @@
  * @internal
  */
 
+import { releaseStreamAfterHalt } from '../../types/constructors.js';
 import type {
   SourceLocation,
   SourceSpan,
@@ -976,8 +977,28 @@ async function invokeRegularScriptCallable(
   }
 }
 
-/** Drain stream and return its resolution value. */
+/**
+ * Drain stream and return its resolution value. A halt while draining or
+ * resolving releases the stream, as the collection operators do.
+ */
 export async function invokeStream(
+  s: EvalState,
+  stream: RillStream,
+  callLocation?: SourceLocation
+): Promise<RillValue> {
+  try {
+    return await drainStream(s, stream, callLocation);
+  } catch (e) {
+    // The dispose hook runs once however often it is called.
+    releaseStreamAfterHalt(stream, {
+      sourceId: s.ctx.sourceId,
+      fn: 'invokeStream',
+    });
+    throw e;
+  }
+}
+
+async function drainStream(
   s: EvalState,
   stream: RillStream,
   callLocation?: SourceLocation

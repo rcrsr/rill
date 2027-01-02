@@ -1,4 +1,5 @@
 import type { RillValue, TypeStructure } from '../../core/types/structures.js';
+import { runtimeStep } from '../../core/step-origin.js';
 import {
   iterationElement,
   recordArgDeclared,
@@ -268,16 +269,16 @@ export type RillMethod = (
 export function makeListIterator(list: RillValue[], index: number): RillValue {
   const value = list[index];
   if (value === undefined) {
-    return {
+    return runtimeStep({
       done: true,
       next: internalCallable(() => makeListIterator(list, index)),
-    };
+    });
   }
-  return {
+  return runtimeStep({
     value,
     done: false,
     next: internalCallable(() => makeListIterator(list, index + 1)),
-  };
+  });
 }
 
 /**
@@ -301,16 +302,16 @@ export function makeStringIterator(str: string, index: number): RillValue {
 function makeCodePointIterator(codePoints: string[], index: number): RillValue {
   const value = codePoints[index];
   if (value === undefined) {
-    return {
+    return runtimeStep({
       done: true,
       next: internalCallable(() => makeCodePointIterator(codePoints, index)),
-    };
+    });
   }
-  return {
+  return runtimeStep({
     value,
     done: false,
     next: internalCallable(() => makeCodePointIterator(codePoints, index + 1)),
-  };
+  });
 }
 
 /**
@@ -328,16 +329,16 @@ export function makeDictIterator(
   }
   const entry = entries[index];
   if (entry === undefined) {
-    return {
+    return runtimeStep({
       done: true,
       next: internalCallable(() => makeDictIterator(dict, index)),
-    };
+    });
   }
-  return {
+  return runtimeStep({
     value: { key: entry.key, value: entry.value },
     done: false,
     next: internalCallable(() => makeDictIterator(dict, index + 1)),
-  };
+  });
 }
 
 /**
@@ -367,13 +368,16 @@ export function makeGenericIterator(
   const step = (current: number): RillValue => {
     const result = fn(current);
     if (result.done) {
-      return { done: true, next: internalCallable(() => step(current)) };
+      return runtimeStep({
+        done: true,
+        next: internalCallable(() => step(current)),
+      });
     }
-    return {
+    return runtimeStep({
       value: result.value,
       done: false,
       next: internalCallable(() => step(result.next)),
-    };
+    });
   };
   return step(seed);
 }

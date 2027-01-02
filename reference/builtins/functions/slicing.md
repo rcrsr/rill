@@ -90,3 +90,8 @@ dict[b: 1, a: 2] -> take(1)
 # Error: take: n must be an integer
 list[1, 2] -> take(1.5)
 ```
+
+## Notes
+
+When #764 is built, `invalid-value.operator-result` narrows `slicing.to-list`, which then covers
+sources that yield valid elements only.

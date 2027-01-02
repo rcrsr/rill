@@ -38,6 +38,11 @@ import {
 import { setDictField } from './dict-keys.js';
 import { internalCallable } from '../callable-factory.js';
 import { notifyActivity } from '../activity.js';
+import {
+  isRillChunks,
+  markHostChunkStep,
+  runtimeStep,
+} from '../step-origin.js';
 import { RuntimeError } from '../../../types.js';
 import { ERROR_ATOMS, ERROR_IDS } from '../../../error-registry.js';
 import {
@@ -231,7 +236,9 @@ export function createRillStream(options: {
     );
   }
 
+  const fromHost = !isRillChunks(chunks);
   const iterator = chunks[Symbol.asyncIterator]();
+  let chunkCount = 0;
   let exhausted = false;
   let disposed = false;
   let cachedResolution: { value: RillValue } | undefined;
@@ -273,40 +280,43 @@ export function createRillStream(options: {
           );
         }
       }
-      const doneStep: RillStream = {
+      const doneStep: RillStream = runtimeStep({
         __rill_stream: true,
         done: true,
         next: internalCallable(() => {
           throwAlreadyConsumed();
         }),
-      };
+      });
       return doneStep;
     }
     let stale = false;
+    const advance = internalCallable(async (_args, ctx) => {
+      if (stale) {
+        throwAlreadyConsumed();
+      }
+      if (exhausted) {
+        throwAlreadyConsumed();
+      }
+      stale = true;
+      const next = await iterator.next();
+      notifyActivity(ctx.activityListeners);
+      return makeStep(next);
+    });
+    if (fromHost) markHostChunkStep(advance.fn, chunkCount);
+    chunkCount++;
     const step: RillStream = {
       __rill_stream: true,
       done: false,
       value: iterResult.value,
-      next: internalCallable(async (_args, ctx) => {
-        if (stale) {
-          throwAlreadyConsumed();
-        }
-        if (exhausted) {
-          throwAlreadyConsumed();
-        }
-        stale = true;
-        const next = await iterator.next();
-        notifyActivity(ctx.activityListeners);
-        return makeStep(next);
-      }),
+      next: advance,
     };
-    return step;
+    return fromHost ? step : runtimeStep(step);
   }
 
   // Build initial step: eagerly fetch the first chunk
   // The stream object itself is a "pending" step that advances on first .next call
   let initialized = false;
-  const stream: RillStream = {
+  const stream: RillStream = runtimeStep({
     __rill_stream: true,
     done: false,
     next: internalCallable(async (_args, ctx) => {
@@ -318,7 +328,7 @@ export function createRillStream(options: {
       notifyActivity(ctx.activityListeners);
       return makeStep(first);
     }),
-  };
+  });
 
   // Attach resolve as a hidden property for runtime access
   Object.defineProperty(stream, '__rill_stream_resolve', {
@@ -420,5 +430,21 @@ export function invokeStreamDispose(
       ERROR_ATOMS[ERROR_IDS.RILL_R002],
       e instanceof Error ? e.message : String(e)
     );
+  }
+}
+
+/**
+ * Release `stream` while a halt is propagating. A dispose failure is dropped
+ * here, so the script and the host see the halt that caused the release.
+ */
+export function releaseStreamAfterHalt(
+  stream: RillStream,
+  site: TypeHaltSite
+): void {
+  try {
+    invokeStreamDispose(stream, site);
+  } catch (e) {
+    if (e instanceof ControlSignal) throw e;
+    // The halt already propagating is the one to report.
   }
 }

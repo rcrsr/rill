@@ -1,4 +1,5 @@
 import type { RillFunction } from '../../../core/callable.js';
+import { runtimeStep } from '../../../core/step-origin.js';
 import type { TypeHaltSite } from '../../../core/types/halt.js';
 import { internalCallable, isDict } from '../../../core/callable.js';
 import {
@@ -354,7 +355,7 @@ export const CORE_FUNCTIONS: Record<string, RillFunction> = {
       // until the consumer pulls .next(). This avoids running the step
       // body (and its side effects) one element ahead of consumption.
       const buildChunk = (current: RillValue): RillValue => {
-        return {
+        return runtimeStep({
           value: current,
           done: false,
           next: internalCallable(async () => {
@@ -376,7 +377,7 @@ export const CORE_FUNCTIONS: Record<string, RillFunction> = {
             );
             return buildChunk(nextSeed);
           }),
-        };
+        });
       };
 
       return buildChunk(seed);

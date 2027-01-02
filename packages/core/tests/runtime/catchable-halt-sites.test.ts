@@ -27,7 +27,7 @@ const CATCHABLE_SITES: Readonly<Record<string, Sites>> = {
   },
   'runtime/core/eval/handlers/collections.ts': {
     count: 3,
-    reason: 'invalid chunk, or chunk type mismatch in an untyped stream',
+    reason: 'non-finite or callable chunk, or chunk type mismatch',
   },
   'runtime/core/eval/handlers/conversion.ts': {
     count: 1,

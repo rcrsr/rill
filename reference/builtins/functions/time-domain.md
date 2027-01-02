@@ -69,3 +69,8 @@ range(0, 0) -> sample(duration("10ms"))
 # Error: debounce: requires a stream or iterator input
 list[1, 2] -> debounce(duration("10ms"))
 ```
+
+## Notes
+
+When #764 is built, `invalid-value.operator-result` narrows `time-domain.subsequence`, which then
+covers valid chunks only.

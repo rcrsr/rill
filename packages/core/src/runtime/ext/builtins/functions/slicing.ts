@@ -1,4 +1,5 @@
 import type { RillFunction } from '../../../core/callable.js';
+import { runtimeStep } from '../../../core/step-origin.js';
 import { internalCallable } from '../../../core/callable.js';
 import {
   accessHaltGate,
@@ -7,7 +8,10 @@ import {
   type TypeHaltSite,
 } from '../../../core/types/halt.js';
 import type { RillValue } from '../../../core/types/structures.js';
-import { invokeStreamDispose } from '../../../core/types/constructors.js';
+import {
+  invokeStreamDispose,
+  releaseStreamAfterHalt,
+} from '../../../core/types/constructors.js';
 import { inferType } from '../../../core/types/registrations.js';
 import {
   isDict,
@@ -41,6 +45,11 @@ import {
 function disposeStreamInput(input: RillValue, site: TypeHaltSite): void {
   if (!isStream(input)) return;
   invokeStreamDispose(input, site);
+}
+
+/** {@link disposeStreamInput} while a halt is propagating. */
+function releaseInputAfterHalt(input: RillValue, site: TypeHaltSite): void {
+  if (isStream(input)) releaseStreamAfterHalt(input, site);
 }
 
 /** Slicing built-in functions: take, skip, cycle, batch, window, start_when, stop_when. */
@@ -123,6 +132,7 @@ export const SLICING_FUNCTIONS: Record<string, RillFunction> = {
         // drained it, or the walk itself halted; the idempotency guard on
         // the hook itself (see createRillStream) keeps a later ctx.dispose()
         // from double-firing.
+        let taken: RillValue[];
         try {
           const { elements } = await walkIteratorSteps(
             input,
@@ -132,10 +142,13 @@ export const SLICING_FUNCTIONS: Record<string, RillFunction> = {
             ctx.sourceId,
             true
           );
-          return elements;
-        } finally {
-          disposeStreamInput(input, site);
+          taken = elements;
+        } catch (e) {
+          releaseInputAfterHalt(input, site);
+          throw e;
         }
+        disposeStreamInput(input, site);
+        return taken;
       }
 
       // All other iterables (dict, string): materialize then slice.
@@ -222,7 +235,7 @@ export const SLICING_FUNCTIONS: Record<string, RillFunction> = {
             ctx.sourceId
           ));
         } catch (e) {
-          disposeStreamInput(input, site);
+          releaseInputAfterHalt(input, site);
           throw e;
         }
 
@@ -276,11 +289,11 @@ export const SLICING_FUNCTIONS: Record<string, RillFunction> = {
       // Build a cycling iterator: infinite linked list that wraps at elements.length
       const makeCycleIterator = (index: number): RillValue => {
         const value = elements[index % elements.length] ?? null;
-        return {
+        return runtimeStep({
           value,
           done: false,
           next: internalCallable(() => makeCycleIterator(index + 1)),
-        };
+        });
       };
 
       return makeCycleIterator(0);

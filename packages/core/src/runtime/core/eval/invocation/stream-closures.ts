@@ -54,6 +54,7 @@ import {
   createCallableContext,
 } from '../handlers/closures.js';
 import { isPipeParam } from '../../types/fn-params.js';
+import { markRillChunks } from '../../step-origin.js';
 import { ERROR_IDS, ERROR_ATOMS } from '../../../../error-registry.js';
 
 // ============================================================
@@ -457,9 +458,11 @@ export async function invokeStreamClosure(
     }
   }
 
-  // Build the RillStream
+  // Build the RillStream. Its chunks are rill values, not host ones.
+  const chunks = generateChunks();
+  markRillChunks(chunks);
   const stream = createRillStream({
-    chunks: generateChunks(),
+    chunks,
     resolve: async () => {
       // A partially consumed body may be suspended inside push(), waiting for
       // a pull that will never come. Cancel the channel so that park resolves

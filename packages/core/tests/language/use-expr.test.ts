@@ -1326,3 +1326,30 @@ describe('use<> with a non-string identifier', () => {
     });
   });
 });
+
+describe('a source result without a host parser', () => {
+  rule('use.no-parser', 'use.resolution-catchable').it(
+    'lets guard catch RILL-R061',
+    async () => {
+      const result = await run('guard { use<module:a> } => $r\n"{$r.!code}"', {
+        resolvers: { module: sourceResolver('1') },
+      });
+      expect(result).toBe('#RILL_R061');
+    }
+  );
+});
+
+describe('a host-resolved value past the member cap', () => {
+  rule('use.resolution-catchable', 'use.member-cap').it(
+    'lets guard catch RILL-R090',
+    async () => {
+      const wide = Object.fromEntries(
+        Array.from({ length: 10_001 }, (_, i) => [`k${i}`, []])
+      );
+      const result = await run('guard { use<host:wide> } => $r\n"{$r.!code}"', {
+        resolvers: { host: valueResolver(wide) },
+      });
+      expect(result).toBe('#RILL_R090');
+    }
+  );
+});

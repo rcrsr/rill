@@ -291,23 +291,24 @@ One question decides whether `guard` and `retry(attempts: N)` catch a halt: coul
 |------|----------|
 | Access to an invalid value | A value a host function returned with `ctx.invalidate` |
 | Host function failure | An error a host function throws, raised when the script uses the `#R999` result |
-| Resolution failure | A resolver that is missing (`RILL-R054`) or fails (`RILL-R056`) |
+| Resolution failure | A resolver that is missing (`RILL-R054`) or fails (`RILL-R056`), or returns source text when the host supplied no `parseSource` (`RILL-R061`) |
 | Policy and extension failure | A policy denial (`RILL-R088`), a policy transform cycle (`RILL-R089`), an extension too large to brand (`RILL-R090`) |
+| Stream chunk mismatch | A chunk whose type differs from the earlier chunks of an undeclared stream (`#TYPE_MISMATCH`) |
 | Time bound | `RILL-R012`, `RILL-R082`, `RILL-R083` |
-| Value past its range | Arithmetic overflow; a datetime, duration, or string past its limit |
+| Value past its range | Arithmetic overflow; a datetime, duration, or string past its limit; a host time offset out of range |
 | Content failure with no probe | Text that does not parse as a number, datetime, duration, or atom; an invalid regex pattern; `json`, `.join`, or interpolation of a value with no such form |
 
 **Never caught:**
 
 | Halt | Examples |
 |------|----------|
-| Mistake in the script | A type error, division by zero, an undefined name, a missing field or index, a method the value's type lacks, a wrong argument, a broken type lock, a malformed type, `-> string` on a function |
+| Mistake in the script | A type error other than a stream chunk mismatch, division by zero, an undefined name, a missing field or index, a method the value's type lacks, a wrong argument, a broken type lock, a malformed type, `-> string` on a function |
 | Step, depth, or in-flight limit | `RILL-R010`, `RILL-P015` (in the script itself) |
 | Host contract violation | `RILL-R074`, `RILL-R084`, `RILL-R085` |
 | Deliberate stop | `error "..."`, `assert` |
 | Host stop | An `autoExceptions` match, a host abort, a call after `ctx.dispose()` |
 
-A halt inside a source module loaded by `use<>` also propagates; `guard` around `use<>` catches only resolution failures. A `RILL-P015` parse error is never caught in the script itself, but in a module loaded by `use<>` it arrives as `RILL-R056`, which `guard` catches. See [Modules](integration-modules.md#halts-inside-a-module).
+A halt inside a source module loaded by `use<>` also propagates; `guard` around `use<>` catches only the failures to resolve or brand the resource: `RILL-R054`, `RILL-R056`, `RILL-R061`, and `RILL-R090`. A `RILL-P015` parse error is never caught in the script itself, but in a module loaded by `use<>` it arrives as `RILL-R056`, which `guard` catches. See [Modules](integration-modules.md#halts-inside-a-module).
 
 ```rill
 # Error: RILL-R002

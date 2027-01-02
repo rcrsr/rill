@@ -5,9 +5,9 @@ status: normative
 since: 0.24.0
 issues: [731]
 grammar: [use-expr, use-id]
-errors: [INVALID_INPUT, RILL-P007, RILL-P020, RILL-P021, RILL-P022, RILL-R002, RILL-R005, RILL-R054, RILL-R055, RILL-R056, RILL-R057, RILL-R058, RILL-R090, TYPE_MISMATCH]
+errors: [INVALID_INPUT, RILL-P007, RILL-P020, RILL-P021, RILL-P022, RILL-R002, RILL-R005, RILL-R054, RILL-R055, RILL-R056, RILL-R057, RILL-R058, RILL-R061, RILL-R090, TYPE_MISMATCH]
 depends: [pipe, scope]
-tests: [use-expr.test.ts, declarations.test.ts]
+tests: [use-expr.test.ts, declarations.test.ts, halt-catchability.test.ts]
 ---
 
 # use
@@ -94,6 +94,10 @@ r[use.resolver-failure] A failing resolver halts
 A resolver that fails, returns a malformed result, or returns a value that is not a rill value
 MUST halt with RILL-R056. A source module that does not parse MUST halt with RILL-R056.
 
+r[use.no-parser] A source result needs a host parser
+A resolver that returns source text to a host that supplied no `parseSource` MUST halt with
+RILL-R061.
+
 r[use.member-cap] A resolved value holds at most 10,000 members
 A host-resolved value MUST halt with RILL-R090 when the value itself and every dict, list, and
 function it holds, at any depth, number more than 10,000. Scalars it holds MUST NOT count.
@@ -109,8 +113,8 @@ A halt raised while a source module runs MUST pass through `use<...>` and every 
 it uncaught.
 
 r[use.resolution-catchable] Resolution failures are catchable
-RILL-R054 and RILL-R056 MUST be catchable, a source module that does not parse
-included.
+RILL-R054, RILL-R056, RILL-R061, and RILL-R090 MUST be catchable, a source module that does not
+parse included.
 
 ## Errors
 
@@ -126,6 +130,7 @@ included.
 | No resolver for the scheme | RILL-R054 | Yes |
 | A resource that uses itself | RILL-R055 | No |
 | The resolver fails, returns a non-rill value, or a source module does not parse | RILL-R056 | Yes |
+| A resolver returns source text and the host supplied no `parseSource` | RILL-R061 | Yes |
 | A host-resolved value holds more than 10,000 dicts, lists, and functions | RILL-R090 | Yes |
 | A source module reads `$` with nothing piped | RILL-R005 | No |
 | A value is piped into a host-resolved value of no target kind | RILL-R002 | No |

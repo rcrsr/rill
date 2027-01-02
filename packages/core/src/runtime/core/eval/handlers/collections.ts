@@ -29,7 +29,10 @@ import { BreakSignal } from '../../signals.js';
 import { isCallable } from '../../callable.js';
 import { keyedEntries } from '../../types/dict-keys.js';
 import { rejectHeldEntries } from '../../types/held-block.js';
-import { invokeStreamDispose } from '../../types/constructors.js';
+import {
+  invokeStreamDispose,
+  releaseStreamAfterHalt,
+} from '../../types/constructors.js';
 import {
   throwCatchableHostHalt,
   throwCatchableTypeHalt,
@@ -258,12 +261,9 @@ async function expandIterator(
  * Validate a single stream chunk value before it is accepted into the
  * expanded element list.
  *
- * Halts as a catchable `INVALID_INPUT` for:
- * - non-finite numbers (NaN, Infinity, -Infinity)
- * - `null`
- * - callable/function values
- * - `undefined` (previously dropped silently, which under-counted the
- *   expanded stream by one element per occurrence)
+ * A `null` or `undefined` chunk breaks the host contract and halts fatally with
+ * `#RILL_R085`. A non-finite number (NaN, Infinity, -Infinity) or a callable
+ * halts as a catchable `INVALID_INPUT`.
  *
  * @param value - The chunk value to validate
  * @param index - 0-based chunk index, used in the halt message
@@ -274,13 +274,17 @@ export function validateStreamChunk(
   index: number,
   site: TypeHaltSite
 ): void {
+  if (value === undefined || value === null) {
+    throwFatalHostHalt(
+      site,
+      ERROR_ATOMS[ERROR_IDS.RILL_R085],
+      `Invalid stream chunk at index ${index}: chunk value is ${value === null ? 'null' : 'undefined'}`
+    );
+  }
+
   let reason: string | undefined;
 
-  if (value === undefined) {
-    reason = 'chunk value is undefined';
-  } else if (value === null) {
-    reason = 'chunk value is null';
-  } else if (typeof value === 'number' && !Number.isFinite(value)) {
+  if (typeof value === 'number' && !Number.isFinite(value)) {
     reason = `chunk value is a non-finite number (${value})`;
   } else if (isCallable(value)) {
     reason = 'chunk value is a callable/function';
@@ -450,10 +454,11 @@ export async function walkStreamOrIteratorElements(
       current = toStepView(nextStep);
     }
   } catch (e) {
-    dispose();
     if (e instanceof BreakSignal) {
+      dispose();
       return { results, broke: true };
     }
+    if (streamInput && isStream(input)) releaseStreamAfterHalt(input, site);
     throw e;
   }
 
@@ -585,7 +590,7 @@ async function expandStream(
   } catch (e) {
     // Dispose stream resources (idempotent) before re-throwing, regardless
     // of the error kind, for symmetry with `walkStreamOrIteratorElements`.
-    invokeStreamDispose(stream, site);
+    releaseStreamAfterHalt(stream, site);
     throw e;
   }
 

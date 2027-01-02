@@ -678,17 +678,20 @@ introspection.presence 0bcfe8c44eaa
 introspection.print-bare 53cda9338c61
 introspection.signature d11d5cc8fffc
 introspection.type-probe 98d4ed5945dd carried-type.effective-probe@da1ca7bbf1a7 carried-type.type-probe@eaad72137ace
-invalid-value c8fb979083ff error-code.status@6c04aa70d1af halt.catchable@929ad6135c87 invalid-value.host-code@fb375954e2be invalid-value.host-nested@32b214377986 invalid-value.unknown-field@e6b22d5d95cc vacancy.vacant@93e05a6e4241
+invalid-value 29e398e32e6c error-code.status@6c04aa70d1af halt.catchable@929ad6135c87 invalid-value.host-code@fb375954e2be invalid-value.host-nested@32b214377986 invalid-value.host-step@2ffe79160faa invalid-value.unknown-field@e6b22d5d95cc vacancy.vacant@93e05a6e4241
 invalid-value.access 6b0c47fbf977
+invalid-value.chunk-type 1f23923b6624 iteration.chunk-type@1ff5e51fc4c3
 invalid-value.collection b164fa8d8e42
 invalid-value.hold 57118413b4f8
 invalid-value.host-code fb375954e2be
-invalid-value.host-nested 32b214377986 invalid-value.origin@f59e88d4cf82
+invalid-value.host-nested 32b214377986 invalid-value.origin@d5b2535c36db
+invalid-value.host-step 2ffe79160faa
 invalid-value.host-throw fa96b517004e halt.host-contract@17b571d3afe8 halt.limit-fatal@91f1b6663608
+invalid-value.host-variable 99eba0cb86ae
 invalid-value.interpolate c5addb31436e
 invalid-value.map 0cf8609c4ce9
-invalid-value.operator-result 684e7f6d6f06
-invalid-value.origin f59e88d4cf82
+invalid-value.operator-result c39d8f80284f filter.invalid@b66d63e9b379 slicing.predicate-invalid@76fa0f5ad20e sort.invalid-key@006ef812f3d0
+invalid-value.origin d5b2535c36db
 invalid-value.probe 024c35ff18e2
 invalid-value.probe-access 8d1e489582df
 invalid-value.status 7d727ece29c6
@@ -699,7 +702,7 @@ invalid-value.trace-name 28b1fdca175b
 invalid-value.trace-order 53e4a23c153b
 invalid-value.unknown-field e6b22d5d95cc
 invalid-value.valid-status 413a1a114f6b
-invocation 24e6a9c71f68 defaults.param@4bd0a3bd35c5 defaults.param-required@94b94909db07 halt.non-catchable@f0edbc5f4d43 invocation.not-function@51244897e4da keyword.other@11d39ac6f7d5 pipe.call-operand@3a33d5a45012 pipe.script-operand@6cce33562a21 scope.child@fb0f345c5707 scope.late-binding@80ad28cdc782 selection.property@a2c17ab01fb9 spread.arg-dict@60818904593b spread.arg-tuple@ca06a765a105
+invocation ff0cb5af9064 defaults.param@4bd0a3bd35c5 defaults.param-required@94b94909db07 halt.non-catchable@f0edbc5f4d43 invocation.not-function@51244897e4da keyword.other@11d39ac6f7d5 pipe.call-operand@3a33d5a45012 pipe.script-operand@6cce33562a21 scope.child@fb0f345c5707 scope.late-binding@80ad28cdc782 selection.property@a2c17ab01fb9 spread.arg-dict@60818904593b spread.arg-tuple@ca06a765a105
 invocation.arguments-first 506b39f747fd
 invocation.bare-name 02c253c5afa8
 invocation.before-body 248c16d5ba59
@@ -707,6 +710,8 @@ invocation.excess adc4936056b0
 invocation.no-named 582e5e355d4d
 invocation.no-self-binding 7b59d21fdf8b
 invocation.not-function 51244897e4da
+invocation.policy-cycle 3090f0f9693a
+invocation.policy-deny 7b57da452608
 invocation.positional 95d22ed507e2
 invocation.selected-pipe 2061f27eae25 pipe.call-dollar@1e84710e8b4d pipe.script-operand@6cce33562a21
 invocation.selected-spread 0f27a694e97c spread.one-argument@e60c846f1c3a
@@ -715,11 +720,12 @@ iterate a06fa15e1951 break.other-operators@8614ac07ec34 iteration.arity-single@3
 iterate.function-type a02179a8f485 invocation.type@3b9d5f0b7e24
 iterate.lazy 96fbd4d42ab6
 iterate.sequence 6c41e8ee9129
-iteration 471256fc1d0a break.return-each@14a36a5597f3 break.seq@e47b3a30461b break.unsupported@2ea2eb802674 iteration.function-type@8c154be59d4e map.iteration@2ea6aa6f3b16 pipe.call-operand@3a33d5a45012 scope.iteration@6614cdd083b1
+iteration f59d8162a69c break.return-each@14a36a5597f3 break.seq@e47b3a30461b break.unsupported@2ea2eb802674 iteration.chunk-type@1ff5e51fc4c3 iteration.function-type@8c154be59d4e map.iteration@2ea6aa6f3b16 pipe.call-operand@3a33d5a45012 scope.iteration@6614cdd083b1
 iteration.arity f822d653be93
 iteration.arity-single 34913319a6c3
 iteration.callable a0543ec98142
 iteration.ceiling 51cb288369eb
+iteration.chunk-type 1ff5e51fc4c3
 iteration.dict 574e84e3af53
 iteration.dollar 3aff6a0f1b89
 iteration.empty 0414be0f2e3f
@@ -738,9 +744,10 @@ iteration.source-kinds 3049616c8e6f
 iteration.stream 6f2c2ae58f1d value.stream@840cdafa18cd
 iteration.string 89b1c92e7911
 iteration.tuple d651f9b75b66
-iterator b0a44c64b730 equality.iterator@a0f36496ba8b iteration.iterator@2d350f2e9dbe vacancy.empty@7af973a25353
+iterator b40fb1f2997a equality.iterator@a0f36496ba8b iteration.iterator@2d350f2e9dbe iterator.host-done@74a2e404a040 vacancy.empty@7af973a25353
 iterator.done 31c978ef53c1
 iterator.fields 621fad86ade9
+iterator.host-done 74a2e404a040 halt.host-contract@17b571d3afe8
 iterator.next 87f8738966d8
 iterator.next-function 7090985b4dcf
 iterator.value 368b5e9267c5
@@ -1344,7 +1351,7 @@ union.position 103f75cebc9d
 union.reduce 0b805993ab3d
 union.single bb75e3563574
 union.variable 82407cbfe409
-use fad6ed83cb44 use.empty-resource@ababa5ee9cbf use.static-malformed@418a7a4dc9a6
+use 05467a924bb0 use.empty-resource@ababa5ee9cbf use.static-malformed@418a7a4dc9a6
 use.adjacent c8bb82d1cbb7
 use.cycle d1891cf82b4d
 use.each-time b41b41e7fcaf
@@ -1353,8 +1360,9 @@ use.id-kind 34e9f01a0f3e
 use.id-value fe8cdfdea67c
 use.member-cap 84a8f0a9af3d
 use.module-halt 24e33bb35dcf
+use.no-parser 15e6cda4f32b
 use.pipe-target d845ddc047f9 pipe.variable@6f95dc9aaa5e
-use.resolution-catchable 2ff606254342
+use.resolution-catchable cf2971384993
 use.resolver-failure 459c278f3614
 use.scheme 413764867770
 use.source 181e9efd02b6
@@ -1371,11 +1379,12 @@ vacancy.fallback a8ddb8c219f9
 vacancy.missing 037dd8f22fe9 selection.default@40b9bbb857e8 selection.default-last-step@bd0009760a8c
 vacancy.vacant 93e05a6e4241
 vacancy.zero-false 62d3ba62eb32
+value 8c12b31c06d0 value.host-null@c865731f91af
 value-size ca86f352614a value-size.datetime@c459bdc1358c value-size.string@14bc76ba9599
 value-size.datetime c459bdc1358c
 value-size.string 14bc76ba9599
 value.always 04f8d3b96b4e
-value.host-null 2d2c6edb085d
+value.host-null c865731f91af halt.host-contract@17b571d3afe8 use.resolver-failure@459c278f3614
 value.host-variable 6e5c2bc9fc6a
 value.immutable a8e731b73aa7
 value.kinds d3f71a1fed51

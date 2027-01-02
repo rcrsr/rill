@@ -65,7 +65,7 @@ fd655d31ee6e86cc070429166352ade5981dcdd814f733df2a775f2b8db48e73  packages/core/
 1ee68b226f774123a5b9b9e6d5ab3c8c8cc9857f8070c276ead3ff0376b45efc  packages/core/tests/language/frontmatter.test.ts
 30cd2490e216c9591ef36d2928de0d7e3f86eb448543fb962b54c6ffec60e2a1  packages/core/tests/language/functions.test.ts
 c350a3d4178e1651aa6081cf21db10dd43d9fd52704c205c0dba6740687907a4  packages/core/tests/language/guard-retry.test.ts
-d2fec1815e5b6df1f433365bf01400311df75cdfa08b01b9b98a760adc5a3678  packages/core/tests/language/halt-catchability.test.ts
+9f6e9797fb716caed2b38f1fd3a197684342fb06d33fb3cac729806652ad9465  packages/core/tests/language/halt-catchability.test.ts
 5291c2ac1e2b3f5d0c7a13f6a47b5e2f83d9db2880f515a46514c939efddf199  packages/core/tests/language/hierarchical-dispatch.test.ts
 784c7662a8aa0ba27ae602254f73ef72c0f69d1b552a64c77dab84366b40db54  packages/core/tests/language/identifier-prototype-names.test.ts
 93899cddc19610cb85ef0e9ee3cafca1d075634a1e29f00e9341456b79f7a93c  packages/core/tests/language/interpolation-locations.test.ts
@@ -76,7 +76,7 @@ b658e2dece2f2b447ca14622e0713576e7cbd1197267dfc1049d2ba0e3427c22  packages/core/
 38a3ead98f4d4a438e8b85b0c436db8a8b737514c8b752745ae040588ca62dde  packages/core/tests/language/invalid-value-compare.test.ts
 1e7a0fed89fa3c940422adcba4d6357fc78daf282a0529bff2bd16a29b991b0b  packages/core/tests/language/invalid-value-selection.test.ts
 8e84e2305e65a8079cf056d61bd75ed3048b995fe137b323ed4a47f092c68826  packages/core/tests/language/invalid-value-type.test.ts
-70dd20562cb8ea5bfa45acc8a67e78b74aefbf425d032d9a372371847349f8a4  packages/core/tests/language/invalid-value-use.test.ts
+4f1582c7abc0c4fb4346418c602a99f92876798ac3f35e885978f8f56d58d618  packages/core/tests/language/invalid-value-use.test.ts
 cf79a36f46aa7004e1085e4e3fdbb161db0ffa1bb0a8cea79f1d62f4025dea02  packages/core/tests/language/iterate.test.ts
 c169f53133cdd533e20219ce96d6a84e710ab987cbe8fbbd2b7a07e41eaa4799  packages/core/tests/language/iterators.test.ts
 904d6772239a92a24406503fe846201427e3333334c85d57a1220228ccd425fa  packages/core/tests/language/late-bound-closures.test.ts
@@ -139,7 +139,7 @@ b3e37004a8f0ce3ed97153270b986d7cde88193d27b1e740e2d42453d8211fa6  packages/core/
 deb64187a9cf9f6f531d9d7281e402b53c1899ba8640db72258b608e5f4ab53d  packages/core/tests/language/uniform-value-type.test.ts
 c9b17e3e0213ea637414fbf0de126b74be07222e69e2795b99a875a20b615f47  packages/core/tests/language/union-types.test.ts
 dc28c78a73fefad9ea9e305eee1d6c327e4c14b8c4739d8696aa091d054cdd50  packages/core/tests/language/unspecified-type-args.test.ts
-2c01ae5baa41c32b3863d4a727f1301b1d4f65f075b73fb433dbf7144c5be7e7  packages/core/tests/language/use-expr.test.ts
+fe2fd4cea784a4e2bd7ea3d910fbbf25c866e7e66c76115e8890d19796eb9f67  packages/core/tests/language/use-expr.test.ts
 948f878f2a7ace88aaf326cc9b001ebb03e73a8c074bd3103eaef8e3953a5006  packages/core/tests/language/vacancy-coerce.test.ts
 6821485c2a05a72eae32158a4b15d5060ce62e51ef8ca82405320145c75d88ec  packages/core/tests/language/values.test.ts
 33a62bcedcd7ec34e2807fdae444718b79589de13616c91267c2b2a174b0860b  packages/core/tests/language/variable-method-calls.test.ts

@@ -7,14 +7,18 @@
  * signals pass through recovery unchanged.
  */
 
-import { describe, expect } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import {
   anyTypeValue,
+  callable,
+  createConfigFilterResolver,
   createRillStream,
   createRuntimeContext,
   createVector,
   execute,
   parse,
+  resolvePolicy,
+  toCallable,
   type ResolverResult,
   type RillFunctionDefinition,
   type RillValue,
@@ -539,4 +543,374 @@ describe('Rill Language: halts', () => {
       }
     );
   });
+});
+
+const INVALID_META = { code: 'CONFLICT', provider: 'test' } as const;
+
+/** A host stream over `chunks` that declares no chunk type. */
+function hostStream(chunks: readonly unknown[]): RillValue {
+  return createRillStream({
+    chunks: (async function* () {
+      yield* chunks as RillValue[];
+    })(),
+    resolve: async () => 1,
+  });
+}
+
+/** Context whose host streams and iterators yield `held`. */
+function yielding(held: unknown) {
+  const finished = (): RillValue => ({ done: true, next: callable(finished) });
+  const step = (value: unknown): RillValue => ({
+    value: value as RillValue,
+    done: false,
+    next: callable(finished),
+  });
+  return createRuntimeContext({
+    functions: {
+      chunks: hostFn(() => hostStream([held])),
+      first_step: hostFn(() => step(held)),
+      next_step: hostFn(() => ({
+        value: 1,
+        done: false,
+        next: callable(() => step(held)),
+      })),
+    },
+  });
+}
+
+describe('a null or undefined value from a host stream or iterator', () => {
+  const READS = [
+    'chunks() -> seq({ $ })',
+    'chunks() -> fan({ $ })',
+    'chunks() -> fold(0, { $@ })',
+    'chunks() -> take(1)',
+    'chunks() -> skip(1)',
+    'chunks() -> batch(1)',
+    'chunks() -> sample(duration("1ms"))',
+    'chunks() => $s\n$s()',
+    'chunks() => $s\n$s.next().value',
+    'first_step() -> seq({ $ })',
+    'next_step() -> seq({ $ })',
+    'next_step() -> take(2)',
+  ];
+
+  rule('value.host-null', 'halt.host-contract').it.each(
+    [null, undefined].flatMap((held) => READS.map((read) => ({ held, read })))
+  )('lets $held read by $read escape guard', async ({ held, read }) => {
+    const [setup, use] = read.includes('\n') ? read.split('\n') : ['', read];
+    await expect(
+      execute(
+        parse(`${setup}\nguard { ${use} } => $r\n$r.!code`),
+        yielding(held)
+      )
+    ).rejects.toMatchObject({ errorId: 'RILL-R085' });
+  });
+
+  rule('halt.host-contract').it.each(READS)(
+    'lets a plain JavaScript function read by %s escape guard',
+    async (read) => {
+      const [setup, use] = read.includes('\n') ? read.split('\n') : ['', read];
+      await expect(
+        execute(
+          parse(`${setup}\nguard { ${use} } => $r\n$r.!code`),
+          yielding(() => 1)
+        )
+      ).rejects.toMatchObject({ errorId: 'RILL-R085' });
+    }
+  );
+
+  rule('value.host-null').it.each([0, false, ''])(
+    'reads the falsy value %j as a value',
+    async (held) => {
+      for (const read of [
+        'first_step() -> seq({ $ })',
+        'chunks() -> take(1)',
+      ]) {
+        const { result } = await execute(parse(read), yielding(held));
+        expect(result).toContain(held);
+      }
+    }
+  );
+
+  rule('value.host-null').it('reads a finished iterator', async () => {
+    expect(await run('range(0, 0) -> seq({ $ })')).toEqual([]);
+  });
+});
+
+describe('chunk kinds of a stream that declares no chunk type', () => {
+  rule('iteration.chunk-type').it.each([
+    'mixed() -> seq({ $ })',
+    'mixed() -> batch(2)',
+    'mixed() -> take(2)',
+  ])('lets guard catch the mismatch from %s', async (use) => {
+    const { result } = await execute(
+      parse(`guard { ${use} } => $r\n"{$r.!code}"`),
+      createRuntimeContext({
+        functions: { mixed: hostFn(() => hostStream([1, 'a'])) },
+      })
+    );
+    expect(result).toBe('#TYPE_MISMATCH');
+  });
+});
+
+describe('halts a host policy raises', () => {
+  const VALUE_PARAM = {
+    name: 'value',
+    type: { kind: 'any' },
+    defaultValue: undefined,
+    annotations: {},
+  } as const;
+
+  /**
+   * Runs a guarded `$kb.search()` under `policy`. `redact` is the script the
+   * `filter.redact` transform runs in the same context.
+   */
+  async function caughtUnderPolicy(
+    policy: Parameters<typeof resolvePolicy>[0],
+    redact: string
+  ): Promise<RillValue> {
+    const extensions: Record<string, RillValue> = {
+      kb: {
+        search: toCallable({
+          params: [],
+          returnType: anyTypeValue,
+          fn: () => 'found',
+        }),
+      },
+      filter: {
+        redact: toCallable({
+          params: [VALUE_PARAM],
+          returnType: anyTypeValue,
+          fn: async () => (await execute(parse(redact), ctx)).result,
+        }),
+      },
+    };
+    const ctx = createRuntimeContext({
+      resolvers: {
+        ext: (name: string) => ({
+          kind: 'value',
+          value: extensions[name] ?? '',
+        }),
+      },
+      filterResolver: createConfigFilterResolver(
+        resolvePolicy(policy, new Map(Object.entries(extensions)))
+      ),
+    });
+    const source =
+      'use<ext:kb> => $kb\nguard { $kb.search() } => $r\n"{$r.!code}"';
+    return (await execute(parse(source), ctx)).result;
+  }
+
+  rule('invocation.policy-deny').it(
+    'lets guard catch a denied call',
+    async () => {
+      const result = await caughtUnderPolicy(
+        { kb: { search: { access: 'deny' } } },
+        '""'
+      );
+      expect(result).toBe('#RILL_R088');
+    }
+  );
+
+  rule('invocation.policy-cycle').it(
+    'lets guard catch a transform that reaches itself',
+    async () => {
+      const result = await caughtUnderPolicy(
+        { kb: { search: { access: 'allow', out: ['filter.redact'] } } },
+        'use<ext:kb> => $inner\n$inner.search()'
+      );
+      expect(result).toBe('#RILL_R089');
+    }
+  );
+});
+
+describe('a host value a stream or iterator step holds at depth', () => {
+  class Custom {}
+  const HELD = [
+    { name: 'a list holding null', held: () => [null] },
+    { name: 'a dict holding null', held: () => ({ a: null }) },
+    { name: 'a nested undefined', held: () => ({ a: [{ b: undefined }] }) },
+    { name: 'a Date', held: () => new Date(0) },
+    { name: 'a Set', held: () => new Set() },
+    { name: 'a class instance', held: () => new Custom() },
+    { name: 'a symbol', held: () => Symbol('s') },
+    { name: 'a bigint', held: () => 1n },
+  ];
+  const READS = [
+    'first_step().value',
+    'next_step().next().value',
+    'first_step() -> seq({ $ })',
+    'chunks() -> seq({ $ })',
+    'chunks() => $s\n$s.next().value',
+  ];
+
+  rule('value.host-null', 'halt.host-contract').it.each(
+    HELD.flatMap(({ name, held }) =>
+      READS.map((read) => ({ name, held, read }))
+    )
+  )('lets $name read by $read escape guard', async ({ held, read }) => {
+    const [setup, use] = read.includes('\n') ? read.split('\n') : ['', read];
+    await expect(
+      execute(
+        parse(`${setup}\nguard { ${use} } => $r\n$r.!code`),
+        yielding(held())
+      )
+    ).rejects.toMatchObject({ errorId: 'RILL-R085' });
+  });
+
+  it('converts a JavaScript Map a step holds to a rill map', async () => {
+    const { result } = await execute(
+      parse('first_step().value.^type.signature'),
+      yielding(new Map([['a', 1]]))
+    );
+    expect(result).toBe('map(string, number)');
+  });
+
+  it('keeps an invalid value a step holds inside a list', async () => {
+    const ctx: ReturnType<typeof createRuntimeContext> = createRuntimeContext({
+      functions: {
+        held: hostFn(() => ({
+          value: [ctx.invalidate(new Error('x'), INVALID_META)],
+          done: false,
+          next: callable(() => ({ done: true })),
+        })),
+      },
+    });
+    const { result } = await execute(
+      parse('held().value -> .len => $n\n$n'),
+      ctx
+    );
+    expect(result).toBe(1);
+  });
+});
+
+describe('a resolver that returns an iterator', () => {
+  const finished = (): RillValue => ({ done: true, next: callable(finished) });
+  const step = (value: unknown, next: () => RillValue): RillValue => ({
+    value: value as RillValue,
+    done: false,
+    next: callable(next),
+  });
+  const resolvingTo = (value: RillValue) =>
+    createRuntimeContext({
+      resolvers: { ext: () => ({ kind: 'value', value }) },
+    });
+
+  rule('use.resolver-failure', 'value.host-null').it(
+    'lets guard catch a null head as a resolver failure',
+    async () => {
+      const { result } = await execute(
+        parse('guard { use<ext:i> } => $r\n"{$r.!code}"'),
+        resolvingTo(step(null, finished))
+      );
+      expect(result).toBe('#RILL_R056');
+    }
+  );
+
+  rule('value.host-null').it(
+    'lets a later null step escape guard',
+    async () => {
+      await expect(
+        execute(
+          parse('guard { use<ext:i> -> seq({ $ }) } => $r\n$r.!code'),
+          resolvingTo(step(1, () => step(null, finished)))
+        )
+      ).rejects.toMatchObject({ errorId: 'RILL-R085' });
+    }
+  );
+});
+
+describe('host step objects of unusual shape', () => {
+  const finished = (): RillValue => ({ done: true, next: callable(finished) });
+  const returning = (step: () => unknown) =>
+    createRuntimeContext({
+      functions: { held: hostFn(() => step() as RillValue) },
+    });
+
+  it.each([
+    [
+      'a frozen step',
+      () =>
+        Object.freeze({
+          done: false,
+          value: new Map([['a', 1]]),
+          next: callable(finished),
+        }),
+    ],
+    [
+      'a step whose done is a prototype getter',
+      () =>
+        Object.assign(
+          Object.create({
+            get done() {
+              return false;
+            },
+          }) as object,
+          { value: new Map([['a', 1]]), next: callable(finished) }
+        ),
+    ],
+  ])('converts the Map held by %s', async (_name, step) => {
+    const { result } = await execute(
+      parse('held() -> seq({ $.^type.signature })'),
+      returning(step)
+    );
+    expect(result).toEqual(['map(string, number)']);
+  });
+
+  rule('value.host-null').it.each([
+    [
+      'a non-enumerable value',
+      () =>
+        Object.defineProperty(
+          { done: false, next: callable(finished) },
+          'value',
+          { value: null }
+        ),
+    ],
+    [
+      'an inherited value',
+      () =>
+        Object.assign(Object.create({ value: null }) as object, {
+          done: false,
+          next: callable(finished),
+        }),
+    ],
+  ])('lets %s holding null escape guard', async (_name, step) => {
+    await expect(
+      execute(parse('guard { held().value } => $r\n$r.!code'), returning(step))
+    ).rejects.toMatchObject({ errorId: 'RILL-R085' });
+  });
+
+  rule('value.host-null').it(
+    'checks a host copy of a step the runtime built',
+    async () => {
+      let built: Record<string, RillValue> = {};
+      const ctx = createRuntimeContext({
+        functions: {
+          keep: {
+            params: [
+              {
+                name: 'v',
+                type: undefined,
+                defaultValue: undefined,
+                annotations: {},
+              },
+            ],
+            returnType: anyTypeValue,
+            fn: (args: Record<string, RillValue>) => {
+              built = args['v'] as Record<string, RillValue>;
+              return '';
+            },
+          },
+          copy: hostFn(
+            () => ({ ...built, value: null }) as unknown as RillValue
+          ),
+        },
+      });
+      await execute(parse('keep(range(0, 3))'), ctx);
+      await expect(
+        execute(parse('guard { copy().value } => $r\n$r.!code'), ctx)
+      ).rejects.toMatchObject({ errorId: 'RILL-R085' });
+    }
+  );
 });

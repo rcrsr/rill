@@ -77,6 +77,8 @@ import {
   throwFatalHostHalt,
 } from './types/halt.js';
 import { isValidAtomName } from './types/atom-registry.js';
+import { isRuntimeStep, walkStep } from './step-origin.js';
+import type { StepFieldWalker } from './step-origin.js';
 import {
   normalizeFunctionDefinition,
   type RillFunctionDefinition,
@@ -835,7 +837,7 @@ export function validateHostResult(
 ): asserts result is RillValue {
   walkHostResult(
     result,
-    functionName,
+    hostContractMessage(functionName, 'returned'),
     null,
     undefined,
     location,
@@ -859,7 +861,7 @@ export function normalizeHostResult(
   return asValidated(
     walkHostResult(
       result,
-      functionName,
+      hostContractMessage(functionName, 'returned'),
       null,
       undefined,
       location,
@@ -897,7 +899,7 @@ function jsTypeLabel(value: unknown): string {
 }
 
 function throwHostResultError(
-  functionName: string,
+  subject: string,
   path: string,
   value: unknown,
   location: SourceLocation | undefined,
@@ -907,10 +909,7 @@ function throwHostResultError(
     reason !== undefined && reason !== ''
       ? `${reason}: ${jsTypeLabel(value)}`
       : jsTypeLabel(value);
-  const message = hostContractMessage(
-    functionName,
-    `returned an invalid value at ${path}: ${detail}`
-  );
+  const message = `${subject} an invalid value at ${path}: ${detail}`;
   throwFatalHostHalt(
     { location, fn: 'host-result', preserveHostShape: true },
     ERROR_ATOMS[ERROR_IDS.RILL_R085],
@@ -1158,7 +1157,7 @@ function walkBrandChildren(value: RillValue, walk: ChildWalker): unknown {
  * values are validated like any other host result. */
 function convertHostMap(
   source: Map<unknown, unknown>,
-  functionName: string,
+  subject: string,
   parent: HostPathFrame | null,
   key: string | number | undefined,
   location: SourceLocation | undefined,
@@ -1171,12 +1170,12 @@ function convertHostMap(
   for (const [k, v] of source) {
     const label = typeof k === 'string' || typeof k === 'number' ? k : '<key>';
     const entryKey = asValidated(
-      walkHostResult(k, functionName, frame, label, location, seen, true)
+      walkHostResult(k, subject, frame, label, location, seen, true)
     );
     const fault = checkKey(entryKey);
     if (fault !== undefined) {
       throwHostResultError(
-        functionName,
+        subject,
         renderHostPath(parent, key),
         k,
         location,
@@ -1186,7 +1185,7 @@ function convertHostMap(
     entries.push([
       entryKey,
       asValidated(
-        walkHostResult(v, functionName, frame, label, location, seen, true)
+        walkHostResult(v, subject, frame, label, location, seen, true)
       ),
     ]);
   }
@@ -1202,7 +1201,7 @@ function convertHostMap(
  */
 function walkHostResult(
   value: unknown,
-  functionName: string,
+  subject: string,
   parent: HostPathFrame | null,
   key: string | number | undefined,
   location: SourceLocation | undefined,
@@ -1210,12 +1209,7 @@ function walkHostResult(
   convertMaps: boolean
 ): unknown {
   if (value === undefined || value === null) {
-    throwHostResultError(
-      functionName,
-      renderHostPath(parent, key),
-      value,
-      location
-    );
+    throwHostResultError(subject, renderHostPath(parent, key), value, location);
   }
 
   const t = typeof value;
@@ -1228,19 +1222,14 @@ function walkHostResult(
     throwCatchableHostHalt(
       { location, fn: 'walkHostResult' },
       'INVALID_INPUT',
-      `Host function '${functionName}' returned a non-finite number at ${renderHostPath(parent, key)}: ${label}`
+      `${subject} a non-finite number at ${renderHostPath(parent, key)}: ${label}`
     );
   }
   if (t === 'string' || t === 'number' || t === 'boolean') {
     return value;
   }
   if (t === 'symbol' || t === 'bigint' || t === 'function') {
-    throwHostResultError(
-      functionName,
-      renderHostPath(parent, key),
-      value,
-      location
-    );
+    throwHostResultError(subject, renderHostPath(parent, key), value, location);
   }
 
   // Remaining case: t === 'object'
@@ -1251,20 +1240,27 @@ function walkHostResult(
   const rillValue = value as RillValue;
 
   if (seen.has(obj)) {
-    throwHostResultError(
-      functionName,
-      renderHostPath(parent, key),
-      value,
-      location
-    );
+    throwHostResultError(subject, renderHostPath(parent, key), value, location);
   }
 
   const walkChild: ChildWalker = (child, childKey) =>
     walkHostResult(
       child,
-      functionName,
+      subject,
       key === undefined ? null : { parent, key },
       childKey,
+      location,
+      seen,
+      convertMaps
+    );
+
+  // The value a step holds is named for the step when the step is the result.
+  const stepWalker: StepFieldWalker = (child, field, stepSubject) =>
+    walkHostResult(
+      child,
+      key === undefined && stepSubject !== undefined ? stepSubject : subject,
+      key === undefined ? null : { parent, key },
+      field,
       location,
       seen,
       convertMaps
@@ -1273,7 +1269,7 @@ function walkHostResult(
   if (isTuple(rillValue)) {
     if (!Array.isArray(rillValue.entries)) {
       throwHostResultError(
-        functionName,
+        subject,
         renderHostPath(parent, key),
         value,
         location,
@@ -1286,19 +1282,23 @@ function walkHostResult(
     return result;
   }
 
-  if (
-    isCallable(rillValue) ||
-    isIterator(rillValue) ||
-    isFieldDescriptor(obj)
-  ) {
-    return value;
+  if (isCallable(rillValue) || isFieldDescriptor(obj)) return value;
+
+  // A stream chunk and an iterator step value are host values too, unless the
+  // runtime built the step over rill values.
+  if (isIterator(rillValue)) {
+    if (isRuntimeStep(rillValue)) return value;
+    seen.add(obj);
+    const result = walkStep(rillValue, stepWalker);
+    seen.delete(obj);
+    return result;
   }
 
   for (const check of BRAND_SHAPE_CHECKS) {
     if (check.test(rillValue)) {
       if (!check.valid(rillValue)) {
         throwHostResultError(
-          functionName,
+          subject,
           renderHostPath(parent, key),
           value,
           location,
@@ -1306,23 +1306,21 @@ function walkHostResult(
         );
       }
       seen.add(obj);
-      const result = walkBrandChildren(rillValue, walkChild);
+      const result =
+        isStream(rillValue) && !isRuntimeStep(rillValue)
+          ? walkStep(rillValue, stepWalker)
+          : walkBrandChildren(rillValue, walkChild);
       seen.delete(obj);
       return result;
     }
   }
 
   if (convertMaps && value instanceof Map) {
-    return convertHostMap(value, functionName, parent, key, location, seen);
+    return convertHostMap(value, subject, parent, key, location, seen);
   }
 
   if (value instanceof Date || value instanceof Map || value instanceof Set) {
-    throwHostResultError(
-      functionName,
-      renderHostPath(parent, key),
-      value,
-      location
-    );
+    throwHostResultError(subject, renderHostPath(parent, key), value, location);
   }
 
   if (Array.isArray(value)) {
@@ -1359,7 +1357,7 @@ function walkHostResult(
 
   // Non-plain class instance: reject
   return throwHostResultError(
-    functionName,
+    subject,
     renderHostPath(parent, key),
     value,
     location

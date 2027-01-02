@@ -162,6 +162,8 @@ list[true, false] -> sort
 
 ## Notes
 
+When #764 is built, `invalid-value.operator-result` covers a chunk or step value that is invalid.
+
 When #752 is built, `sort.empty-key` replaces `sort.vacant-key`.
 
 Superseded: `sort.list`, now `sort.to-list`, and `sort.ordered`, now `sort.ordered-source`. On 0.23.0 `sort` over an ordered halts
