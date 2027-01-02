@@ -3,11 +3,11 @@ id: sort
 title: sort
 status: normative
 since: 0.24.0
-issues: [702, 736, 744, 752]
+issues: [736, 744, 752]
 grammar: []
 errors: [INVALID_INPUT, RILL-R002, RILL-R010, TYPE_MISMATCH]
 depends: [iteration, duration, datetime]
-tests: [sort.test.ts, map-sort.test.ts]
+tests: [sort.test.ts, map-sort.test.ts, invalid-value-bool.test.ts]
 ---
 
 # sort
@@ -58,7 +58,7 @@ r[sort.empty-key] An empty key orders as any other key {pending #752}
 A `key_fn` result that is empty MUST compare as the same value does without `key_fn`, so `""` sorts
 before every other string.
 
-r[sort.invalid-key] An invalid key raises its halt {pending #702}
+r[sort.invalid-key] An invalid key raises its halt
 A `key_fn` call that returns an invalid value MUST raise the halt that value holds
 (`invalid-value.access`).
 

@@ -7,7 +7,7 @@ issues: []
 grammar: []
 errors: [INVALID_INPUT]
 depends: [halt, string, datetime]
-tests: [limits.test.ts, methods.test.ts]
+tests: [datetime.test.ts, limits.test.ts, methods.test.ts]
 ---
 
 # Value size
@@ -17,9 +17,11 @@ would produce a value past either bound halts.
 
 ## Evaluation
 
-r[value-size.string] A string method past the maximum length halts
-`.repeat`, `.pad_start`, and `.pad_end` MUST halt with `#INVALID_INPUT` when their result would
-be longer than the longest string the runtime can hold. That length is an implementation limit.
+r[value-size.string] A string past the maximum length halts
+An operation that builds a string, such as interpolation, `-> string`, `log`, `.join`, `.repeat`,
+`.pad_start`, `.pad_end`, `.replace`, `.replace_all`, `.upper`, and `.lower`, MUST halt with
+`#INVALID_INPUT` when its result would be longer than the longest string the runtime can hold.
+That length is an implementation limit.
 An empty receiver repeated any number of times MUST yield `""`.
 
 r[value-size.datetime] A datetime lies within 8,640,000,000,000,000 ms of the epoch
@@ -32,7 +34,7 @@ A datetime exactly at either bound MUST be accepted.
 
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
-| A string method result past the maximum length (`value-size.string`) | `#INVALID_INPUT` | Yes |
+| A built string past the maximum length (`value-size.string`) | `#INVALID_INPUT` | Yes |
 | A datetime outside the range (`value-size.datetime`) | `#INVALID_INPUT` | Yes |
 
 ## Examples

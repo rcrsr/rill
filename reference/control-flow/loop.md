@@ -7,7 +7,7 @@ issues: []
 grammar: [loop, while_loop, do_while_loop]
 errors: [RILL-P004, RILL-P010, RILL-P025, RILL-R002, RILL-R005, RILL-R010, RILL-R079, RILL-R080]
 depends: [conditional]
-tests: [loops.test.ts]
+tests: [loops.test.ts, invalid-value-bool.test.ts]
 ---
 
 # Loops
@@ -76,7 +76,8 @@ A loop MUST yield `$` when its condition is false: the last body result, or the 
 never ran.
 
 r[loop.bool] The loop condition is a bool
-A condition that is not a bool MUST halt with RILL-R002.
+A condition that is a valid value other than a bool MUST halt with RILL-R002. An invalid condition
+raises the halt it holds (`invalid-value.access`).
 
 r[loop.limit] A loop runs at most its limit
 A loop MUST halt with RILL-R010 when it would run its body more than `limit` times. The default
@@ -102,7 +103,7 @@ carries only through `$`.
 | `@[` or `@$name` | RILL-P010 | No |
 | `limit` is not a written positive integer literal, or the options hold a spread | RILL-P004 | No |
 | The options are written in angle brackets (`construct-options.parens`) | RILL-P025 | No |
-| The condition is not a bool | RILL-R002 | No |
+| The condition is a valid non-bool | RILL-R002 | No |
 | No seed and no enclosing `$` | RILL-R005 | No |
 | The body would run past the limit | RILL-R010 | No |
 

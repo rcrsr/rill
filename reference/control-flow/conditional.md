@@ -7,7 +7,7 @@ issues: []
 grammar: [conditional, else-clause, body]
 errors: [RILL-P006, RILL-R002, RILL-R005]
 depends: []
-tests: [conditionals.test.ts, parser-syntax-errors.test.ts]
+tests: [conditionals.test.ts, parser-syntax-errors.test.ts, invalid-value-bool.test.ts]
 ---
 
 # Conditional
@@ -40,8 +40,8 @@ a binary expression, such as `true ? 1 + 1 ! 2`, MUST be rejected with RILL-P006
 ## Evaluation
 
 r[conditional.bool] The condition is a bool
-The condition MUST be a bool. Any other value MUST halt with RILL-R002. No value converts to a
-condition.
+The condition MUST be a bool. Any other valid value MUST halt with RILL-R002, and an invalid one
+raises the halt it holds (`invalid-value.access`). No value converts to a condition.
 
 r[conditional.branch] Exactly one branch runs
 `cond ? a ! b` MUST evaluate `a` when `cond` is true and `b` when it is false, and MUST NOT
@@ -73,7 +73,7 @@ directly (`pipe.no-literal`), so a constant condition after a pipe is grouped: `
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
 | A branch is a binary expression | RILL-P006 | No |
-| The condition is not a bool | RILL-R002 | No |
+| The condition is a valid non-bool | RILL-R002 | No |
 | A missing else runs where no `$` is bound | RILL-R005 | No |
 
 ## Examples

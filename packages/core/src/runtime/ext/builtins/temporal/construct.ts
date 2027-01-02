@@ -316,6 +316,15 @@ export function constructDatetime(
         { component: 'unix' }
       );
     }
+    if (Number.isNaN(new Date(unix).getTime())) {
+      throwCatchableTypeHalt(
+        { location, fn: 'datetime' },
+        'INVALID_INPUT',
+        `Invalid datetime component unix: ${unix}`,
+        'runtime',
+        { component: 'unix' }
+      );
+    }
     return { __rill_datetime: true, unix };
   }
 

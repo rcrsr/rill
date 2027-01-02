@@ -492,6 +492,21 @@ describe('Rill Runtime: Built-in Methods', () => {
     );
   });
 
+  describe('strings built past the maximum length', () => {
+    // Two copies of this string exceed the longest string the runtime holds.
+    const HALF = '"a" -> .repeat(300000000) => $s\n';
+
+    rule('value-size.string').it.each([
+      ['interpolation', 'guard { "{$s}{$s}" }'],
+      ['.join', 'guard { list[$s, $s] -> .join("") }'],
+      ['-> string', 'guard { list[$s, $s] -> string }'],
+    ])('catches the #INVALID_INPUT halt of %s', async (_name, source) => {
+      expect(await run(`${HALF}${source} => $r\n"{$r.!code}"`)).toBe(
+        '#INVALID_INPUT'
+      );
+    });
+  });
+
   describe('.pad_start', () => {
     rule('string.pad_start.fill').it(
       'pads start with spaces by default',

@@ -30,6 +30,7 @@
  */
 
 import type { ASTNode } from '../../../../types.js';
+import { buildString } from '../../types/string-limit.js';
 import {
   accessHaltGate,
   RuntimeHaltSignal,
@@ -398,7 +399,15 @@ export function applyConversion(
   }
 
   try {
-    return converter(input);
+    return buildString(
+      {
+        location: getNodeLocation(s, node),
+        sourceId: s.ctx.sourceId,
+        fn: 'convertType',
+      },
+      `-> ${targetType}`,
+      () => converter(input)
+    );
   } catch (err) {
     // A protocol refusal inside a nested part names that part.
     if (

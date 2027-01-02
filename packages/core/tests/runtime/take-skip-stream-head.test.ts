@@ -12,6 +12,7 @@ import {
   anyTypeValue,
   callable,
   createRillStream,
+  createRuntimeContext,
   type RillFunction,
   type RillStream,
   type RillValue,
@@ -482,5 +483,47 @@ describe('take() element ceiling', () => {
       () => run('guard { iterate(0, { $ + 1 }) -> take(15000) }'),
       { code: 'RILL_R010', messagePattern: /exceeded 10000 step limit/ }
     );
+  });
+});
+
+describe('skip() releases its input when reading the rest halts', () => {
+  it('disposes a stream whose chunk kind changes after the skipped ones', async () => {
+    const counter = { count: 0 };
+    const stream: RillFunction = {
+      params: [],
+      returnType: anyTypeValue,
+      fn: (): RillStream =>
+        createRillStream({
+          chunks: (async function* () {
+            yield* [1, 2, 'a'];
+          })(),
+          resolve: () => Promise.resolve(null),
+          dispose: () => {
+            counter.count++;
+          },
+        }),
+    };
+
+    await expectHalt(
+      () => run('s() -> skip(1)', { functions: { s: stream } }),
+      {
+        code: 'TYPE_MISMATCH',
+      }
+    );
+    expect(counter.count).toBe(1);
+  });
+});
+
+describe('.first() on a hand-built stream', () => {
+  it('raises the held halt of an invalid .next', async () => {
+    const next = createRuntimeContext().invalidate(new Error('inner'), {
+      code: 'CONFLICT',
+      provider: 'test',
+    });
+    const s: RillValue = { __rill_stream: true, done: false, next };
+
+    await expectHalt(() => run('$s.first()', { variables: { s } }), {
+      code: 'CONFLICT',
+    });
   });
 });

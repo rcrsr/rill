@@ -7,7 +7,7 @@ issues: []
 grammar: []
 errors: [RILL-P004, RILL-R002]
 depends: [operator, bool]
-tests: [boolean.test.ts, parser-syntax-errors.test.ts, closure-auto-invoke.test.ts]
+tests: [boolean.test.ts, parser-syntax-errors.test.ts, closure-auto-invoke.test.ts, invalid-value-bool.test.ts]
 ---
 
 # Logical operators
@@ -34,8 +34,9 @@ r[logical.short-circuit] The right operand runs only when it decides the result
 `false && b` and `true || b` MUST NOT evaluate `b`, so `false && $undefined` yields false.
 
 r[logical.bool-operands] Each evaluated operand of && and || is a bool
-An evaluated operand of `&&` or `||` that is not a bool MUST halt with RILL-R002, and MUST NOT be
-coerced. An operand that `logical.short-circuit` skips is not evaluated, so `false && 1` yields
+An evaluated operand of `&&` or `||` that is a valid value other than a bool MUST halt with
+RILL-R002, and MUST NOT be coerced. An invalid operand raises the halt it holds
+(`invalid-value.access`). An operand that `logical.short-circuit` skips is not evaluated, so `false && 1` yields
 false.
 
 ## Interactions
@@ -47,7 +48,7 @@ Precedence is stated in `operator`. A non-bool operand of `!` is stated in `bool
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
 | `!` with no operand | RILL-P004 | No |
-| An evaluated operand of a binary logical operator is not a bool | RILL-R002 | No |
+| An evaluated operand of a binary logical operator is a valid non-bool | RILL-R002 | No |
 
 ## Examples
 

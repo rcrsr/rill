@@ -241,18 +241,24 @@ describe('Rill Language: datetime local formatters', () => {
     await expectHalt(() => run(`${DT} -> .local_iso`, { timezone: 30 }), {
       code: 'INVALID_INPUT',
     });
-    for (const [src, timezone] of [
-      ['.local_date', NaN],
-      ['.local_iso', 30],
-    ] as const) {
-      expect(
-        await run(
-          `guard { ${DT} -> ${src} } => $r\n$r.!code == #INVALID_INPUT`,
-          { timezone }
-        )
-      ).toBe(true);
-    }
   });
+
+  rule('halt.world-failure').it(
+    'lets guard catch a host time zone past its range',
+    async () => {
+      for (const [src, timezone] of [
+        ['.local_date', NaN],
+        ['.local_iso', 30],
+      ] as const) {
+        expect(
+          await run(
+            `guard { ${DT} -> ${src} } => $r\n$r.!code == #INVALID_INPUT`,
+            { timezone }
+          )
+        ).toBe(true);
+      }
+    }
+  );
 });
 
 describe('Rill Language: datetime arithmetic', () => {

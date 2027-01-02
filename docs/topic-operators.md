@@ -1007,7 +1007,7 @@ The `-> type` operator converts a value to the target type. Same-type conversion
 ⁴ `true` maps to `1`, `false` maps to `0`.
 ⁵ `0` maps to `false`, `1` maps to `true`; all other values halt with `RILL-R036`.
 
-A function, an iterator, or a vector has no `-> string` conversion, and neither has a list, dict, tuple, or ordered that holds one at any depth. Converting one, interpolating one in a string, or joining one with `.join` halts with `RILL-R036`. A datetime or a duration interpolates as its printed form, and `duration -> string` yields that form, but `-> string` on a datetime, or on a collection that holds a datetime or a duration, halts with `RILL-R036`.
+A function, an iterator, or a vector has no `-> string` conversion, and neither has a list, dict, tuple, or ordered that holds one at any depth. Converting one, interpolating one in a string (an `error` message included), or joining one with `.join` halts with `RILL-R036`, which `guard` does not catch. A datetime or a duration interpolates as its printed form, and `duration -> string` yields that form, but `-> string` on a datetime, or on a collection that holds a datetime or a duration, halts with `RILL-R036`.
 
 `-> list(T)`, `-> dict(...)`, `-> ordered(...)`, and `-> tuple(...)` convert every element, field, and position and halt `RILL-R036` or `RILL-R038` naming the part; see the [conversion table](topic-type-system.md#extra-and-missing-dict-fields).
 

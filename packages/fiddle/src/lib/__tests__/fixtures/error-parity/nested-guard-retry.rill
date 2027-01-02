@@ -1,8 +1,7 @@
-# Nested guard + retry: outer guard catches retry-exhausted invalid
+# Nested guard + retry: retry returns an invalid value, so guard catches nothing
 #
-# retry(attempts: 2) runs the conversion body twice, then produces an invalid
-# value with 2 guard-caught frames. The outer guard catches the
-# re-propagated halt and appends its own guard-caught frame.
-# Final invalid carries 3 total frames (2 retry + 1 guard-caught outer).
+# retry(attempts: 2) runs the conversion body twice, then yields an invalid
+# value with 2 guard-caught frames. It does not halt, so the outer guard
+# passes the value through and appends no frame.
 
 guard { retry(attempts: 2) { "x" -> number } }

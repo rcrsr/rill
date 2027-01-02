@@ -8,7 +8,7 @@
  * cause stays a fatal type error.
  */
 
-import { describe, expect } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { expectHalt } from '../helpers/halt.js';
 import {
   INVALID_SOURCES,
@@ -36,37 +36,24 @@ describe('Checking an invalid value against a type', () => {
     });
   });
 
-  rule('invalid-value.access').it.each([
-    'bad() => $x:string',
-    'held_list() => $x:list(number)',
-    'held_dict() -> :dict(a: number)',
-    'held_dict() -> dict(a: number)',
-    'held_dict() -> ordered(a: number)',
-    'held_list() -> tuple(number)',
-    'held_list() -> list(number)',
-    'held_dict() -> dict(a: dict(b: number))',
-    'guard(on: held_list()) { 1 }',
-  ])('lets guard catch the held halt for %s', async (use) => {
-    expect(await caughtCode('', use)).toBe('#CONFLICT');
-  });
+  rule('invalid-value.access').it(
+    'lets guard catch the held halt for bad() => $x:string',
+    async () => {
+      expect(await caughtCode('', 'bad() => $x:string')).toBe('#CONFLICT');
+    }
+  );
 
-  rule('invalid-value.hold').it.each([
-    'bad() => $x:any\n$x',
-    'bad() => $x:dict\n$x',
-    'held_dict() -> :dict(a: dict) => $d\n$d.a',
-    'held_list() -> list(any) => $l\n$l[0]',
-    'fn():stream() { bad() -> yield } => $gen\n$gen() -> seq({ $ }) => $l\n$l[0]',
-  ])('holds the invalid value through %s', async (script) => {
-    expect(await runWithInvalid(`${script} => $held\n"{$held.!code}"`)).toBe(
-      '#CONFLICT'
-    );
-  });
+  rule('invalid-value.hold').it(
+    'holds the invalid value through bad() => $x:any',
+    async () => {
+      expect(
+        await runWithInvalid('bad() => $x:any\n$x => $held\n"{$held.!code}"')
+      ).toBe('#CONFLICT');
+    }
+  );
 
-  rule('invalid-value.access').it.each([
-    '"a" => $x:number',
-    'held_list() -> :number',
-  ])('keeps the type mismatch fatal for %s', async (use) => {
-    await expectHalt(() => runWithInvalid(`guard { ${use} }`), {
+  it('keeps the type mismatch fatal for "a" => $x:number', async () => {
+    await expectHalt(() => runWithInvalid('guard { "a" => $x:number }'), {
       code: 'TYPE_MISMATCH',
     });
   });

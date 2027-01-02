@@ -66,7 +66,7 @@ A pipe into a string literal binds `$` for its interpolations (`pipe.string`). A
 | An empty interpolation | RILL-P004 | No |
 | A backslash before a brace | RILL-L005 | No |
 | `{$}` with no `$` bound | RILL-R005 | No |
-| The value is a function, an iterator, or a vector, or a collection that holds one at any depth | RILL-R036 | Yes |
+| The value is a function, an iterator, or a vector, or a collection that holds one at any depth | RILL-R036 | No |
 
 ## Examples
 

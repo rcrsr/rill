@@ -114,11 +114,7 @@ describe('timeout limits reject delays above the timer ceiling', () => {
 
   it('does not let guard catch the ceiling halt', async () => {
     await expectHalt(
-      () =>
-        run(
-          `guard { timeout(total: duration("${CEILING + 1}ms")) { 1 } } => $r
-$r.!code -> .eq(#INVALID_INPUT)`
-        ),
+      () => run(`guard { timeout(total: duration("${CEILING + 1}ms")) { 1 } }`),
       { code: 'INVALID_INPUT', messagePattern: /total/ }
     );
   });

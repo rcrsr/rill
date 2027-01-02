@@ -41,10 +41,6 @@ const CATCHABLE_SITES: Readonly<Record<string, Sites>> = {
     count: 1,
     reason: 'arithmetic overflow',
   },
-  'runtime/core/eval/handlers/literals.ts': {
-    count: 1,
-    reason: 'content with no probe',
-  },
   'runtime/core/eval/handlers/recovery.ts': {
     count: 1,
     reason: 'time bound',
@@ -60,6 +56,10 @@ const CATCHABLE_SITES: Readonly<Record<string, Sites>> = {
   'runtime/core/policy/transforms.ts': {
     count: 1,
     reason: 'policy transform cycle',
+  },
+  'runtime/core/types/string-limit.ts': {
+    count: 1,
+    reason: 'string past the maximum length',
   },
   'runtime/core/types/duration-limit.ts': {
     count: 2,
@@ -89,10 +89,6 @@ const CATCHABLE_SITES: Readonly<Record<string, Sites>> = {
     count: 1,
     reason: 'chunk type mismatch in an untyped stream',
   },
-  'runtime/ext/builtins/functions/collections.ts': {
-    count: 2,
-    reason: 'invalid value from a predicate or sort key',
-  },
   'runtime/ext/builtins/functions/core.ts': {
     count: 1,
     reason: 'value JSON does not carry',
@@ -102,11 +98,11 @@ const CATCHABLE_SITES: Readonly<Record<string, Sites>> = {
     reason: 'non-integer host clock',
   },
   'runtime/ext/builtins/methods/bodies.ts': {
-    count: 7,
-    reason: 'invalid regex, oversized string, or value with no string form',
+    count: 4,
+    reason: 'invalid regex pattern',
   },
   'runtime/ext/builtins/temporal/construct.ts': {
-    count: 4,
+    count: 5,
     reason: 'unparsable, out-of-range, or host-timezone datetime',
   },
   'runtime/ext/builtins/temporal/methods.ts': {
@@ -152,7 +148,14 @@ describe('catchable halt sites', () => {
   it('constructs a catchable signal only in the halt module', () => {
     const offenders = OUTSIDE_HALT_MODULE.filter(([, code]) =>
       [...code.matchAll(/new RuntimeHaltSignal\(([\s\S]*?)\);/g)].some(
-        ([, args]) => /,\s*true\s*,?\s*$/.test(args ?? '')
+        ([, args]) => {
+          const flag = (args ?? '')
+            .replace(/,\s*$/, '')
+            .split(',')
+            .pop()
+            ?.trim();
+          return flag !== 'false' && !/^[\w.]+\.catchable$/.test(flag ?? '');
+        }
       )
     ).map(([path]) => path);
 

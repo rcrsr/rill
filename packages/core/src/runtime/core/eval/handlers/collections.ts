@@ -114,7 +114,8 @@ export async function getIterableElements(
   input: RillValue,
   ctx: RuntimeContext,
   node: { span: { start: SourceLocation } },
-  limit: number = DEFAULT_MAX_ITERATIONS
+  limit: number = DEFAULT_MAX_ITERATIONS,
+  seen?: SeenChunks
 ): Promise<RillValue[]> {
   const site = {
     location: node.span.start,
@@ -136,7 +137,7 @@ export async function getIterableElements(
   const evaluator: EvalState = getEvalState(ctx);
   // Check for stream BEFORE iterator (streams satisfy iterator shape)
   if (isStream(input)) {
-    return expandStream(input, evaluator, node, limit);
+    return expandStream(input, evaluator, node, limit, seen);
   }
   // Check for iterator protocol BEFORE generic dict handling
   if (isIterator(input)) {
@@ -162,6 +163,15 @@ export async function getIterableElements(
 }
 
 /**
+ * What was already read of a stream whose rest is being expanded: the kind its
+ * chunks share and how many there were.
+ */
+export interface SeenChunks {
+  readonly kind: string | undefined;
+  readonly count: number;
+}
+
+/**
  * Expand an iterator to a list of values.
  * Respects iteration limits to prevent infinite loops.
  *
@@ -179,6 +189,11 @@ async function expandIterator(
   const elements: RillValue[] = [];
   let current = toStepView(iterator);
   let count = 0;
+  const site = {
+    location: node.span.start,
+    sourceId: evaluator.ctx.sourceId,
+    fn: 'expandIterator',
+  };
 
   while (current['done'] !== true && count < limit) {
     checkAborted(evaluator);
@@ -192,19 +207,11 @@ async function expandIterator(
     const nextClosure = current['next'];
     if (nextClosure === undefined || !isCallable(nextClosure)) {
       if (nextClosure !== undefined) {
-        accessHaltGate(nextClosure, {
-          location: node.span.start,
-          sourceId: evaluator.ctx.sourceId,
-          fn: 'expandIterator',
-        });
+        accessHaltGate(nextClosure, site);
       }
       // fatal: iterator invariant violation, not user-recoverable
       throwFatalHostHalt(
-        {
-          location: node.span.start,
-          sourceId: evaluator.ctx.sourceId,
-          fn: 'expandIterator',
-        },
+        site,
         ERROR_ATOMS[ERROR_IDS.RILL_R002],
         'Iterator .next must be a function'
       );
@@ -216,19 +223,11 @@ async function expandIterator(
       node.span.start,
       'next'
     );
-    accessHaltGate(nextIterator, {
-      location: node.span.start,
-      sourceId: evaluator.ctx.sourceId,
-      fn: 'expandIterator',
-    });
+    accessHaltGate(nextIterator, site);
     if (typeof nextIterator !== 'object' || nextIterator === null) {
       // fatal: iterator invariant violation, not user-recoverable
       throwFatalHostHalt(
-        {
-          location: node.span.start,
-          sourceId: evaluator.ctx.sourceId,
-          fn: 'expandIterator',
-        },
+        site,
         ERROR_ATOMS[ERROR_IDS.RILL_R002],
         'Iterator .next must return iterator'
       );
@@ -495,12 +494,13 @@ async function expandStream(
   stream: RillStream,
   evaluator: EvalState,
   node: { span: { start: SourceLocation } },
-  limit: number = DEFAULT_MAX_ITERATIONS
+  limit: number = DEFAULT_MAX_ITERATIONS,
+  seen?: SeenChunks
 ): Promise<RillValue[]> {
   const elements: RillValue[] = [];
   let current: Record<string, RillValue> = stream;
   let count = 0;
-  let expectedType: string | undefined;
+  let expectedType = seen?.kind;
   // The starting step is the value-less pending head. It is the one step
   // exempt from the raw-step ceiling; every later step counts.
   let headExempt = !('value' in current);
@@ -520,7 +520,7 @@ async function expandStream(
         const val = current['value'];
         // 0-based chunk index: how many chunks have been accepted so far,
         // not the raw step count.
-        const chunkIndex = elements.length;
+        const chunkIndex = (seen?.count ?? 0) + elements.length;
         validateStreamChunk(val, chunkIndex, site);
         if (val === undefined) {
           // fatal: unreachable, chunk validation halts on an undefined value

@@ -8,7 +8,6 @@
  */
 
 import type { ApplicationCallable, CallableFn } from './callable.js';
-import { setDictField } from './types/dict-keys.js';
 import { isCallable, isStream } from './types/guards.js';
 import type { RillValue } from './types/structures.js';
 
@@ -97,28 +96,47 @@ function copyStep(step: object): Record<string, unknown> {
   return Object.defineProperties(copy, descriptors);
 }
 
+/** Fields every step exposes, which a class instance may inherit. */
+const STEP_FIELDS = ['value', 'done', 'next'] as const;
+
 /**
  * Walk the fields of a host stream or iterator step as a function result's are
  * walked. A finished step needs no value, so a null or undefined one stays.
  * Returns the step, or a copy holding whatever the walk converted.
+ *
+ * The copy holds every walked field as its own data property, since a getter
+ * over a private field does not work on a copy.
  */
 export function walkStep(
   step: RillValue & Record<string, unknown>,
   walk: StepFieldWalker
 ): unknown {
-  let copy: Record<string, unknown> | undefined;
-  const fields = Object.keys(step);
-  // The held value may be inherited or non-enumerable.
-  if ('value' in step && !fields.includes('value')) fields.push('value');
+  const fields = new Set(Object.keys(step));
+  // A step field may be inherited or non-enumerable.
+  for (const field of STEP_FIELDS) if (field in step) fields.add(field);
+  const walked: [string, unknown][] = [];
+  let converted = false;
   for (const field of fields) {
     const before = step[field];
     const isHeld = field === 'value';
-    if (isHeld && step['done'] === true && (before ?? null) === null) continue;
-    const after = walk(before, field, isHeld ? stepSubject(step) : undefined);
-    if (after !== before) {
-      copy ??= copyStep(step);
-      setDictField(copy, field, after);
+    if (isHeld && step['done'] === true && (before ?? null) === null) {
+      walked.push([field, before]);
+      continue;
     }
+    const after = walk(before, field, isHeld ? stepSubject(step) : undefined);
+    if (after !== before) converted = true;
+    walked.push([field, after]);
   }
-  return copy ?? step;
+  if (!converted) return step;
+  const copy = copyStep(step);
+  for (const [field, value] of walked) {
+    Object.defineProperty(copy, field, {
+      value,
+      enumerable:
+        Object.getOwnPropertyDescriptor(step, field)?.enumerable ?? true,
+      writable: true,
+      configurable: true,
+    });
+  }
+  return copy;
 }

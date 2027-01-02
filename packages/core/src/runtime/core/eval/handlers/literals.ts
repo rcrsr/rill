@@ -74,7 +74,6 @@ import {
   type RillParam,
 } from '../../callable.js';
 import {
-  throwCatchableHostHalt,
   throwFatalHostHalt,
   throwTypeHalt,
   RuntimeHaltSignal,
@@ -109,6 +108,7 @@ import { invokeCallable } from './closures.js';
 import { resolveSelected } from './code-block.js';
 import { rejectHeldEntries } from '../../types/held-block.js';
 import { accessHaltGateFast } from './access.js';
+import { buildString } from '../../types/string-limit.js';
 import { describeNoStringForm } from './conversion.js';
 import { evaluateBody, evaluateBodyExpression } from './control-flow.js';
 import { resolveTypeRef } from './types.js';
@@ -292,9 +292,20 @@ export async function evaluateString(
 ): Promise<{ value: string; interpolated: boolean }> {
   let result = '';
   let interpolated = false;
+  const append = (build: () => string): void => {
+    result = buildString(
+      {
+        location: getNodeLocation(s, node),
+        sourceId: s.ctx.sourceId,
+        fn: 'evaluateString',
+      },
+      'string literal',
+      () => result + build()
+    );
+  };
   for (const part of node.parts) {
     if (typeof part === 'string') {
-      result += part;
+      append(() => part);
     } else {
       interpolated = true;
       // Each interpolation runs in its own child scope, so a capture inside
@@ -321,7 +332,7 @@ export async function evaluateString(
       // A function, iterator, or vector at any depth has no printed form.
       const noStringForm = describeNoStringForm(value, 'print');
       if (noStringForm) {
-        throwCatchableHostHalt(
+        throwFatalHostHalt(
           {
             location: getNodeLocation(s, part),
             sourceId: s.ctx.sourceId,
@@ -332,7 +343,7 @@ export async function evaluateString(
           noStringForm.raw
         );
       }
-      result += formatValue(value);
+      append(() => formatValue(value));
     }
   }
   return { value: result, interpolated };

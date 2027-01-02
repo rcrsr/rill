@@ -815,13 +815,15 @@ export function marshalArgs(
  * ancestor path (added before descending into children, removed after)
  * to reject cycles without flagging a diamond-shaped but acyclic
  * structure (the same nested object reachable from two sibling fields).
- * Any recognized rill value brand (atom, tuple, vector, ordered value,
- * type value, datetime, duration, callable, stream, iterator, field
- * descriptor) stops descent at that node. Anything else that cannot be
- * represented -- undefined, null, symbol, bigint, a raw function, Date,
- * Set, a cyclic reference, or any other non-plain class instance --
- * throws a fatal RuntimeError. This is a host-contract violation, not a
- * catchable script error.
+ * A recognized rill value brand (atom, tuple, vector, ordered value, type
+ * value, datetime, duration, callable, stream, iterator, field descriptor)
+ * is checked for its shape. The values a tuple, ordered value, stream step, or
+ * iterator step holds are walked too, unless the runtime built the step.
+ * Anything that cannot be represented -- undefined, null, symbol, bigint, a
+ * raw function, Date, Set, a cyclic reference, or any other non-plain class
+ * instance -- halts fatally with RILL-R085: a host-contract violation, not a
+ * catchable script error. A non-finite number halts with a catchable
+ * `#INVALID_INPUT`.
  *
  * Validation only: a host JS Map is rejected here, because this function
  * cannot hand back a converted value. {@link normalizeHostResult} converts.

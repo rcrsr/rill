@@ -129,7 +129,7 @@ repeat("x", -1)
 
 The function takes exactly one argument. A block that reads no `$`, such as `iterate({ 5 })`, halts `RILL-R045` when the stream is read, and one that reads `$@` halts `RILL-R044`.
 
-The stream is always infinite. You must bound it externally with `take(n)`, or accept that the iteration ceiling (`RILL_R010`) will halt execution.
+The stream is always infinite. You must bound it externally with `take(n)`, or accept that the iteration ceiling (`RILL-R010`) will halt execution.
 
 ### Pipe form
 
@@ -176,10 +176,10 @@ iterate(dict[a: 0, b: 1], { dict[a: $.b, b: ($.a + $.b)] }) -> take(8) -> seq({ 
 
 ### Iteration ceiling
 
-Consuming more than 10,000 chunks without bounding halts execution with `RILL_R010`. The halt fires at the materializing consumer, such as `seq`:
+Consuming more than 10,000 chunks without bounding halts execution with `RILL-R010`. The halt fires at the materializing consumer, such as `seq`:
 
 ```text
-# Error: RILL_R010 — iteration ceiling exceeded
+# Error: RILL-R010 — iteration ceiling exceeded
 iterate(0, { $ + 1 }) -> seq({ $ })
 ```
 

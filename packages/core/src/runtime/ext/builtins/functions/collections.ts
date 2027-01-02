@@ -15,14 +15,12 @@ import type {
 import type { SourceLocation } from '../../../../source-location.js';
 import {
   rejectBreakAsHalt,
-  throwCatchableHostHalt,
   throwFatalHostHalt,
   throwTypeHalt,
-  throwCatchableTypeHalt,
   accessHaltGate,
 } from '../../../core/types/halt.js';
 import type { TypeHaltSite } from '../../../core/types/halt.js';
-import { isInvalid, isVacant } from '../../../core/types/status.js';
+import { isVacant } from '../../../core/types/status.js';
 import type { RillValue } from '../../../core/types/structures.js';
 import { inferType } from '../../../core/types/registrations.js';
 import { createMap, createOrdered } from '../../../core/types/constructors.js';
@@ -600,14 +598,8 @@ export const COLLECTION_FUNCTIONS: Record<string, RillFunction> = {
           location,
           { forkCallDepth: true }
         );
-        if (isInvalid(result)) {
-          throwCatchableHostHalt(
-            site,
-            ERROR_ATOMS[ERROR_IDS.RILL_R001],
-            'filter: predicate returned an invalid value'
-          );
-        }
         if (typeof result !== 'boolean') {
+          accessHaltGate(result, site);
           throwFatalHostHalt(
             buildSite('filter', ctx, location),
             'TYPE_MISMATCH',
@@ -713,13 +705,11 @@ export const COLLECTION_FUNCTIONS: Record<string, RillFunction> = {
               rejectBreakAsHalt(e, site);
               throw e;
             }
-            // An invalid key is recoverable; an empty one could have been
-            // tested for, so it is fatal.
+            // An invalid key raises the halt it holds; an empty one could
+            // have been tested for, so it is fatal.
+            accessHaltGate(key, site);
             if (isVacant(key)) {
-              const haltVacantKey = isInvalid(key)
-                ? throwCatchableTypeHalt
-                : throwTypeHalt;
-              haltVacantKey(
+              throwTypeHalt(
                 site,
                 'INVALID_INPUT',
                 'sort: key extractor returned vacant value',

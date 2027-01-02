@@ -132,18 +132,18 @@ $out ?? "fallback"
 use<ext:app> => $app
 
 retry(attempts: 3) {
-  $app.fetch("https://api.example.com/data")
+  $app.fetch("https://api.example.com/data") -> :string
 } => $result
 
 $result.! ? {
   "fetch failed ({$result.!code}), using cache" -> log
   $cache
 } ! {
-  $result -> json -> .items
+  $result
 }
 ```
 
-`retry(attempts: 3)` re-enters the body up to 3 times. After all attempts fail, `.!` is `true`.
+`retry(attempts: 3)` re-enters the body up to 3 times. The `-> :string` reads the result, so a failed call raises and counts as a failed attempt. After all attempts fail, `.!` is `true`.
 
 ### Read the Error Atom
 

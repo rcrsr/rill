@@ -894,7 +894,11 @@ describe('expandStream chunk validation (#440)', () => {
         run('guard { s() -> fold(0, { $@ + $ }) }', {
           functions: { s: makeRawChunkStreamFn([1, null]) },
         }),
-      { code: 'RILL_R085', hostErrorId: 'RILL-R085' }
+      {
+        code: 'RILL_R085',
+        hostErrorId: 'RILL-R085',
+        messagePattern: /chunk at index 1/,
+      }
     );
   });
 

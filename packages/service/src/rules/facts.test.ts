@@ -162,10 +162,10 @@ describe('SubtreeFacts.hasExplicitCapture', () => {
 });
 
 // ============================================================
-// hasClosure / hasStatusProbe - unmasked facts
+// hasClosure / hasStatusCodeComparison - unmasked facts
 // ============================================================
 
-describe('SubtreeFacts.hasClosure and hasStatusProbe', () => {
+describe('SubtreeFacts.hasClosure and hasStatusCodeComparison', () => {
   it('hasClosure propagates through nested collection-op and fn boundaries', () => {
     const source =
       'list[1, 2] -> fan({ list[3, 4] -> seq({ (fn(x) { $x }) => $f }) })\n';
@@ -176,13 +176,13 @@ describe('SubtreeFacts.hasClosure and hasStatusProbe', () => {
     expect(facts.bySubtree.get(fanBody)?.hasClosure).toBe(true);
   });
 
-  it('hasStatusProbe propagates through the fn boundary', () => {
-    const source = 'list[1, 2] -> seq({ (fn(x) { $x.! }) => $f })\n';
+  it('hasStatusCodeComparison propagates through the fn boundary', () => {
+    const source = 'list[1, 2] -> seq({ (fn(x) { $x.!code == #ok }) => $f })\n';
     const root = parse(source);
     const facts = collectFacts(root);
 
     const seqBody = bodyOfFirstCall(root, 'seq');
-    expect(facts.bySubtree.get(seqBody)?.hasStatusProbe).toBe(true);
+    expect(facts.bySubtree.get(seqBody)?.hasStatusCodeComparison).toBe(true);
   });
 });
 

@@ -66,6 +66,11 @@ export async function evaluateBinaryExpr(
   if (op === '||') {
     const left = await evaluateExprHead(s, node.left);
     if (typeof left !== 'boolean') {
+      accessHaltGate(left, {
+        location: node.span.start,
+        sourceId: s.ctx.sourceId,
+        fn: '||',
+      });
       throwFatalHostHalt(
         {
           location: node.span.start,
@@ -79,6 +84,11 @@ export async function evaluateBinaryExpr(
     if (left) return true;
     const right = await evaluateExprHead(s, node.right);
     if (typeof right !== 'boolean') {
+      accessHaltGate(right, {
+        location: node.span.start,
+        sourceId: s.ctx.sourceId,
+        fn: '||',
+      });
       throwFatalHostHalt(
         {
           location: node.span.start,
@@ -95,6 +105,11 @@ export async function evaluateBinaryExpr(
   if (op === '&&') {
     const left = await evaluateExprHead(s, node.left);
     if (typeof left !== 'boolean') {
+      accessHaltGate(left, {
+        location: node.span.start,
+        sourceId: s.ctx.sourceId,
+        fn: '&&',
+      });
       throwFatalHostHalt(
         {
           location: node.span.start,
@@ -108,6 +123,11 @@ export async function evaluateBinaryExpr(
     if (!left) return false;
     const right = await evaluateExprHead(s, node.right);
     if (typeof right !== 'boolean') {
+      accessHaltGate(right, {
+        location: node.span.start,
+        sourceId: s.ctx.sourceId,
+        fn: '&&',
+      });
       throwFatalHostHalt(
         {
           location: node.span.start,
@@ -374,6 +394,11 @@ export async function evaluateUnaryExpr(
   if (node.op === '!') {
     const value = await evaluateExprHead(s, node.operand);
     if (typeof value !== 'boolean') {
+      accessHaltGate(value, {
+        location: node.span.start,
+        sourceId: s.ctx.sourceId,
+        fn: '!',
+      });
       throwFatalHostHalt(
         {
           location: node.span.start,

@@ -190,13 +190,12 @@ export async function evaluateHierarchicalDispatch(
   const last = path.at(-1);
   if (last === undefined) return target;
 
-  const recovers = defaultExpr !== undefined;
   try {
     let current = target;
     for (const key of path.slice(0, -1)) {
-      current = await traversePathStep(s, current, key, recovers, location);
+      current = await traversePathStep(s, current, key, location);
     }
-    return await traversePathStep(s, current, last, recovers, location);
+    return await traversePathStep(s, current, last, location);
   } catch (error) {
     // A missing key or index resolves to the default. Type errors and other
     // errors always propagate. matchesErrorId handles both the legacy and
@@ -225,22 +224,19 @@ export async function evaluateHierarchicalDispatch(
  * mismatch) and a list a number key; any other combination is a type error.
  * A selected held block runs with the step key as `$`; any other element,
  * a function included, is returned uncalled. An invalid current value raises
- * the halt it holds unless the dispatch has a default (`recovers`).
+ * the halt it holds, with or without a dispatch default.
  */
 function traversePathStep(
   s: EvalState,
   current: Carried,
   key: RillValue,
-  recovers: boolean,
   location?: SourceLocation
 ): Promise<Carried> {
-  if (!recovers) {
-    accessHaltGate(current.value, {
-      location,
-      sourceId: s.ctx.sourceId,
-      fn: 'traversePathStep',
-    });
-  }
+  accessHaltGate(current.value, {
+    location,
+    sourceId: s.ctx.sourceId,
+    fn: 'traversePathStep',
+  });
   // Every value selects as the bracket read does, so a key the receiver
   // rejects, or a receiver that cannot be indexed, halts with the bracket
   // read's message.

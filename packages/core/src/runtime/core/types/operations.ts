@@ -971,21 +971,23 @@ function inferElementType(elements: RillValue[], open: boolean): TypeStructure {
 }
 
 const inferredStructures = new WeakMap<object, TypeStructure>();
+const openStructures = new WeakMap<object, TypeStructure>();
 
 /**
  * Run `build` once per container identity; a build that halts stores nothing.
- * An open build reads and stores nothing.
+ * Open and closed builds are stored apart, since they differ on a container
+ * that holds an invalid value.
  */
 function memoizedStructure(
   value: object,
   open: boolean,
   build: () => TypeStructure
 ): TypeStructure {
-  if (open) return build();
-  const cached = inferredStructures.get(value);
+  const memo = open ? openStructures : inferredStructures;
+  const cached = memo.get(value);
   if (cached !== undefined) return cached;
   const built = build();
-  inferredStructures.set(value, built);
+  memo.set(value, built);
   return built;
 }
 

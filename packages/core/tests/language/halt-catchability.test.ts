@@ -137,6 +137,21 @@ const BIG_NUMBER =
   'fn(x) { $x * $x } => $sq\n10 -> $sq -> $sq -> $sq -> $sq -> $sq -> $sq -> $sq -> $sq => $big';
 
 const PROBE_ROWS: readonly HaltRow[] = [
+  {
+    name: 'a join of a value with no string form',
+    source: 'fn { 1 } => $f\nlist[$f] -> .join(",")',
+    code: 'RILL_R036',
+  },
+  {
+    name: 'an interpolation of a value with no string form',
+    source: 'fn { 1 } => $f\n"{$f}"',
+    code: 'RILL_R036',
+  },
+  {
+    name: 'an error message interpolating a value with no string form',
+    source: 'fn { 1 } => $f\nerror "{$f}"',
+    code: 'RILL_R036',
+  },
   { name: 'a type error', source: '1 == "1"', code: 'TYPE_MISMATCH' },
   { name: 'an undefined name', source: '$nope', code: 'RILL_R005' },
   { name: 'a missing method', source: 'list[1] -> .keys', code: 'RILL_R003' },
@@ -351,16 +366,6 @@ const WORLD_ROWS: readonly HaltRow[] = [
     code: 'INVALID_INPUT',
   },
   {
-    name: 'a join of a value with no string form',
-    source: 'fn { 1 } => $f\nlist[$f] -> .join(",")',
-    code: 'RILL_R036',
-  },
-  {
-    name: 'an interpolation of a value with no string form',
-    source: 'fn { 1 } => $f\n"{$f}"',
-    code: 'RILL_R036',
-  },
-  {
     name: 'a mixed-type untyped stream',
     source: 'mixed() -> seq({ $ })',
     code: 'TYPE_MISMATCH',
@@ -545,8 +550,6 @@ describe('Rill Language: halts', () => {
   });
 });
 
-const INVALID_META = { code: 'CONFLICT', provider: 'test' } as const;
-
 /** A host stream over `chunks` that declares no chunk type. */
 function hostStream(chunks: readonly unknown[]): RillValue {
   return createRillStream({
@@ -627,13 +630,34 @@ describe('a null or undefined value from a host stream or iterator', () => {
         'chunks() -> take(1)',
       ]) {
         const { result } = await execute(parse(read), yielding(held));
-        expect(result).toContain(held);
+        expect(result).toEqual([held]);
       }
     }
   );
 
   rule('value.host-null').it('reads a finished iterator', async () => {
     expect(await run('range(0, 0) -> seq({ $ })')).toEqual([]);
+  });
+
+  rule('value.host-null', 'halt.host-contract').it.each([
+    ['null', null],
+    ['undefined', undefined],
+    ['a nested null', { a: null }],
+  ])('lets %s as a stream resolution value escape guard', async (_, held) => {
+    const unresolved = hostFn(() =>
+      createRillStream({
+        chunks: (async function* () {
+          yield 1;
+        })(),
+        resolve: async () => held as unknown as RillValue,
+      })
+    );
+    await expect(
+      execute(
+        parse('made() => $s\nguard { $s() } => $r\n$r.!code'),
+        createRuntimeContext({ functions: { made: unresolved } })
+      )
+    ).rejects.toMatchObject({ errorId: 'RILL-R085' });
   });
 });
 
@@ -647,6 +671,19 @@ describe('chunk kinds of a stream that declares no chunk type', () => {
       parse(`guard { ${use} } => $r\n"{$r.!code}"`),
       createRuntimeContext({
         functions: { mixed: hostFn(() => hostStream([1, 'a'])) },
+      })
+    );
+    expect(result).toBe('#TYPE_MISMATCH');
+  });
+
+  rule('iteration.chunk-type').it.each([
+    'mixed() -> skip(1)',
+    'mixed() -> skip(2)',
+  ])('keeps the kind of the skipped chunks in %s', async (use) => {
+    const { result } = await execute(
+      parse(`guard { ${use} } => $r\n"{$r.!code}"`),
+      createRuntimeContext({
+        functions: { mixed: hostFn(() => hostStream([1, 'a', 'b'])) },
       })
     );
     expect(result).toBe('#TYPE_MISMATCH');
@@ -764,23 +801,6 @@ describe('a host value a stream or iterator step holds at depth', () => {
       yielding(new Map([['a', 1]]))
     );
     expect(result).toBe('map(string, number)');
-  });
-
-  it('keeps an invalid value a step holds inside a list', async () => {
-    const ctx: ReturnType<typeof createRuntimeContext> = createRuntimeContext({
-      functions: {
-        held: hostFn(() => ({
-          value: [ctx.invalidate(new Error('x'), INVALID_META)],
-          done: false,
-          next: callable(() => ({ done: true })),
-        })),
-      },
-    });
-    const { result } = await execute(
-      parse('held().value -> .len => $n\n$n'),
-      ctx
-    );
-    expect(result).toBe(1);
   });
 });
 

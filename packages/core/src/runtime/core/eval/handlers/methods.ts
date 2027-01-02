@@ -38,6 +38,7 @@ import {
   throwFatalHostHalt,
   RuntimeHaltSignal,
 } from '../../types/halt.js';
+import { isInvalid } from '../../types/status.js';
 import { createTraceFrame, TRACE_KINDS } from '../../types/trace.js';
 import { ERROR_IDS, ERROR_ATOMS } from '../../../../error-registry.js';
 import { getNodeLocation, checkAborted } from '../shared.js';
@@ -93,14 +94,6 @@ async function invokeTypeMethod(
     // method (host-registered `RillFunction`), so `host` is the correct
     // origin kind here.
     if (e instanceof RuntimeHaltSignal) {
-      // A fatal rejection of an invalid receiver raises the held halt instead.
-      if (!e.catchable) {
-        accessHaltGate(receiver, {
-          location: callLocation,
-          sourceId: s.ctx.sourceId,
-          fn: node.name,
-        });
-      }
       const enriched = appendTraceFrame(
         e.value,
         createTraceFrame({
@@ -176,15 +169,13 @@ export function locateOwnFieldRead(
 /**
  * Evaluate method call on receiver: value.method(args). `declared` is the type
  * the receiver carries, handed to built-in type methods that gate on it.
- * `missRecovers` is true when `??` recovers a missing field or method here, so
- * an invalid receiver reports the miss rather than its held halt.
+ * An invalid receiver raises the halt it holds before any dispatch.
  */
 export async function evaluateMethod(
   s: EvalState,
   node: MethodCallNode | InvokeNode,
   receiver: RillValue,
-  declared?: TypeStructure,
-  missRecovers = false
+  declared?: TypeStructure
 ): Promise<RillValue> {
   checkAborted(s, node);
 
@@ -225,6 +216,13 @@ export async function evaluateMethod(
   }
 
   const args = await evaluateArgs(s, node.args);
+  if (isInvalid(receiver)) {
+    accessHaltGate(receiver, {
+      location: getNodeLocation(s, node),
+      sourceId: s.ctx.sourceId,
+      fn: node.name,
+    });
+  }
   const typeName = inferType(receiver);
   const typeMethod = findTypeMethod(s, typeName, node.name);
   if (typeMethod !== undefined && isApplicationCallable(typeMethod)) {
@@ -350,13 +348,11 @@ export async function evaluateMethod(
       }
     }
   }
-  if (!missRecovers) {
-    accessHaltGate(ownField ?? receiver, {
-      location: getNodeLocation(s, node),
-      sourceId: s.ctx.sourceId,
-      fn: 'evaluateMethod',
-    });
-  }
+  accessHaltGate(ownField ?? receiver, {
+    location: getNodeLocation(s, node),
+    sourceId: s.ctx.sourceId,
+    fn: 'evaluateMethod',
+  });
   if (ownField === undefined && isComputedFieldReceiver(receiver)) {
     // A dict or ordered receiver with no field of this name at all (not merely a
     // non-callable one) routes through the same dict-field-access halt

@@ -29,10 +29,10 @@ describe('sort: key extractor vacancy check', () => {
       });
     });
 
-    it('halts with #INVALID_INPUT when the extractor returns an invalid (guard-caught) value', async () => {
+    it('raises the held halt when the extractor returns an invalid (guard-caught) value', async () => {
       await expectHalt(
         () => run('list[1, 2, 3] -> sort(fn(x) { guard { "a" -> number } })'),
-        { code: 'INVALID_INPUT' }
+        { code: 'RILL_R038' }
       );
       expect(
         await run(
@@ -68,11 +68,11 @@ describe('sort: key extractor vacancy check', () => {
       );
     });
 
-    it('halts with #INVALID_INPUT when the extractor returns an invalid (guard-caught) value', async () => {
+    it('raises the held halt when the extractor returns an invalid (guard-caught) value', async () => {
       await expectHalt(
         () =>
           run('dict[a: 1, b: 2] -> sort(fn(x) { guard { "a" -> number } })'),
-        { code: 'INVALID_INPUT' }
+        { code: 'RILL_R038' }
       );
       expect(
         await run(

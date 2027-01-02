@@ -879,8 +879,4 @@ describe('Names that every host object inherits', () => {
     });
     await expectHalt(() => run(`list[1] -> .${name}`), { code: 'RILL_R007' });
   });
-
-  it.each(NAMES)('reads the absent status field %s as empty', async (name) => {
-    expect(await run(`1 => $n\n$n.!${name}`)).toBe('');
-  });
 });

@@ -101,7 +101,11 @@ export async function walkIteratorSteps(
   location: { line: number; column: number; offset: number },
   sourceId: string | undefined,
   stopAtCap: boolean = false
-): Promise<{ elements: RillValue[]; tail: RillValue }> {
+): Promise<{
+  elements: RillValue[];
+  tail: RillValue;
+  kind: string | undefined;
+}> {
   const elements: RillValue[] = [];
   let current: RillValue = start;
   // The `__rill_stream` discriminator persists across every step a stream
@@ -212,7 +216,7 @@ export async function walkIteratorSteps(
     current = nextStep;
   }
 
-  return { elements, tail: current };
+  return { elements, tail: current, kind: expectedType };
 }
 
 /**

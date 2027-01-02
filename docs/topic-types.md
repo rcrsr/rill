@@ -103,7 +103,7 @@ Used for arithmetic, exit codes, and loop limits:
 
 ## Booleans
 
-Literal `true` and `false`. Conditional expressions (`?`), loop conditions (`@`), and filter predicates require boolean values. Non-boolean values cause runtime errors.
+Literal `true` and `false`. Conditional expressions (`?`), loop conditions (`@`), and filter predicates require boolean values. Non-boolean values cause runtime errors, and an invalid value raises the halt it holds.
 
 ```rill
 true ? "yes" ! "no"        # "yes"

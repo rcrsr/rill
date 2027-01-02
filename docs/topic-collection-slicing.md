@@ -155,10 +155,10 @@ range(1, 11) -> skip(-1)
 
 ### Iteration Ceiling
 
-`cycle` produces elements until the consumer finishes or until the iteration ceiling (10,000 elements) is reached. Consuming past 10,000 elements without a bound halts execution with `#RILL_R010`.
+`cycle` produces elements until the consumer finishes or until the iteration ceiling (10,000 elements) is reached. Consuming past 10,000 elements without a bound halts execution with `RILL-R010`.
 
 ```text
-# Error: #RILL_R010 — iteration ceiling exceeded
+# Error: RILL-R010 — iteration ceiling exceeded
 [1, 2, 3] -> cycle -> seq({ $ })
 # Halts on the 10,001st element
 ```
@@ -170,7 +170,7 @@ Pair `cycle` with `take(n)` to stay within bounds. `seq` also pulls from `cycle`
 # Result: list[1, 2]
 ```
 
-A `seq` body that never calls `break` still halts with `#RILL_R010` at 10,000 elements.
+A `seq` body that never calls `break` still halts with `RILL-R010` at 10,000 elements.
 
 ### Empty Input
 
@@ -363,12 +363,13 @@ range(1, 11) -> start_when({ $ >= 3 }) -> stop_when({ $ >= 7 })
 
 | Condition | Error |
 |-----------|-------|
-| `predicate` is not callable | `#RILL_R040` |
+| `predicate` is not callable | `RILL-R040` |
 | `predicate` returns a non-bool value | `#TYPE_MISMATCH` |
+| `predicate` returns an invalid value | The halt the value holds |
 | Output exceeds 10,000 elements | Non-catchable halt: `RILL-R010` |
 
 ```text
-# Error: #RILL_R040 — predicate must be callable
+# Error: RILL-R040 — predicate must be callable
 [1, 2, 3] -> start_when(42)
 ```
 
@@ -415,8 +416,9 @@ range(1, 11) -> stop_when($atFive)
 
 | Condition | Error |
 |-----------|-------|
-| `predicate` is not callable | `#RILL_R040` |
+| `predicate` is not callable | `RILL-R040` |
 | `predicate` returns a non-bool value | `#TYPE_MISMATCH` |
+| `predicate` returns an invalid value | The halt the value holds |
 | Output exceeds 10,000 elements | Non-catchable halt: `RILL-R010` |
 
 ```text
@@ -464,7 +466,7 @@ The current implementation materializes the input synchronously as one batch. Be
 |-----------|-------|
 | Input is not a stream or iterator | Non-catchable halt: `#INVALID_INPUT` |
 | `duration` argument is not a duration | Non-catchable halt: `RILL-R001` parameter type mismatch |
-| Iteration exceeds 10,000 chunks | Non-catchable halt: `RILL_R010` |
+| Iteration exceeds 10,000 chunks | Non-catchable halt: `RILL-R010` |
 
 ```text
 # Error: #INVALID_INPUT — list input rejected
@@ -472,7 +474,7 @@ The current implementation materializes the input synchronously as one batch. Be
 ```
 
 ```text
-# Error: #RILL_R001 - duration must be a duration value
+# Error: RILL-R001 - duration must be a duration value
 $stream -> debounce(500)
 ```
 
@@ -508,7 +510,7 @@ Under the synchronous batch path, `ctx.nowMs` does not advance between chunks. A
 |-----------|-------|
 | Input is not a stream or iterator | Non-catchable halt: `#INVALID_INPUT` |
 | `duration` argument is not a duration | Non-catchable halt: `RILL-R001` parameter type mismatch |
-| Iteration exceeds 10,000 chunks | Non-catchable halt: `RILL_R010` |
+| Iteration exceeds 10,000 chunks | Non-catchable halt: `RILL-R010` |
 
 ```text
 # Error: #INVALID_INPUT — list input rejected
@@ -555,7 +557,7 @@ Under the synchronous batch path, `ctx.nowMs` does not advance between chunks. A
 |-----------|-------|
 | Input is not a stream or iterator | Non-catchable halt: `#INVALID_INPUT` |
 | `duration` argument is not a duration | Non-catchable halt: `RILL-R001` parameter type mismatch |
-| Iteration exceeds 10,000 chunks | Non-catchable halt: `RILL_R010` |
+| Iteration exceeds 10,000 chunks | Non-catchable halt: `RILL-R010` |
 
 ```text
 # Error: #INVALID_INPUT — list input rejected
@@ -570,7 +572,7 @@ Under the synchronous batch path, `ctx.nowMs` does not advance between chunks. A
 
 | Form | Syntax | Behavior |
 |------|--------|----------|
-| Bare `pass` | `pass` | References current pipe value `$`; halts `#RILL_R005` if unbound |
+| Bare `pass` | `pass` | References current pipe value `$`; halts `RILL-R005` if unbound |
 | Body form | `pass { body }` | Runs body for side effects; returns pipe value unchanged; does NOT suppress halts |
 | Body form with suppression | `pass(ignore_halts: true) { body }` | Runs body; suppresses catchable halts in body; returns pipe value unchanged |
 | Async body form | `pass(async: true) { body }` | Dispatches body as fire-and-forget; returns pipe value immediately; body return value discarded |
@@ -616,7 +618,7 @@ Without `ignore_halts: true`, a catchable halt in the body propagates normally:
 
 These are three distinct constructs:
 
-- **Bare `pass`** — an expression that references the current piped value `$`. Appears inside blocks and conditions, not as a standalone pipe stage. Halts `RILL_R005` if `$` is unbound.
+- **Bare `pass`** — an expression that references the current piped value `$`. Appears inside blocks and conditions, not as a standalone pipe stage. Halts `RILL-R005` if `$` is unbound.
 - **`pass { body }`** — a pipe stage that runs the body for side effects and returns the pipe value unchanged. Does not suppress halts.
 - **`pass(ignore_halts: true) { body }`** — same as `pass { body }` but suppresses catchable halts that occur inside the body.
 

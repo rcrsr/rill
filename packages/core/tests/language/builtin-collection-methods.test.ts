@@ -33,16 +33,14 @@ describe('Rill Language: list methods', () => {
   );
 
   rule('list.join.no-form').it(
-    'halts RILL-R036 on an iterator element, catchable by guard',
+    'halts RILL-R036 on an iterator element, past guard',
     async () => {
       await expectHalt(() => run('list[list[1].first].join'), {
         code: 'RILL_R036',
       });
-      expect(
-        await run(
-          'guard { list[list[1].first].join } => $r\n$r.!code -> string'
-        )
-      ).toBe('RILL_R036');
+      await expectHalt(() => run('guard { list[list[1].first].join }'), {
+        code: 'RILL_R036',
+      });
     }
   );
 

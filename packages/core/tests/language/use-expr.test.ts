@@ -1289,7 +1289,7 @@ describe('Rill Language: use<> Expressions', () => {
       }
     );
 
-    rule('use.id-value').it(
+    rule('use.id-value', 'halt.probe-rule').it(
       'guard does not catch RILL-R058 for a missing scheme separator',
       async () => {
         await expectHalt(() => run('"nocolon" => $id\nguard { use<$id> }'), {

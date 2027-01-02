@@ -60,7 +60,8 @@ propagate.
 
 r[guard.non-catchable] A non-catchable halt passes through
 A non-catchable halt (`halt.non-catchable`, `halt.probe-rule`, `halt.limit-fatal`,
-`halt.host-contract`) MUST propagate out of `guard`.
+`halt.host-contract`) MUST propagate out of `guard`. So MUST a resource that uses itself
+(`use.cycle`) and every halt raised while a source module runs (`use.module-halt`).
 
 r[guard.signals] Control signals pass through
 `break` and `return` in the body MUST pass through `guard` (`break.not-halt`).

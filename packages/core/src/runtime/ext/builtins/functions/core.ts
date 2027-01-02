@@ -3,6 +3,7 @@ import { runtimeStep } from '../../../core/step-origin.js';
 import type { TypeHaltSite } from '../../../core/types/halt.js';
 import { internalCallable, isDict } from '../../../core/callable.js';
 import {
+  RuntimeHaltSignal,
   throwCatchableTypeHalt,
   throwFatalHostHalt,
 } from '../../../core/types/halt.js';
@@ -18,6 +19,7 @@ import { createChildContext } from '../../../core/context.js';
 import { setPipe } from '../../../core/types/declared.js';
 import { DEFAULT_MAX_ITERATIONS } from '../../../core/eval/shared.js';
 import { ERROR_ATOMS, ERROR_IDS } from '../../../../error-registry.js';
+import { buildString } from '../../../core/types/string-limit.js';
 import {
   makeGenericIterator,
   requireFunctionArg,
@@ -60,7 +62,12 @@ export const CORE_FUNCTIONS: Record<string, RillFunction> = {
         { location, sourceId: ctx.sourceId, fn: 'log' },
         'deep'
       );
-      ctx.callbacks.onLog(formatValue(value));
+      const text = buildString(
+        { location, sourceId: ctx.sourceId, fn: 'log' },
+        'log',
+        () => formatValue(value)
+      );
+      ctx.callbacks.onLog(text);
       return value;
     },
   },
@@ -80,8 +87,13 @@ export const CORE_FUNCTIONS: Record<string, RillFunction> = {
       const value = args['value'] ?? null;
       try {
         const jsonValue = serializeValue(value);
-        return JSON.stringify(jsonValue);
+        return buildString(
+          { location, sourceId: ctx.sourceId, fn: 'json' },
+          'json',
+          () => JSON.stringify(jsonValue)
+        );
       } catch (err) {
+        if (err instanceof RuntimeHaltSignal) throw err;
         // Wrap serialization errors (RILL-R067 from protocol) as #INVALID_INPUT halts
         if (err instanceof Error) {
           throwCatchableTypeHalt(

@@ -213,8 +213,7 @@ export function bracketKey(
   // Must precede the dict case: an iterator is structurally a dict.
   if (isIterator(receiver)) return reject('Cannot index iterator');
   if (isFieldReceiver(receiver)) {
-    // An invalid receiver is shaped like an empty dict; a string key reaches
-    // the miss path, where a `??` default still applies.
+    // An invalid receiver is shaped like an empty dict.
     if (typeof indexValue !== 'string') accessHaltGate(receiver, site);
     return dictSelectorKey(indexValue, site);
   }

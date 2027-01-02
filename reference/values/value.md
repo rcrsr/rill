@@ -27,8 +27,8 @@ r[value.no-null] rill has no null or undefined
 A script MUST NOT be able to write, receive, or observe a null or undefined value.
 
 r[value.host-null] A host null halts at the boundary
-A host function result, a chunk of a host stream, or a host iterator step value that is null or
-undefined, or holds one at any depth, MUST halt with RILL-R085. The halt MUST NOT be catchable
+A host function result, a chunk of a host stream, a host stream's resolution value, or a host iterator
+step value that is null or undefined, or holds one at any depth, MUST halt with RILL-R085. The halt MUST NOT be catchable
 (`halt.host-contract`). A finished iterator holds no value. What a `use<>` resolver itself returns is
 checked as `use.resolver-failure` states.
 
@@ -61,7 +61,7 @@ and `vacancy` states which values `??` replaces. A value's type is reported by `
 
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
-| A host result, stream chunk, or iterator step value is or holds null or undefined (`value.host-null`) | RILL-R085 | No |
+| A host result, stream chunk, stream resolution value, or iterator step value is or holds null or undefined (`value.host-null`) | RILL-R085 | No |
 
 ## Examples
 

@@ -220,32 +220,33 @@ export const SLICING_FUNCTIONS: Record<string, RillFunction> = {
           return getIterableElements(input, ctx, node);
         }
 
-        // Walk n steps to skip them, then materialize the remainder. A
-        // successful walk leaves the stream open for the getIterableElements
-        // calls below to consume; only a failed walk (invariant violation,
-        // chunk type mismatch) needs to dispose here, since no further
-        // consumption of `input` will happen on that path.
-        let tail: RillValue;
+        // Walk n steps to skip them, then materialize the remainder. A halt
+        // in either phase releases `input`: the tail step may not carry its
+        // dispose hook.
         try {
-          ({ tail } = await walkIteratorSteps(
+          const { tail, kind } = await walkIteratorSteps(
             input,
             n,
             evaluator,
             loc,
             ctx.sourceId
-          ));
+          );
+
+          // If the iterator/stream is already done after skipping, return empty.
+          if (isDict(tail) && tail['done'] === true) {
+            return [];
+          }
+
+          // Materialize the remainder using the tail iterator/stream state. A
+          // stream's chunks keep the kind the skipped ones had.
+          return await getIterableElements(tail, ctx, node, undefined, {
+            kind: isStream(input) ? kind : undefined,
+            count: n,
+          });
         } catch (e) {
           releaseInputAfterHalt(input, site);
           throw e;
         }
-
-        // If the iterator/stream is already done after skipping, return empty.
-        if (isDict(tail) && tail['done'] === true) {
-          return [];
-        }
-
-        // Materialize the remainder using the tail iterator/stream state.
-        return getIterableElements(tail, ctx, node);
       }
 
       // All other iterables (dict, string): materialize then slice
@@ -620,6 +621,7 @@ export const SLICING_FUNCTIONS: Record<string, RillFunction> = {
               location
             );
             if (typeof testResult !== 'boolean') {
+              accessHaltGate(testResult, site);
               throwFatalHostHalt(
                 site,
                 'TYPE_MISMATCH',
@@ -714,6 +716,7 @@ export const SLICING_FUNCTIONS: Record<string, RillFunction> = {
             location
           );
           if (typeof testResult !== 'boolean') {
+            accessHaltGate(testResult, site);
             throwFatalHostHalt(
               site,
               'TYPE_MISMATCH',

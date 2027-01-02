@@ -760,20 +760,20 @@ Retry a failing operation up to N times, then coerce the result to a default:
 use<ext:app> => $app
 
 retry(attempts: 3) {
-  $app.fetch("https://api.example.com/data")
+  $app.fetch("https://api.example.com/data") -> :string
 } => $result
 
 $result.! ? "unavailable" ! $result
 ```
 
-`retry(attempts: 3)` re-enters the body up to 3 times. If all attempts fail, the final invalid value is returned. The `??` operator replaces it with a safe default.
+`retry(attempts: 3)` re-enters the body up to 3 times. A failing host call yields an invalid value, so the body reads it with `-> :string` to raise the halt. If all attempts fail, the final invalid value is returned. The `??` operator replaces it with a safe default.
 
 Combine with `??` for a one-liner fallback:
 
 ```text
 use<ext:app> => $app
 
-retry(attempts: 3) { $app.fetch("https://api.example.com/data") } ?? "unavailable"
+retry(attempts: 3) { $app.fetch("https://api.example.com/data") -> :string } ?? "unavailable"
 ```
 
 ### Nested Guard and Retry
@@ -785,9 +785,9 @@ use<ext:app> => $app
 
 retry(attempts: 3, on: #UNAVAILABLE) {
   guard(on: #NOT_FOUND) {
-    $app.fetch("https://api.example.com/resource")
+    $app.fetch("https://api.example.com/resource") -> :string
   } => $inner
-  $inner.! ? (error "not found") ! $inner
+  $inner.! ? { error "not found" } ! $inner
 } => $result
 
 $result.! ? "all retries failed: {$result.!message}" ! $result

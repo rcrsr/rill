@@ -152,8 +152,8 @@ export function runRules(
   // collection-op call (`seq`, `fan`, `fold`, `filter`, `acc`), a
   // `while`/`do-while` loop, a `pass` block, a conditional branch, or a
   // `timeout`, `guard`, or `retry` block. Captures inside these bodies do
-  // not escape, and a halt that reassigning an outer variable raises is
-  // caught by `guard` and `retry` rather than hidden by sharing scope. A nested
+  // not escape, and reassigning an outer variable halts, uncatchably, rather
+  // than being hidden by sharing scope. A nested
   // else-if is not registered here; the collector visits that Conditional on
   // its own. Populated up front from the AST (mirrors `facts.ts`'s
   // `collectionOpBlockBodies`) so `enter`/`exit` can push/pop these Blocks

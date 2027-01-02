@@ -139,5 +139,3 @@ written type and its value. It still rejects `use <...>` (`use.adjacent`) and a 
 
 On 0.23.0 `string() "a"` reads as `string "a"`. #732 removes that spelling
 (`type-form.leaf-parens`).
-
-The mismatch row's catchability follows the assertion halt; no source fixes it separately.

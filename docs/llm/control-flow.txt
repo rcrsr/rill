@@ -168,7 +168,7 @@ Error contracts (both operators):
 | Error | Cause |
 |---|---|
 | `RILL-R040` | Predicate argument is not callable |
-| `#TYPE_MISMATCH` | Predicate returns a non-`bool` value |
+| `#TYPE_MISMATCH` | Predicate returns a non-`bool` value (an invalid result raises the halt it holds instead) |
 
 Example:
 

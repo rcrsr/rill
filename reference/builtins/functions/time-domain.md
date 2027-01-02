@@ -73,4 +73,4 @@ list[1, 2] -> debounce(duration("10ms"))
 ## Notes
 
 When #764 is built, `invalid-value.operator-result` narrows `time-domain.subsequence`, which then
-covers valid chunks only.
+covers calls whose result collects no invalid element.

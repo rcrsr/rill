@@ -47,6 +47,7 @@ A result outside the datetime range halts as `value-size.datetime` states.
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
 | The argument is not a duration | `#TYPE_MISMATCH` | No |
+| The millisecond count of `d` is not an integer (`datetime.add.whole-ms`) | `#INVALID_INPUT` | No |
 | The result lies outside the datetime range (`value-size.datetime`) | `#INVALID_INPUT` | Yes |
 
 ## Examples

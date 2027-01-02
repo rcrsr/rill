@@ -3,8 +3,8 @@
  * Rill Language Tests: Selecting with or from an invalid value
  *
  * Selection, dispatch and type-locked capture that reach an invalid value
- * halt with the code that value holds, so `guard` catches the halt. Reads
- * that recover or keep the value are unaffected.
+ * halt with the code that value holds, so `guard` catches the halt, with or
+ * without a `??` default. Reads that keep the value are unaffected.
  */
 
 import { describe, expect, it } from 'vitest';
@@ -49,13 +49,15 @@ describe.each(INVALID_SOURCES)(
       }
     );
 
-    rule('invalid-value.access').it.each(['$b.a ?? 1', '$b[0] ?? 1'])(
-      'recovers %s with the default',
-      async (read) => {
-        const result = await runWithInvalid(`${setup}${read}`);
-        expect(result).toBe(1);
-      }
-    );
+    rule('invalid-value.access').it.each([
+      '$b.a ?? 1',
+      '$b[0] ?? 1',
+      '$b.a.b ?? 1',
+      '$b.$k ?? 1',
+    ])('raises the held code past the default from %s', async (read) => {
+      const result = await caughtCode(`${setup}"a" => $k\n`, read);
+      expect(result).toBe(`#${code}`);
+    });
 
     rule('invalid-value.hold').it.each([
       'list[] -> $b',
@@ -69,41 +71,18 @@ describe.each(INVALID_SOURCES)(
   }
 );
 
-describe('Selection from host values holding an invalid value', () => {
-  rule('invalid-value.access').it.each([
-    ['', 'bad()[0]'],
-    ['', 'bad()["a"]'],
-    ['', 'held_list() -> dict[a: 1]'],
-    ['', 'held_list() -> list[1] ?? 2'],
-    ['held_dict() => $d\n', 'list["a", "b"] -> $d'],
-  ])('raises the held code after "%s" from %s', async (setup, use) => {
-    const result = await caughtCode(setup, use);
-    expect(result).toBe('#CONFLICT');
-  });
-
-  rule('invalid-value.access').it(
-    'recovers a string key read on an invalid result',
-    async () => {
-      const result = await runWithInvalid('bad()["a"] ?? 1');
-      expect(result).toBe(1);
-    }
-  );
-
-  rule('invalid-value.hold').it(
-    'captures a collection holding an invalid value',
-    async () => {
-      const result = await runWithInvalid('held_dict() => $d\n"ok"');
-      expect(result).toBe('ok');
+describe('Selection from an invalid host result', () => {
+  rule('invalid-value.access').it.each(['bad()[0]', 'bad()["a"]'])(
+    'raises the held code from %s',
+    async (use) => {
+      expect(await caughtCode('', use)).toBe('#CONFLICT');
     }
   );
 
   rule('invalid-value.access').it(
-    'recovers a path through an invalid element with the dispatch default',
+    'raises the held code past the default from bad()["a"] ?? 1',
     async () => {
-      const result = await runWithInvalid(
-        'held_dict() => $d\nlist["a", "b"] -> $d ?? 2'
-      );
-      expect(result).toBe(2);
+      expect(await caughtCode('', 'bad()["a"] ?? 1')).toBe('#CONFLICT');
     }
   );
 

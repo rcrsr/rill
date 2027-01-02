@@ -248,7 +248,7 @@ An empty stream returns `[]`.
 
 **Signature:** `filter(list: list[T], body: (item: T) => bool, options?: dict): list[T]`
 
-`filter` keeps elements where the predicate returns `true`. Predicates must return boolean values. Executes concurrently. Does not catch `break`.
+`filter` keeps elements where the predicate returns `true`. Predicates must return boolean values; an invalid result raises the halt it holds. Executes concurrently. Does not catch `break`.
 
 > **Backward compatibility:** Existing `$list -> filter({...})` forms continue to work via auto-prepend. No migration needed.
 
@@ -661,7 +661,7 @@ Empty list returns `[]`. Empty dict returns an empty `ordered`.
 | Error | Cause | Reference |
 |-------|-------|-----------|
 | `#TYPE_MISMATCH` | Key extractor returns mixed types (e.g., number and string) | See [Error Handling](topic-error-handling.md) |
-| `#INVALID_INPUT` | Key extractor returns a vacant value | See [Error Handling](topic-error-handling.md) |
+| `#INVALID_INPUT` | Key extractor returns a vacant value; an invalid key raises the halt it holds instead | See [Error Handling](topic-error-handling.md) |
 | `#TYPE_MISMATCH` | `key_fn` argument is not callable | See [Error Handling](topic-error-handling.md) |
 | `RILL-R002` | Source is not a list, tuple, string, dict, ordered, map, iterator, or stream (non-catchable) | See [Error Handling](topic-error-handling.md) |
 | `RILL-R010` | Source holds more than 10,000 elements (fatal) | See [Error Handling](topic-error-handling.md) |

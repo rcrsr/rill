@@ -114,7 +114,7 @@ See [Built-in Atoms and the Core Error Set](topic-error-handling.md#built-in-ato
 
 ## Returning Invalid Values
 
-Use `ctx.invalidate` to return an invalid value instead of throwing. A script handles an invalid value with capture, `??`, or `.!` (with `.!code` and `.!message` for the reason); using it in a pipe, an operator, an interpolation, or a collection literal halts.
+Use `ctx.invalidate` to return an invalid value instead of throwing. A script handles an invalid value with capture, `??` on the value itself, or `.!` (with `.!code` and `.!message` for the reason); using it in a field or index read, a pipe, an operator, a condition, an interpolation, or a collection literal halts.
 
 ```typescript
 fn: async (args, ctx) => {

@@ -42,7 +42,9 @@ These halts MUST be non-catchable: a halt raised by `error`, a failed `assert`, 
 mismatch at a call, a call whose argument count does not match (RILL-R044 for a missing
 argument, RILL-R045 for an excess one), a call made after the runtime is disposed, the `#DISPOSED`
 halt the runtime raises once the host aborts the run through its abort signal, the auto-exception
-halt for a statement result that matches a host `autoExceptions` pattern, and a fatal limit halt.
+halt for a statement result that matches a host `autoExceptions` pattern, a resource that uses itself
+(RILL-R055), and a fatal limit halt. A halt raised while a source module runs is also never caught at
+the use site, as `use.module-halt` states.
 
 r[halt.probe-rule] A halt a probe could have ruled out is not catchable
 A halt MUST be non-catchable when a probe, a comparison, or the source text could have ruled it
@@ -54,8 +56,8 @@ r[halt.limit-fatal] A step, depth, or in-flight limit halt is not catchable
 A RILL-R010 halt MUST be non-catchable under every operator, function, and construct.
 
 r[halt.host-contract] A host contract violation is not catchable
-A halt that reports a host breaking its contract MUST be non-catchable: RILL-R074, RILL-R084, and
-RILL-R085.
+RILL-R074, RILL-R084, and RILL-R085 report a host breaking its contract. Each MUST be
+non-catchable.
 
 r[halt.world-failure] Recovery catches what no probe rules out
 Every other halt MUST be catchable: an invalid value a host function returns, a resolver that is

@@ -22,7 +22,7 @@ Empty values (`""`, `0`, `false`, `list[]`, `dict[]`) exist. "No value" cannot b
 
 ### 3. No truthiness
 
-Conditions must be boolean. No coercion. Negation also requires boolean.
+Conditions must be boolean. No coercion. Negation also requires boolean. An invalid value used as a condition raises the halt it holds.
 
     Wrong: "" ? "yes" ! "no"          Right: "" -> .empty ? "yes" ! "no"
     Wrong: 0 ? "yes" ! "no"           Right: (0 == 0) ? "yes" ! "no"

@@ -129,6 +129,7 @@ parse included.
 | An identifier string with nothing after `:` (`use.empty-resource`) | `#INVALID_INPUT` | No |
 | No resolver for the scheme | RILL-R054 | Yes |
 | A resource that uses itself | RILL-R055 | No |
+| A halt raised while a source module runs (`use.module-halt`) | The module's halt | No |
 | The resolver fails, returns a non-rill value, or a source module does not parse | RILL-R056 | Yes |
 | A resolver returns source text and the host supplied no `parseSource` | RILL-R061 | Yes |
 | A host-resolved value holds more than 10,000 dicts, lists, and functions | RILL-R090 | Yes |

@@ -205,7 +205,7 @@ async function applyPostfixStepsCarried(
             : undefined;
         const projected =
           located === undefined ? undefined : projectLocated(declared, located);
-        value = await evaluateMethod(s, method, value, declared, recoverable);
+        value = await evaluateMethod(s, method, value, declared);
         declared = projected;
       }
     } catch (error) {

@@ -37,6 +37,7 @@ import { ERROR_IDS, ERROR_ATOMS } from '../../../../error-registry.js';
 import {
   RuntimeHaltSignal,
   throwCatchableHostHalt,
+  accessHaltGate,
   throwFatalHostHalt,
 } from '../../../core/types/halt.js';
 import {
@@ -45,6 +46,7 @@ import {
 } from '../../../core/types/index-access.js';
 import { resolvedCompareValue } from '../../../core/types/protocols/shared.js';
 import { invokeCallable as invokeCallableState } from '../../../core/eval/index.js';
+import { buildString } from '../../../core/types/string-limit.js';
 import { describeNoStringForm } from '../../../core/eval/handlers/conversion.js';
 import {
   type RillMethod,
@@ -178,6 +180,11 @@ export const mFirst: RillMethod = async (receiver, _args, ctx, location) => {
     const loc = location ?? { line: 0, column: 0, offset: 0 };
     const nextRaw = receiver.next;
     if (!isCallable(nextRaw)) {
+      accessHaltGate(nextRaw, {
+        location: loc,
+        sourceId: ctx.sourceId,
+        fn: 'first',
+      });
       throwFatalHostHalt(
         { location: loc, sourceId: ctx.sourceId, fn: 'first' },
         'RILL_R002',
@@ -263,15 +270,21 @@ export const mJoin: RillMethod = (receiver, args, ctx, location) => {
   // A function, iterator, or vector at any depth has no printed form.
   const noStringForm = describeNoStringForm(receiver, 'print');
   if (noStringForm !== undefined) {
-    throwCatchableHostHalt(
+    throwFatalHostHalt(
       { location, sourceId: ctx.sourceId, fn: 'join' },
       ERROR_ATOMS[ERROR_IDS.RILL_R036],
       noStringForm.message,
       noStringForm.raw
     );
   }
-  if (!Array.isArray(receiver)) return formatValue(receiver);
-  return receiver.map(formatValue).join(sep);
+  return buildString(
+    { location, sourceId: ctx.sourceId, fn: 'join' },
+    'join',
+    () =>
+      Array.isArray(receiver)
+        ? receiver.map(formatValue).join(sep)
+        : formatValue(receiver)
+  );
 };
 
 /** Split string into lines */
@@ -290,12 +303,16 @@ export const mEndsWith: RillMethod = (receiver, args) =>
   formatValue(receiver).endsWith(formatValue(args[0] ?? ''));
 
 /** Convert string to lowercase */
-export const mLower: RillMethod = (receiver) =>
-  formatValue(receiver).toLowerCase();
+export const mLower: RillMethod = (receiver, _args, ctx, location) =>
+  buildString({ location, sourceId: ctx.sourceId, fn: 'lower' }, 'lower', () =>
+    formatValue(receiver).toLowerCase()
+  );
 
 /** Convert string to uppercase */
-export const mUpper: RillMethod = (receiver) =>
-  formatValue(receiver).toUpperCase();
+export const mUpper: RillMethod = (receiver, _args, ctx, location) =>
+  buildString({ location, sourceId: ctx.sourceId, fn: 'upper' }, 'upper', () =>
+    formatValue(receiver).toUpperCase()
+  );
 
 /**
  * Escape `$` as `$$` in a replacement string so JS `String.prototype.replace`
@@ -321,7 +338,11 @@ export const mReplace: RillMethod = (receiver, args, ctx, location) => {
       `replace: invalid regex pattern ${JSON.stringify(pattern)}: ${e instanceof Error ? e.message : String(e)}`
     );
   }
-  return str.replace(re, escapeReplacementDollars(replacement));
+  return buildString(
+    { location, sourceId: ctx.sourceId, fn: 'replace' },
+    'replace',
+    () => str.replace(re, escapeReplacementDollars(replacement))
+  );
 };
 
 /** Replace all regex matches. Invalid pattern halts with INVALID_INPUT. */
@@ -339,7 +360,11 @@ export const mReplaceAll: RillMethod = (receiver, args, ctx, location) => {
       `.replace_all: invalid regex pattern ${JSON.stringify(pattern)}: ${e instanceof Error ? e.message : String(e)}`
     );
   }
-  return str.replace(re, escapeReplacementDollars(replacement));
+  return buildString(
+    { location, sourceId: ctx.sourceId, fn: '.replace_all' },
+    '.replace_all',
+    () => str.replace(re, escapeReplacementDollars(replacement))
+  );
 };
 
 /** Check if string contains substring */
@@ -420,18 +445,11 @@ export const mRepeat: RillMethod = (receiver, args, ctx, location) => {
     'count',
     { location, sourceId: ctx.sourceId, fn: 'repeat' }
   );
-  try {
-    return str.repeat(n);
-  } catch (e) {
-    if (e instanceof RangeError) {
-      throwCatchableHostHalt(
-        { location, sourceId: ctx.sourceId, fn: 'repeat' },
-        'INVALID_INPUT',
-        `repeat: count ${n} produces a string too large to allocate`
-      );
-    }
-    throw e;
-  }
+  return buildString(
+    { location, sourceId: ctx.sourceId, fn: 'repeat' },
+    'repeat',
+    () => str.repeat(n)
+  );
 };
 
 /**
@@ -466,37 +484,21 @@ function codePointOffset(str: string, count: number): number {
 function buildCodePointPad(
   strLength: number,
   length: number,
-  fill: string,
-  ctx: RuntimeContext,
-  location: SourceLocation | undefined,
-  fnName: 'pad_start' | 'pad_end'
+  fill: string
 ): string {
   const shortfall = length - strLength;
   if (shortfall <= 0) return '';
   const fillLength = codePointLength(fill);
   if (fillLength === 0) return '';
-  try {
-    // Repeat the fill (as a whole string, so no surrogate pair is ever
-    // split) enough times to cover the shortfall, then trim to the exact
-    // code-point count. Native `repeat` throws RangeError fast for an
-    // over-large result instead of looping to build it byte by byte.
-    // The trim walks `repeated` in a bounded code-unit scan rather than
-    // materializing every code point into a boxed array, so a large
-    // shortfall stays a single native `.slice()` instead of an O(n)
-    // allocation of individual string objects.
-    const repetitions = Math.ceil(shortfall / fillLength);
-    const repeated = fill.repeat(repetitions);
-    return repeated.slice(0, codePointOffset(repeated, shortfall));
-  } catch (e) {
-    if (e instanceof RangeError) {
-      throwCatchableHostHalt(
-        { location, sourceId: ctx.sourceId, fn: fnName },
-        'INVALID_INPUT',
-        `${fnName}: length ${length} produces a string too large to allocate`
-      );
-    }
-    throw e;
-  }
+  // Repeat the fill (as a whole string, so no surrogate pair is ever split)
+  // enough times to cover the shortfall, then trim to the exact code-point
+  // count. Native `repeat` throws RangeError fast for an over-large result
+  // instead of looping to build it byte by byte. The trim walks `repeated` in
+  // a bounded code-unit scan rather than materializing every code point into a
+  // boxed array, so a large shortfall stays a single native `.slice()` instead
+  // of an O(n) allocation of individual string objects.
+  const repeated = fill.repeat(Math.ceil(shortfall / fillLength));
+  return repeated.slice(0, codePointOffset(repeated, shortfall));
 }
 
 /** Pad start to length with fill string */
@@ -510,15 +512,14 @@ export const mPadStart: RillMethod = (receiver, args, ctx, location) => {
     { location, sourceId: ctx.sourceId, fn: 'pad_start' }
   );
   const fill = typeof args[1] === 'string' ? args[1] : ' ';
-  const pad = buildCodePointPad(
-    strLength,
-    length,
-    fill,
-    ctx,
-    location,
-    'pad_start'
+  return buildString(
+    { location, sourceId: ctx.sourceId, fn: 'pad_start' },
+    'pad_start',
+    () => {
+      const pad = buildCodePointPad(strLength, length, fill);
+      return pad + str;
+    }
   );
-  return pad + str;
 };
 
 /** Pad end to length with fill string */
@@ -532,15 +533,14 @@ export const mPadEnd: RillMethod = (receiver, args, ctx, location) => {
     { location, sourceId: ctx.sourceId, fn: 'pad_end' }
   );
   const fill = typeof args[1] === 'string' ? args[1] : ' ';
-  const pad = buildCodePointPad(
-    strLength,
-    length,
-    fill,
-    ctx,
-    location,
-    'pad_end'
+  return buildString(
+    { location, sourceId: ctx.sourceId, fn: 'pad_end' },
+    'pad_end',
+    () => {
+      const pad = buildCodePointPad(strLength, length, fill);
+      return str + pad;
+    }
   );
-  return str + pad;
 };
 
 /** Equality check (deep structural comparison) */

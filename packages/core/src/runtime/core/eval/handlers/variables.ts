@@ -368,11 +368,11 @@ export function selectByBracketKey(
   receiverDeclared: TypeStructure | undefined,
   allowMissing: boolean
 ): Carried {
+  accessHaltGate(receiver, site);
   const key = bracketKey(receiver, indexValue, site, receiverDeclared);
-  const located = locateOrRecover(receiver, key, allowMissing, (miss) => {
-    accessHaltGate(receiver, site);
-    return throwBracketMiss(receiver, key, miss, site);
-  });
+  const located = locateOrRecover(receiver, key, allowMissing, (miss) =>
+    throwBracketMiss(receiver, key, miss, site)
+  );
   if (located === undefined) return { value: null, declared: undefined };
   return {
     value: located.value,
@@ -574,40 +574,34 @@ export async function evaluateVariableCarried(
       node.defaultValue !== null &&
       !node.existenceCheck &&
       step === node.accessChain.length - 1;
-    // An intermediate step's LHS short-circuits to the default only when
-    // it is null or carries an invalid status — a structurally empty but
-    // valid value (empty list, empty dict, empty string) must still flow
-    // into the next access step (e.g. `.empty`) rather than trigger the
-    // default early. Only the final result's vacancy (empty OR invalid)
-    // triggers `??`, handled after the loop.
-    if (value === null || isInvalid(value)) {
-      // Use default value if available
+    // A null intermediate value short-circuits to the default. An invalid one
+    // raises the halt it holds, default or not: reading through it is access,
+    // not a miss. A structurally empty but valid value (empty list, empty
+    // dict, empty string) flows into the next step (e.g. `.empty`).
+    if (value === null) {
       if (node.defaultValue) {
         return {
           value: await evaluateBody(s, node.defaultValue),
           declared: undefined,
         };
       }
-      if (value === null) {
-        throwFatalHostHalt(
-          {
-            location: getNodeLocation(s, node),
-            sourceId: s.ctx.sourceId,
-            fn: 'evaluateVariableAsync',
-          },
-          ERROR_ATOMS[ERROR_IDS.RILL_R009],
-          `Cannot access property on null`
-        );
-      }
-      // Invalid (non-null) value with no default: route through the
-      // access-halt gate so the halt carries an `access` trace frame.
-      value = accessHaltGateFast(
+      throwFatalHostHalt(
+        {
+          location: getNodeLocation(s, node),
+          sourceId: s.ctx.sourceId,
+          fn: 'evaluateVariableAsync',
+        },
+        ERROR_ATOMS[ERROR_IDS.RILL_R009],
+        `Cannot access property on null`
+      );
+    }
+    if (isInvalid(value)) {
+      accessHaltGateFast(
         value,
         '.',
         () => getNodeLocation(s, node),
         s.ctx.sourceId
       );
-      declared = undefined;
     }
 
     // A pipe target leaves a held block at the end of its chain unrun; the

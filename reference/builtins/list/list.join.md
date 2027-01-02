@@ -42,7 +42,7 @@ A held block among the elements halts the read (`code-block.non-selecting`).
 
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
-| An element holds a function or an iterator (`conversion.no-string-nested`) | RILL-R036 | Yes |
+| An element holds a function or an iterator (`conversion.no-string-nested`) | RILL-R036 | No |
 
 ## Examples
 

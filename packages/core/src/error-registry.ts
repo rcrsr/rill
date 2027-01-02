@@ -1161,7 +1161,7 @@ const ERROR_DEFINITIONS: ErrorDefinition[] = [
     cause:
       'Loop or collection operation exceeded configured iteration limit (prevents infinite loops). The output caps of take, batch, window, start_when and stop_when raise the same code.',
     resolution:
-      'Reduce data size, adjust iteration limit via RuntimeOptions, or check for infinite loop conditions. Every operator, function and construct that raises this code halts fatally, including the bounded slicing operators (take, batch, window, start_when, stop_when). guard and retry cannot recover it.',
+      'Reduce data size or check for infinite loop conditions. Every operator, function and construct that raises this code halts fatally, including the bounded slicing operators (take, batch, window, start_when, stop_when). guard and retry cannot recover it.',
     examples: [
       {
         description: 'Infinite loop without termination',

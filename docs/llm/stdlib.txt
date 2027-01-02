@@ -144,7 +144,7 @@ Errors:
 |---|---|
 | `#TYPE_MISMATCH` | key extractor returns mixed types across elements |
 | `#TYPE_MISMATCH` | `key_fn` argument is not callable |
-| `#INVALID_INPUT` | key extractor returns a vacant value |
+| `#INVALID_INPUT` | key extractor returns a vacant value; an invalid key raises the halt it holds instead |
 
 ## iterate
 
@@ -261,7 +261,7 @@ Produces sliding windows of `n` elements. The default `step` equals `n`, giving 
 
 Yields elements starting from the first element where `predicate` returns `true`, then passes all remaining elements through regardless of the predicate. The element that triggers the predicate is included. The `list` argument is auto-prepended when piping.
 
-Predicate must return `bool`. Non-callable predicate halts with `RILL-R040`. Non-bool return halts with `#TYPE_MISMATCH`.
+Predicate must return `bool`. Non-callable predicate halts with `RILL-R040`. Non-bool return halts with `#TYPE_MISMATCH`; an invalid return raises the halt it holds.
 
     list[1, 2, 5, 3, 4] -> start_when({ $ > 3 })   # stream[5, 3, 4]
 
@@ -271,7 +271,7 @@ Predicate must return `bool`. Non-callable predicate halts with `RILL-R040`. Non
 
 Yields elements up to and including the first element where `predicate` returns `true`, then stops. Inclusive of the matching element. The `list` argument is auto-prepended when piping.
 
-Predicate must return `bool`. Non-callable predicate halts with `RILL-R040`. Non-bool return halts with `#TYPE_MISMATCH`.
+Predicate must return `bool`. Non-callable predicate halts with `RILL-R040`. Non-bool return halts with `#TYPE_MISMATCH`; an invalid return raises the halt it holds.
 
     list[1, 2, 5, 3, 4] -> stop_when({ $ > 3 })    # stream[1, 2, 5]
 

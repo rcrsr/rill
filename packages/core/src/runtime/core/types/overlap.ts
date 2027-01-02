@@ -231,9 +231,24 @@ function maskedStructure(
   );
 }
 
+/** Containers already searched, with the invalid value found in each. */
+const searched = new WeakMap<
+  object,
+  { readonly held: RillValue | undefined }
+>();
+
 /** The first invalid value in `value`, depth-first; undefined when none. */
 function firstInvalid(value: RillValue): RillValue | undefined {
   if (isInvalid(value)) return value;
+  if (typeof value !== 'object' || value === null) return undefined;
+  const known = searched.get(value);
+  if (known !== undefined) return known.held;
+  const held = firstInvalidEntry(value);
+  searched.set(value, { held });
+  return held;
+}
+
+function firstInvalidEntry(value: RillValue): RillValue | undefined {
   let entries: readonly RillValue[] = [];
   if (Array.isArray(value)) entries = value;
   else if (isTuple(value)) entries = value.entries;

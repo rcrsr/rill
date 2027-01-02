@@ -119,7 +119,9 @@ A datetime MUST satisfy `:datetime`. A value of any other type MUST halt `:datet
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
 | A string does not parse, an integer `year` is past its range, or the components combine to an instant past the datetime range | `#INVALID_INPUT` | Yes |
+| A `unix` count is past the datetime range (`value-size.datetime`) | `#INVALID_INPUT` | Yes |
 | Another component is invalid or missing, or there is no argument | `#INVALID_INPUT` | No |
+| A `unix` count is not an integer (`datetime.whole-ms`) | `#INVALID_INPUT` | No |
 | A call mixes the string, component, and unix forms | `#INVALID_INPUT` | No |
 | The first argument is not a string, or a component is not a number | `#TYPE_MISMATCH` | No |
 | A spread key names no parameter | RILL-R001 | No |

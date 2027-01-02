@@ -4,10 +4,11 @@
  *
  * A method call, function call, annotation access, or use<> identifier that
  * reaches an invalid value halts with the code the value holds, which guard
- * catches. A miss that `??` recovers, and the status probes, do not halt.
+ * catches, whether or not a `??` default follows. The status probes do not
+ * halt.
  */
 
-import { describe, expect } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { expectHalt } from '../helpers/halt.js';
 import {
   caughtCode,
@@ -46,49 +47,39 @@ describe('Calling through an invalid value from a host result', () => {
   ])('raises the held halt from %s', async (use) => {
     expect(await caughtCode('', use)).toBe('#CONFLICT');
   });
-
-  rule('invalid-value.hold').it.each(['$d.a()', '1 -> $d.a()'])(
-    'raises the held halt of a dict entry from %s',
-    async (use) => {
-      expect(await caughtCode('held_dict() => $d\n', use)).toBe('#CONFLICT');
-    }
-  );
 });
 
-describe('Recovery and probes on an invalid value', () => {
+describe('Defaults and probes on an invalid value', () => {
   rule('invalid-value.access').it.each([
     'bad().a ?? 1',
     'bad().nope() ?? 1',
     'bad() => $b\n$b.nope() ?? 1',
-  ])('recovers the miss in %s', async (script) => {
-    expect(await runWithInvalid(script)).toBe(1);
+    'bad() => $b\n($b).len',
+    'bad() => $b\n($b).keys',
+    'bad() => $b\n$b.first()',
+    'bad().empty',
+  ])('raises the held halt past a default in %s', async (script) => {
+    expect(await caughtCode('', script)).toBe('#CONFLICT');
   });
 
   rule('invalid-value.hold').it.each([
     ['bad() => $b\n$b.!', true],
     ['bad() => $b\n"{$b.!code}"', '#CONFLICT'],
-    ['"{bad().^type}"', 'dict'],
   ])('resolves %j', async (script, expected) => {
     expect(await runWithInvalid(script)).toStrictEqual(expected);
   });
 
-  rule('invalid-value.access').it(
-    'halts past guard for a missing method on a valid dict',
-    async () => {
-      await expectHalt(
-        () => runWithInvalid('guard { dict[a: 1].nope() } => $r\n1'),
-        { code: 'RILL_R009' }
-      );
-    }
-  );
+  it('halts past guard for a missing method on a valid dict', async () => {
+    await expectHalt(
+      () => runWithInvalid('guard { dict[a: 1].nope() } => $r\n1'),
+      { code: 'RILL_R009' }
+    );
+  });
 
-  rule('invalid-value.access').it(
-    'halts past guard for an undefined argument variable',
-    async () => {
-      await expectHalt(
-        () => runWithInvalid('bad() => $b\nguard { $b.eq($missing) } => $r\n1'),
-        { code: 'RILL_R005' }
-      );
-    }
-  );
+  it('halts past guard for an undefined argument variable', async () => {
+    await expectHalt(
+      () => runWithInvalid('bad() => $b\nguard { $b.eq($missing) } => $r\n1'),
+      { code: 'RILL_R005' }
+    );
+  });
 });

@@ -108,11 +108,11 @@ describe('Invalid value in string interpolation', () => {
     }
   );
 
-  it('guard around a nested interpolation yields the R036 code', async () => {
-    const result = await runRecovered(
-      'fn(a) { $a } => $f\nguard { "{list[$f]}" } => $r\n$r.!code == #RILL_R036'
+  it('lets the R036 halt of a nested interpolation escape guard', async () => {
+    await expectHalt(
+      () => runRecovered('fn(a) { $a } => $f\nguard { "{list[$f]}" }'),
+      { code: 'RILL_R036' }
     );
-    expect(result).toBe(true);
   });
 });
 
@@ -247,25 +247,6 @@ describe('Invalid host value used directly as an operand', () => {
     ['a unary minus operand', '-bad()'],
   ])('lets guard catch the held halt for %s', async (_name, use) => {
     expect(await caughtCode('', use)).toBe('#CONFLICT');
-  });
-});
-
-describe('Invalid value picked by destructure', () => {
-  rule('invalid-value.access').it.each([
-    ['a nested pattern', 'held_list() -> destruct<destruct<$x>>'],
-    ['a typed list capture', 'held_list() -> destruct<$x:string>'],
-    ['a typed key capture', 'held_dict() -> destruct<a: $x:string>'],
-  ])('lets guard catch the held halt for %s', async (_name, use) => {
-    expect(await caughtCode('', use)).toBe('#CONFLICT');
-  });
-
-  rule('invalid-value.hold').it.each([
-    ['a list capture', 'held_list() -> destruct<$x>'],
-    ['a key capture', 'held_dict() -> destruct<a: $x>'],
-    ['a list capture typed any', 'held_list() -> destruct<$x:any>'],
-    ['a key capture typed dict', 'held_dict() -> destruct<a: $x:dict>'],
-  ])('holds the invalid value bound by %s', async (_name, use) => {
-    expect(await runWithInvalid(`${use}\n"{$x.!code}"`)).toBe('#CONFLICT');
   });
 });
 

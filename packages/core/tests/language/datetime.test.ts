@@ -567,6 +567,20 @@ describe('Rill Language: Datetime Type', () => {
       }
     );
 
+    rule('value-size.datetime', 'halt.world-failure').it(
+      'lets guard catch a unix count past the datetime range',
+      async () => {
+        const src = 'datetime(...dict[unix: 100000000000000000000])';
+        await expectHalt(() => run(src), { code: 'INVALID_INPUT' });
+        expect(await run(`guard { ${src} } => $r\n"{$r.!code}"`)).toBe(
+          '#INVALID_INPUT'
+        );
+        expect(
+          await run('datetime(...dict[unix: 8640000000000000]) -> .year')
+        ).toBe(275760);
+      }
+    );
+
     rule('datetime.invalid').it(
       'datetime("now") halts for non-ISO string [AC-E3]',
       async () => {

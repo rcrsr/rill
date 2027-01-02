@@ -353,7 +353,7 @@ describe('Non-access invalid-value halts', () => {
     expect(isInvalid(result as never)).toBe(true);
   });
 
-  it('filter predicate reporting an invalid value halts catchably instead of reporting "got dict"', async () => {
+  it('filter raises the halt an invalid predicate result holds', async () => {
     const src = `
       guard(on: list[#NOT_A_CODE]) { 1 } => $x
       guard { list[1] -> filter(fn(y) { $x }) }
@@ -361,9 +361,7 @@ describe('Non-access invalid-value halts', () => {
     const result = await runRecovered(src);
     expect(isInvalid(result as never)).toBe(true);
     const status = getStatus(result as never);
-    expect(status.raw as unknown as { message?: string }).toMatchObject({
-      message: 'filter: predicate returned an invalid value',
-    });
+    expect(status.trace.map((frame) => frame.fn)).toContain('filter');
   });
 });
 

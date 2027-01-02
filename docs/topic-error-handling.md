@@ -18,7 +18,7 @@ Recovering from a halt requires explicit `guard` or `retry(attempts: N)` blocks,
 | Filtered guard | `guard(on: #AUTH) { body }` | Catch only specific error atoms |
 | Retry | `retry(attempts: 3) { body }` | Re-enter the body up to N times |
 | Vacancy default | `$x ?? fallback` | Replace a vacant or missing value |
-| Presence check | `$x.?field` | Test field existence without halting |
+| Presence check | `$x.?field` | Test field existence on a valid value without halting |
 
 ---
 
@@ -65,6 +65,9 @@ Not all operations behave the same when applied to an invalid value. The access 
 | Type assertion | `$x :string` |
 | Interpolation | `"{$x}"` |
 | Collection literal entry | `list[$x]`, `tuple[$x]`, `dict[a: $x]`, `ordered[a: $x]` |
+| Condition or bool operand | `$x ? a ! b`, `!$x`, `$x && true`, `assert $x`, `while`, `do ... while` |
+| Predicate result or sort key | A `filter`, `start_when`, `stop_when`, or `sort` function that returns `$x` |
+| Read with a default | `$x.name ?? fallback`, `$x[0] ?? fallback` |
 
 **Non-access forms pass the invalid value through unchanged:**
 
@@ -74,6 +77,20 @@ Not all operations behave the same when applied to an invalid value. The access 
 | Status probe | `$x.!` |
 | Default operator | `$x ?? fallback` |
 | `guard` / `retry(attempts: N)` wrapping | `guard { $x.name }` |
+
+`??` supplies a default for an invalid value only when it applies to the value itself. A field, index, or method read on an invalid value raises the held halt before `??` runs, so `$x.name ?? "x"` does not recover. Write `$x ?? fallback`, or test `.!` first.
+
+```rill
+guard { "x" -> number } => $r
+$r ?? "fallback"
+# Result: "fallback"
+```
+
+```rill
+# Error: RILL-R038
+guard { "x" -> number } => $r
+$r.name ?? "fallback"
+```
 
 Access halts on an invalid value are **catchable** by `guard` and `retry(attempts: N)`. Many other halts are not; see [What Guard Catches](#what-guard-catches). A halt raised while a module loaded by `use<>` runs also passes through `use<>`, `guard`, and `retry(attempts: N)`; see [Modules](integration-modules.md#halts-inside-a-module).
 
@@ -179,7 +196,7 @@ rill defines these atoms. Every halt and every invalid value carries one of them
 | `#UNAVAILABLE` | Service or resource not available |
 | `#NOT_FOUND` | Requested resource does not exist |
 | `#CONFLICT` | State conflict (e.g. duplicate write) |
-| `#INVALID_INPUT` | Input failed validation; also: `sort` key extractor returns a vacant value; negative `n` for `take`/`skip`; `n <= 0` for `batch`/`window`; `step <= 0` for `window`; negative or non-integer count for `repeat()`, `.repeat`, `.pad_start` and `.pad_end`; non-positive or non-integer `concurrency` for `fan`/`filter`; unknown option key for `fan`/`filter`; zero `step` for `range`; non-integer index for `[]`, `.at`, or list dispatch; zero `step` for `slice<>`; a string argument to `duration()`, or a string piped into `duration`, not in printed form; a duration with a months part given to `timeout` `total` or `idle`, `debounce`, `throttle`, `sample`, or `idle_flush`; a `timeout` `total` or `idle` above 2147483647 ms; negative `.subtract` result, negative `.multiply` factor, non-finite or fractional-month `.multiply` result, and `.total_ms` on a calendar duration; vector dimension mismatch for `.similarity`/`.dot`/`.distance` |
+| `#INVALID_INPUT` | Input failed validation; also: `sort` key extractor returns a vacant value (an invalid key raises the halt it holds); negative `n` for `take`/`skip`; `n <= 0` for `batch`/`window`; `step <= 0` for `window`; negative or non-integer count for `repeat()`, `.repeat`, `.pad_start` and `.pad_end`; non-positive or non-integer `concurrency` for `fan`/`filter`; unknown option key for `fan`/`filter`; zero `step` for `range`; non-integer index for `[]`, `.at`, or list dispatch; zero `step` for `slice<>`; a string argument to `duration()`, or a string piped into `duration`, not in printed form; a duration with a months part given to `timeout` `total` or `idle`, `debounce`, `throttle`, `sample`, or `idle_flush`; a `timeout` `total` or `idle` above 2147483647 ms; negative `.subtract` result, negative `.multiply` factor, non-finite or fractional-month `.multiply` result, and `.total_ms` on a calendar duration; vector dimension mismatch for `.similarity`/`.dot`/`.distance` |
 | `#PROTOCOL` | Response shape violates documented contract (parse failure, schema mismatch) |
 | `#DISPOSED` | Extension was called after disposal |
 | `#TYPE_MISMATCH` | Failed `:type` assertion or conversion; also: `==`, `!=`, `.eq`, `.ne`, `.has`, `.has_any`, `.has_all` between operands whose types cannot overlap (including an atom outside a closed set, such as `.!code` against a misspelled code), `sort` key extractor produces mixed types across elements, `sort` `key_fn` argument is non-callable, tuple comparison receives different-length or differently-typed tuples, or `start_when`/`stop_when` predicate returns a non-bool value; a non-string selector on a dict or stream; a non-number component in `duration(...dict[...])`, wrong-typed argument to `datetime()` or to datetime/duration methods such as `.add`, `.subtract`, `.multiply`, `.diff`; non-vector argument to `.similarity`/`.dot`/`.distance`; non-dict options for `fan`/`filter`; non-number `concurrency` for `fan`/`filter`; `filter` predicate returns a non-bool value; typed capture or typed destructure element that fails its type |
@@ -296,13 +313,13 @@ One question decides whether `guard` and `retry(attempts: N)` catch a halt: coul
 | Stream chunk mismatch | A chunk whose type differs from the earlier chunks of an undeclared stream (`#TYPE_MISMATCH`) |
 | Time bound | `RILL-R012`, `RILL-R082`, `RILL-R083` |
 | Value past its range | Arithmetic overflow; a datetime, duration, or string past its limit; a host time offset out of range |
-| Content failure with no probe | Text that does not parse as a number, datetime, duration, or atom; an invalid regex pattern; `json`, `.join`, or interpolation of a value with no such form |
+| Content failure with no probe | Text that does not parse as a number, datetime, duration, or atom; an invalid regex pattern; `json` of a value it does not carry |
 
 **Never caught:**
 
 | Halt | Examples |
 |------|----------|
-| Mistake in the script | A type error other than a stream chunk mismatch, division by zero, an undefined name, a missing field or index, a method the value's type lacks, a wrong argument, a broken type lock, a malformed type, `-> string` on a function |
+| Mistake in the script | A type error other than a stream chunk mismatch, division by zero, an undefined name, a missing field or index, a method the value's type lacks, a wrong argument, a broken type lock, a malformed type, and converting, interpolating (an `error` message included), or `.join`-ing a value with no printed form, such as a function, iterator, or vector (`RILL-R036`) |
 | Step, depth, or in-flight limit | `RILL-R010`, `RILL-P015` (in the script itself) |
 | Host contract violation | `RILL-R074`, `RILL-R084`, `RILL-R085` |
 | Deliberate stop | `error "..."`, `assert` |
@@ -336,7 +353,7 @@ dict[total: 10, count: 0] => $stats
 # Result: 0
 ```
 
-`??` replaces a missing or vacant value. It does not catch a halt raised while its left side is computed, so `(1 / 0) ?? 9` halts.
+`??` replaces a missing or vacant value. It does not catch a halt raised while its left side is computed, so `(1 / 0) ?? 9` halts, as does `$r.name ?? 9` on an invalid `$r`.
 
 ---
 
@@ -438,9 +455,11 @@ See [Control Flow](topic-control-flow.md#timeout-blocks) for the full timeout bl
 ```text
 use<ext:app> => $app
 retry(attempts: 3) {
-  $app.fetch("https://api.example.com")
+  $app.fetch("https://api.example.com") -> :string
 }
 ```
+
+A failing host call yields an invalid value rather than halting, so the body reads the result with `-> :string`. That read raises the held halt and starts the next attempt.
 
 Attempt count rules:
 
@@ -452,12 +471,12 @@ Attempt count rules:
 
 `attempts` is required; `retry { body }` and `retry() { body }` halt `#TYPE_MISMATCH`. Any spread in `retry(...)` is a parse error (`RILL-P004`). `retry(attempts: N)` accepts the same `on:` forms as `guard` (`on: #CODE` or `on: list[#CODE, ...]`) and the same core error set. Non-matching halts propagate immediately.
 
-`retry` re-runs the body only when it halts. A body that returns an invalid value, such as a host result from `ctx.invalidate`, is not a failed attempt: `retry` yields that value without running the body again.
+`retry` re-runs the body only when it halts. A body that returns an invalid value, such as a host result from `ctx.invalidate`, is not a failed attempt: `retry` yields that value without running the body again. Read the value inside the body, with `-> :string` or another type assertion, to raise its halt.
 
 ```text
 use<ext:app> => $app
 retry(attempts: 3, on: #UNAVAILABLE) {
-  $app.fetch("https://api.example.com")
+  $app.fetch("https://api.example.com") -> :string
 }
 ```
 
@@ -466,9 +485,9 @@ After all attempts fail, read the trace to see how many attempts ran:
 ```text
 use<ext:app> => $app
 retry(attempts: 3) {
-  $app.fetch("https://api.example.com")
+  $app.fetch("https://api.example.com") -> :string
 } => $result
-$result.!trace -> .len      # up to 3 guard-caught frames
+$result.!trace -> filter({ $.kind == "guard-caught" }) -> .len      # 3 when every attempt fails
 ```
 
 ---
@@ -493,11 +512,11 @@ $user.name ?? "unknown"
 # Result: "alice"
 ```
 
-`??` returns the fallback when the left-hand side is missing or vacant, and adds no halt of its own for either case. A halt raised while the left-hand side is computed still propagates.
+`??` returns the fallback when the left-hand side is missing or vacant, and adds no halt of its own for either case. A halt raised while the left-hand side is computed still propagates. A read through an invalid value is such a halt: `$r.name ?? "unknown"` raises the halt `$r` holds, so write `$r ?? ...` or test `$r.!`.
 
 ### Presence Check `.?field`
 
-`.?field` checks whether a field exists without halting:
+On a valid value, `.?field` checks whether a field exists without halting. Test `.!` first on a value that may be invalid: `$r.?name` yields `false` on an invalid `$r`, while `$r -> .?name` raises the held halt.
 
 ```rill
 [name: "alice"] => $user
@@ -601,7 +620,7 @@ Combine `retry(attempts: N)` and `??` for resilient access:
 ```text
 use<ext:app> => $app
 retry(attempts: 3) {
-  $app.fetch("https://api.example.com")
+  $app.fetch("https://api.example.com") -> :string
 } => $result
 $result ?? "fallback response"
 ```

@@ -6,7 +6,7 @@
  */
 
 import { createRillStream, createVector } from '@rcrsr/rill';
-import { describe, expect, it } from 'vitest';
+import { describe, expect } from 'vitest';
 
 import { expectHalt } from '../helpers/halt.js';
 import { rule } from '../helpers/rule.js';
@@ -79,6 +79,17 @@ describe('Rill Language: log', () => {
         { code: 'RILL_R002', messagePattern: 'Division by zero' }
       );
       expect(second.logs).toEqual(['1']);
+
+      const third = createLogCollector();
+      expect(
+        await run(
+          'guard {\n  log(1)\n  json(tuple[1])\n} => $r\n"{$r.!code}"',
+          {
+            callbacks: third.callbacks,
+          }
+        )
+      ).toBe('#INVALID_INPUT');
+      expect(third.logs).toEqual(['1']);
     }
   );
 });
@@ -238,13 +249,16 @@ describe('Rill Language: now', () => {
     );
   });
 
-  it('lets guard catch a non-integer clock value from the host', async () => {
-    expect(
-      await run('guard { now() } => $r\n$r.!code == #INVALID_INPUT', {
-        nowMs: 1.5,
-      })
-    ).toBe(true);
-  });
+  rule('halt.world-failure').it(
+    'lets guard catch a non-integer clock value from the host',
+    async () => {
+      expect(
+        await run('guard { now() } => $r\n$r.!code == #INVALID_INPUT', {
+          nowMs: 1.5,
+        })
+      ).toBe(true);
+    }
+  );
 
   rule('now.order').it(
     'never yields an earlier instant on a later call',

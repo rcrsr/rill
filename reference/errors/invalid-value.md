@@ -7,7 +7,7 @@ issues: [687, 740, 745, 763, 764]
 grammar: [status-probe]
 errors: [RILL-P001, RILL-R084, RILL-R085]
 depends: []
-tests: [status-probe.test.ts, guard-retry.test.ts, vacancy-coerce.test.ts, invalid-value-use.test.ts, map-literal.test.ts, trace-frames.test.ts, invalid-value-compare.test.ts, invalid-value-selection.test.ts, invalid-value-call.test.ts, invalid-value-type.test.ts, invalid-value-argument.test.ts]
+tests: [status-probe.test.ts, guard-retry.test.ts, vacancy-coerce.test.ts, invalid-value-use.test.ts, map-literal.test.ts, trace-frames.test.ts, invalid-value-selection.test.ts, invalid-value-call.test.ts, invalid-value-type.test.ts, invalid-value-argument.test.ts, invalid-value-bool.test.ts]
 ---
 
 # Invalid values
@@ -54,8 +54,8 @@ r[invalid-value.unknown-field] An unknown status field is rejected {pending #745
 with RILL-P001, naming the five.
 
 r[invalid-value.access] Access raises the held halt
-A field read, an index read, a method call, an operator, or a pipe into a target that uses the
-value MUST raise the halt the invalid value holds, at the place of access.
+A field read, an index read, a method call, an operator, a condition, or a pipe into a target that
+uses the value MUST raise the halt the invalid value holds, at the place of access.
 
 r[invalid-value.probe-access] A probe on an invalid value raises its halt {pending #763}
 An existence check (`.?name`, `.?$k`, `.?[sel]`, or `.?^key`, with or without `&T`) and a type
@@ -118,7 +118,9 @@ When `guard` catches a halt, it MUST append one frame whose `kind` is `"guard-ca
 
 ## Interactions
 
-`??` replaces an invalid value, since an invalid value is vacant (`vacancy.vacant`). The type
+`??` replaces an invalid value, since an invalid value is vacant (`vacancy.vacant`). It does not
+replace the halt a read through an invalid value raises: that receiver is not a missing selection
+(`vacancy.missing`). The type
 of `.!code` is `union(error_code, #ok)` (`error-code.status`). Which halts become invalid
 values is stated in `guard` and `halt.catchable`.
 
@@ -160,6 +162,12 @@ guard { json(tuple[1]) } => $r
 # Error: tuples are not JSON-serializable
 guard { json(tuple[1]) } => $r
 list[$r]
+```
+
+```rill
+# Error: tuples are not JSON-serializable
+guard { json(tuple[1]) } => $r
+$r.name ?? "fallback"
 ```
 
 ```rill pending=763

@@ -256,11 +256,14 @@ A written type before a literal on the same line declares that literal. A newlin
 ## Try/catch
 
     Wrong: try { fetch(url) } catch (e) { fallback }
-    Right: retry(attempts: 3) { $app.fetch($url) } => $r
+    Right: retry(attempts: 3) { $app.fetch($url) -> :string } => $r
            $r ?? "fallback"
 
+    Wrong: retry(attempts: 3) { $app.fetch($url) } => $r   # a failed call is an invalid value: one attempt only
+    Right: retry(attempts: 3) { $app.fetch($url) -> :string } => $r   # reading it raises and retries
+
     Wrong: retry<limit: 3> { $app.fetch($url) } => $r   # RILL-P025: options go in parentheses, and limit is now attempts
-    Right: retry(attempts: 3) { $app.fetch($url) } => $r
+    Right: retry(attempts: 3) { $app.fetch($url) -> :string } => $r
 
     Wrong: try { JSON.parse(s) } catch { null }
     Right: guard { $app.parse_json($s) } => $out   # JSON parsing is host-provided; rill has no built-in parser

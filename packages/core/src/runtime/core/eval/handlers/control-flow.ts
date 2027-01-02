@@ -39,6 +39,7 @@ import { setPipe } from '../../types/declared.js';
 import { BreakSignal, ReturnSignal } from '../../signals.js';
 import {
   throwErrorHalt,
+  accessHaltGate,
   throwFatalHostHalt,
   type TypeHaltSite,
 } from '../../types/halt.js';
@@ -88,6 +89,11 @@ export async function evaluateConditional(
     const conditionValue = await evaluateBody(s, node.condition);
     // Condition must be boolean
     if (typeof conditionValue !== 'boolean') {
+      accessHaltGate(conditionValue, {
+        location: getNodeLocation(s, node),
+        sourceId: s.ctx.sourceId,
+        fn: '?',
+      });
       throwFatalHostHalt(
         {
           location: getNodeLocation(s, node),
@@ -103,6 +109,11 @@ export async function evaluateConditional(
     // Piped conditional: $ -> ? then ! else
     // The pipe value must be boolean
     if (typeof s.ctx.pipeValue !== 'boolean') {
+      accessHaltGate(s.ctx.pipeValue, {
+        location: getNodeLocation(s, node),
+        sourceId: s.ctx.sourceId,
+        fn: '?',
+      });
       throwFatalHostHalt(
         {
           location: getNodeLocation(s, node),
@@ -186,6 +197,11 @@ export async function evaluateWhileLoop(
 
   // Condition must be boolean
   if (typeof conditionValue !== 'boolean') {
+    accessHaltGate(conditionValue, {
+      location: getNodeLocation(s, node),
+      sourceId: s.ctx.sourceId,
+      fn: 'while',
+    });
     throwFatalHostHalt(
       {
         location: getNodeLocation(s, node),
@@ -231,6 +247,11 @@ export async function evaluateWhileLoop(
       // Re-evaluate condition for next iteration
       const nextCondition = await evaluateExpression(s, node.condition);
       if (typeof nextCondition !== 'boolean') {
+        accessHaltGate(nextCondition, {
+          location: getNodeLocation(s, node),
+          sourceId: s.ctx.sourceId,
+          fn: 'while',
+        });
         throwFatalHostHalt(
           {
             location: getNodeLocation(s, node),
@@ -313,6 +334,11 @@ export async function evaluateDoWhileLoop(
       const conditionValue = await evaluateBody(s, node.condition);
       // Condition must be boolean
       if (typeof conditionValue !== 'boolean') {
+        accessHaltGate(conditionValue, {
+          location: getNodeLocation(s, node),
+          sourceId: s.ctx.sourceId,
+          fn: 'do',
+        });
         throwFatalHostHalt(
           {
             location: getNodeLocation(s, node),
@@ -429,6 +455,11 @@ export async function evaluateAssert(
 
   // Condition must be boolean
   if (typeof conditionResult !== 'boolean') {
+    accessHaltGate(conditionResult, {
+      location: getNodeLocation(s, node),
+      sourceId: s.ctx.sourceId,
+      fn: 'assert',
+    });
     throwFatalHostHalt(
       {
         location: getNodeLocation(s, node),

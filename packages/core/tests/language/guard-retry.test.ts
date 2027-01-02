@@ -505,7 +505,7 @@ describe('Guard and retry `on:` filter over the core error set', () => {
   rule('guard.on-runtime').it(
     'halts #TYPE_MISMATCH for a computed on atom outside the core set',
     async () => {
-      await expectHalt(() => run('#FOO => $c\nguard(on: $c) { 1 }'), {
+      await expectHalt(() => run('#FOO => $c\nguard { guard(on: $c) { 1 } }'), {
         code: 'TYPE_MISMATCH',
       });
     }

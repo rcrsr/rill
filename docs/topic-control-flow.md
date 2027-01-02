@@ -503,6 +503,7 @@ Assert halts when:
 |-----------|-----------|---------|
 | Condition is `false` | `RILL-R015` | Custom message or "Assertion failed" |
 | Condition is not boolean | `RILL-R002` | "assert requires boolean condition, got {type}" |
+| Condition is invalid | The halt the value holds | The held message |
 
 ```text
 # Non-boolean condition
@@ -787,7 +788,7 @@ The `.!` probe tests whether `$result` is invalid. The `.!code` and `.!message` 
 
 ### Invalid Value
 
-An invalid value is a first-class rill value that carries a `:atom` value. It is not an exception. Capture, `??`, and the `.!` status probes handle it without halting; using it in a pipe, an operator, an interpolation, or a collection literal halts. See [Access vs Non-Access](topic-error-handling.md#access-vs-non-access).
+An invalid value is a first-class rill value that carries a `:atom` value. It is not an exception. Capture, `??` on the value itself, and the `.!` status probes handle it without halting; using it in a field or index read, a pipe, an operator, a condition, an interpolation, or a collection literal halts. See [Access vs Non-Access](topic-error-handling.md#access-vs-non-access).
 
 ```text
 use<ext:app> => $app
@@ -811,15 +812,17 @@ See [Error Handling](topic-error-handling.md) for full patterns and [Error Refer
 ```text
 use<ext:app> => $app
 
-retry(attempts: 3) { $app.fetch("https://api.example.com/data") } => $result
+retry(attempts: 3) { $app.fetch("https://api.example.com/data") -> :string } => $result
 ```
+
+A failing host call yields an invalid value rather than halting, so the body reads the result with `-> :string`. That read raises the held halt and starts the next attempt. A body that only returns the result, as in `{ $app.fetch($url) }`, completes on the first attempt.
 
 `retry` is strictly bounded; N must be a written positive integer literal. A variable, a computed value, or any spread in `retry(...)` is a parse error (`RILL-P004`), and omitting `attempts` halts `#TYPE_MISMATCH`. `retry` catches the same catchable halts as `guard`. The first halt it does not catch (for example a type error, `error`, or `assert`) stops the `retry` with no further attempts.
 
 ```text
 use<ext:app> => $app
 
-retry(attempts: 3) { $app.fetch("https://api.example.com/data") } => $result
+retry(attempts: 3) { $app.fetch("https://api.example.com/data") -> :string } => $result
 $result.! ? { error "all retries failed: {$result.!message}" } ! $result
 ```
 
