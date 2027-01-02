@@ -30,8 +30,8 @@ const CATCHABLE_SITES: Readonly<Record<string, Sites>> = {
     reason: 'non-finite or callable chunk, or chunk type mismatch',
   },
   'runtime/core/eval/handlers/conversion.ts': {
-    count: 1,
-    reason: 'content with no probe',
+    count: 2,
+    reason: 'content with no probe, bare or in a nested part',
   },
   'runtime/core/eval/handlers/core.ts': {
     count: 1,

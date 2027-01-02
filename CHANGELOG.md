@@ -160,6 +160,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **A nested conversion failure names where it happened:** `list["not atom"] -> list(atom)`, a malformed duration, and a number that reads as infinity now name the failing part, as in `(element 0)`. A part inside a nested list names its full path, as in `(field 'a', element 0)`. The error code is the one the bare conversion raises, unchanged. ([#769](https://github.com/rcrsr/rill/pull/769))
 - **No false `THROWAWAY_CAPTURE` beside a parse error:** A capture that a statement which failed to parse reads, such as `$x` in a bare `$x.?`, is no longer reported as unused. ([#769](https://github.com/rcrsr/rill/pull/769))
 - **Faster type-mismatch reports on shared and invalid values:** A comparison that finds no type overlap between large values sharing sub-values, and `.has_any` or `.has_all` with many invalid candidates, now halt in much less time. ([#769](https://github.com/rcrsr/rill/pull/769))
 - **A string past the maximum length halts with a code:** Interpolation, `-> string`, `log`, `.join`, `.replace`, `.replace_all`, `.upper`, `.lower`, and the padding of `.pad_start` and `.pad_end` raised a raw "Invalid string length" error that `guard` could not catch. Every string builder now halts `#INVALID_INPUT`, which `guard` catches. ([#705](https://github.com/rcrsr/rill/issues/705)) ([#769](https://github.com/rcrsr/rill/pull/769))

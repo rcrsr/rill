@@ -211,7 +211,7 @@ function convertShape(
     }
     const elementType = structure.element;
     return outer.map((item, i) =>
-      convertPart(s, item, elementType, node, `element ${i}`)
+      convertPart(s, item, elementType, node, joinPart(part, `element ${i}`))
     );
   }
   if (isStructureKind(structure, 'map')) {
@@ -409,22 +409,25 @@ export function applyConversion(
       () => converter(input)
     );
   } catch (err) {
-    // A protocol refusal inside a nested part names that part.
+    // A typed halt inside a nested part keeps its code and catchability, so a
+    // part fails as the same conversion does at the top level, and names it.
     if (
       err instanceof RuntimeHaltSignal &&
       part !== undefined &&
-      getStatus(err.value).code.name === ERROR_ATOMS[ERROR_IDS.RILL_R036]
+      !isProtocolConversionHalt(err)
     ) {
-      throwFatalHostHalt(
-        {
-          location: getNodeLocation(s, node),
-          sourceId: s.ctx.sourceId,
-          fn: 'convertType',
-        },
-        ERROR_ATOMS[ERROR_IDS.RILL_R036],
-        withPart(getStatus(err.value).message, part),
-        { source: sourceType, target: targetType }
-      );
+      const status = getStatus(err.value);
+      const site = {
+        location: getNodeLocation(s, node),
+        sourceId: s.ctx.sourceId,
+        fn: 'convertType',
+      };
+      const message = withPart(status.message, part);
+      const raw = { source: sourceType, target: targetType };
+      if (err.catchable) {
+        throwCatchableHostHalt(site, status.code.name, message, raw);
+      }
+      throwFatalHostHalt(site, status.code.name, message, raw);
     }
     // A converter that already raised a typed halt (e.g. the
     // `"1x" -> atom` rejection) keeps its atom, message, and catchability;
