@@ -21,6 +21,7 @@ import {
 import type { RillFunction, RillValue } from '@rcrsr/rill';
 import { getStatus, isInvalid } from '../../src/runtime/core/types/status.js';
 import { resolveAtom } from '../../src/runtime/core/types/atom-registry.js';
+import { expectHalt } from '../helpers/halt.js';
 import { run } from '../helpers/runtime.js';
 
 /**
@@ -42,13 +43,12 @@ function makeSequenceFn(values: RillValue[]): RillFunction {
 
 describe('Retry exhaustion surfaces the final attempt (bug #271)', () => {
   it('message reflects the LAST attempt, not the first, with N frames', async () => {
-    // Attempt 1: `"str" + 1`  -> "Arithmetic requires number, got string"
-    // Attempt 2: `list[1] + 1` -> "Arithmetic requires number, got list"
-    const flaky = makeSequenceFn(['str', [1]]);
+    // Attempt 1 fails converting "first", attempt 2 converting "second".
+    const flaky = makeSequenceFn(['first', 'second']);
 
     const result = await run(
       `
-        retry(attempts: 2) { flaky() + 1 } => $r
+        retry(attempts: 2) { flaky() -> number } => $r
         $r
       `,
       { functions: { flaky } }
@@ -58,8 +58,8 @@ describe('Retry exhaustion surfaces the final attempt (bug #271)', () => {
     const status = getStatus(result);
 
     // The final failure's message must win, not attempt 1's.
-    expect(status.message).toContain('got list');
-    expect(status.message).not.toContain('got string');
+    expect(status.message).toContain('second');
+    expect(status.message).not.toContain('first');
 
     // Two attempts => two guard-caught frames, all tagged fn === 'retry'.
     const guardCaught = status.trace.filter((f) => f.kind === 'guard-caught');
@@ -70,40 +70,41 @@ describe('Retry exhaustion surfaces the final attempt (bug #271)', () => {
   });
 
   it('.!message probe surfaces the final attempt', async () => {
-    const flaky = makeSequenceFn(['str', [1]]);
+    const flaky = makeSequenceFn(['first', 'second']);
 
     const message = await run(
       `
-        retry(attempts: 2) { flaky() + 1 } => $r
+        retry(attempts: 2) { flaky() -> number } => $r
         $r.!message
       `,
       { functions: { flaky } }
     );
 
-    expect(message).toContain('got list');
-    expect(message).not.toContain('got string');
+    expect(message).toContain('second');
+    expect(message).not.toContain('first');
   });
 
   it('.!code reflects the LAST attempt when attempts fail with different codes', async () => {
     // The body fails with a different error code on each attempt:
-    //   attempt 1 (flaky() -> 5)   : `.upper` on a number halts with
-    //                                RILL-R007 (unknown method).
-    //   attempt 2 (flaky() -> "hi"): `.upper` succeeds, then `"HI" + 1`
-    //                                halts with RILL-R002 (arithmetic).
-    // The exhausted retry must surface the FINAL attempt's code (R002),
-    // not the first attempt's (R007).
+    //   attempt 1 : the host returns an invalid #TIMEOUT value, and reading
+    //               it halts with that code.
+    //   attempt 2 : converting "hi" to a number halts with RILL-R038.
     let call = 0;
     const flaky: RillFunction = {
       returnType: anyTypeValue,
       params: [],
       fn: () => {
         call += 1;
-        return call === 1 ? 5 : 'hi';
+        if (call > 1) return 'hi';
+        return ctx.invalidate(new Error('slow'), {
+          code: 'TIMEOUT',
+          provider: 'test',
+        });
       },
     };
 
     const src = `
-      retry(attempts: 2) { flaky() -> .upper -> { $ + 1 } } => $r
+      retry(attempts: 2) { flaky() -> number } => $r
       $r
     `;
     const ast = parse(src);
@@ -114,12 +115,39 @@ describe('Retry exhaustion surfaces the final attempt (bug #271)', () => {
     const status = getStatus(result);
 
     // Final attempt's code and message win, not the first attempt's.
-    expect(status.code).toBe(resolveAtom('RILL_R002'));
-    expect(status.code).not.toBe(resolveAtom('RILL_R007'));
-    expect(status.message).toContain('Arithmetic requires number');
+    expect(status.code).toBe(resolveAtom('RILL_R038'));
+    expect(status.code).not.toBe(resolveAtom('TIMEOUT'));
+    expect(status.message).toContain('cannot convert string');
 
     // Still N guard-caught frames for N attempts.
     const guardCaught = status.trace.filter((f) => f.kind === 'guard-caught');
     expect(guardCaught.length).toBe(2);
   });
+
+  it.each([
+    ['str', /Arithmetic requires number, got string/],
+    [[1], /Arithmetic requires number, got list/],
+  ])(
+    'lets a script mistake on %j escape on the first attempt',
+    async (value, messagePattern) => {
+      let calls = 0;
+      const flaky: RillFunction = {
+        returnType: anyTypeValue,
+        params: [],
+        fn: () => {
+          calls += 1;
+          return value;
+        },
+      };
+
+      await expectHalt(
+        () =>
+          run('guard { retry(attempts: 2) { flaky() + 1 } }', {
+            functions: { flaky },
+          }),
+        { code: 'RILL_R002', messagePattern }
+      );
+      expect(calls).toBe(1);
+    }
+  );
 });

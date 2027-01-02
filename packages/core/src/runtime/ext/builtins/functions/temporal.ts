@@ -1,5 +1,5 @@
 import type { RillFunction } from '../../../core/callable.js';
-import { throwTypeHalt } from '../../../core/types/halt.js';
+import { throwCatchableTypeHalt } from '../../../core/types/halt.js';
 import { DURATION_UNITS } from '../../../core/types/duration-units.js';
 import { structureToTypeValue } from '../../../core/values.js';
 import { constructDatetime, constructDuration } from '../temporal/construct.js';
@@ -84,7 +84,7 @@ export const TEMPORAL_FUNCTIONS: Record<string, RillFunction> = {
       const nowMs = ctx.nowMs;
       if (nowMs !== undefined) {
         if (!Number.isFinite(nowMs) || !Number.isInteger(nowMs)) {
-          throwTypeHalt(
+          throwCatchableTypeHalt(
             {
               location,
               sourceId: ctx.sourceId,

@@ -77,7 +77,7 @@ including a `$` variable written in its place, is stated by `type-value`.
 | A type form names an unknown type | RILL-P003 | No |
 | An inner holds a value, not a type form | RILL-P001 | No |
 | Outer on a type that takes none | RILL-P006 | No |
-| Parentheses after a leaf type name | `#INVALID_INPUT` | Yes |
+| Parentheses after a leaf type name | `#INVALID_INPUT` | No |
 | An argument starts as a type and continues as an expression | RILL-P014 | No |
 
 ## Examples

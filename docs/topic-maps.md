@@ -23,9 +23,8 @@ list[map == map(any, any), map(union(#a, #b), number) == map(union(#b, #a), numb
 A key type that is not a scalar kind halts `#INVALID_INPUT`; an outer type halts `RILL-P006`.
 
 ```rill
-guard { map(list, number) } => $r
-$r.!code
-# Result: #INVALID_INPUT
+# Error: #INVALID_INPUT
+map(list, number)
 ```
 
 ```text
@@ -53,21 +52,27 @@ map["keys": 1, "values": 2].keys
 Only a list literal in key position lists several keys. A variable that holds a list is a non-scalar key and halts `#TYPE_MISMATCH`.
 
 ```rill
+# Error: #TYPE_MISMATCH
 list["x", "y"] => $ks
-guard { map[$ks: 1] }.!code
-# Result: #TYPE_MISMATCH
+map[$ks: 1]
 ```
 
-Each fault below halts with the code shown. A bare identifier is `RILL-P001`, and two literal keys equal by value (`1` and `1.0`) are `RILL-P027`. Two equal computed keys halt `#INVALID_INPUT`, and keys of two kinds or a non-scalar key halt `#TYPE_MISMATCH`.
+Each fault below halts with the code shown. A bare identifier is `RILL-P001`, and two literal keys equal by value (`1` and `1.0`) are `RILL-P027`. Two equal computed keys halt `#INVALID_INPUT`, and keys of two kinds or a non-scalar key halt `#TYPE_MISMATCH`. `guard` catches none of them.
 
 ```rill
+# Error: #INVALID_INPUT
 "a" => $k
-list[
-  guard { map[$k: 1, $k: 2] }.!code,
-  guard { map[#a: 1, "b": 2] }.!code,
-  guard { map[(dict[a: 1]): 1] }.!code
-]
-# Result: list[#INVALID_INPUT, #TYPE_MISMATCH, #TYPE_MISMATCH]
+map[$k: 1, $k: 2]
+```
+
+```rill
+# Error: #TYPE_MISMATCH
+map[#a: 1, "b": 2]
+```
+
+```rill
+# Error: #TYPE_MISMATCH
+map[(dict[a: 1]): 1]
 ```
 
 ```text
@@ -97,8 +102,20 @@ The methods are `.keys`, `.values`, `.entries`, `.len`, `.empty`, `.eq()`, and `
 
 ```rill
 map[#a: 1] => $m
-list[$m.?a, guard { $m.a }.!code, guard { dict[...$m] }.!code]
-# Result: list[false, #RILL_R003, #RILL_R002]
+$m.?a
+# Result: false
+```
+
+```rill
+# Error: RILL-R003
+map[#a: 1] => $m
+$m.a
+```
+
+```rill
+# Error: RILL-R002
+map[#a: 1] => $m
+dict[...$m]
 ```
 
 ---
@@ -110,21 +127,29 @@ list[map[200: "ok", 404: "missing"][404], map[-1: "last", 0: "first"][-1], map[1
 # Result: list["missing", "last", "none"]
 ```
 
-`$m[key]`, `.$k`, and `key -> $m` select by key. The selector must have the held key kind. A negative number is a key, not an index from the end. An absent key halts `RILL-R009`, and `??` recovers it. A wrong key kind halts `#TYPE_MISMATCH`.
+`$m[key]`, `.$k`, and `key -> $m` select by key. The selector must have the held key kind. A negative number is a key, not an index from the end. An absent key halts `RILL-R009`, and `??` recovers it. A wrong key kind halts `#TYPE_MISMATCH`. `guard` catches neither halt.
 
 ```rill
-guard { map[1: "a"][2] } => $miss
-guard { map[1: "a"]["x"] } => $kind
-list[$miss.!code, $kind.!code]
-# Result: list[#RILL_R009, #TYPE_MISMATCH]
+# Error: RILL-R009
+map[1: "a"][2]
+```
+
+```rill
+# Error: #TYPE_MISMATCH
+map[1: "a"]["x"]
 ```
 
 An undeclared empty `map[]` has no key type, so any scalar selector is a missing key. A declared empty map checks the selector against its declared key type.
 
 ```rill
+map[][1] ?? "none"
+# Result: "none"
+```
+
+```rill
+# Error: #TYPE_MISMATCH
 map(string, number)[] => $m
-list[map[][1] ?? "none", guard { $m[1] }.!code]
-# Result: list["none", #TYPE_MISMATCH]
+$m[1]
 ```
 
 A block held as a value runs when selected, with the key as `$`:
@@ -178,16 +203,36 @@ list[$m["a"], map["a": 1] -> dict]
 # Result: list["x", dict[a: 1]]
 ```
 
+Each of these conversions halts, and `guard` does not catch the halt:
+
 ```rill
-list[
-  guard { map[#a: 1] -> dict }.!code,
-  guard { map[#a: 1] -> map(string, number) }.!code,
-  guard { map["len": 1] -> dict }.!code,
-  guard { ordered[a: 1] -> map }.!code,
-  guard { tuple[1] -> map }.!code,
-  guard { list[1] -> map }.!code
-]
-# Result: list[#RILL_R036, #RILL_R036, #RILL_R036, #RILL_R036, #RILL_R036, #RILL_R036]
+# Error: RILL-R036
+map[#a: 1] -> dict
+```
+
+```rill
+# Error: RILL-R036
+map[#a: 1] -> map(string, number)
+```
+
+```rill
+# Error: RILL-R036
+map["len": 1] -> dict
+```
+
+```rill
+# Error: RILL-R036
+ordered[a: 1] -> map
+```
+
+```rill
+# Error: RILL-R036
+tuple[1] -> map
+```
+
+```rill
+# Error: RILL-R036
+list[1] -> map
 ```
 
 ---

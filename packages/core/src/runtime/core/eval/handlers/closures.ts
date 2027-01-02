@@ -37,7 +37,11 @@ import type {
 } from '../../types/structures.js';
 import { inferType } from '../../types/registrations.js';
 import { isStream } from '../../types/guards.js';
-import { structureMatches, formatStructure } from '../../types/operations.js';
+import {
+  structureMatches,
+  formatStructure,
+  gateTypeMismatch,
+} from '../../types/operations.js';
 import { isInternalFn, notifyActivity } from '../../activity.js';
 import { rejectHeldEntries } from '../../types/held-block.js';
 import { ControlSignal, YieldSignal } from '../../signals.js';
@@ -772,12 +776,14 @@ export function evaluateYield(
     if (!structureMatches(value, s.activeStreamChunkType)) {
       const expected = formatStructure(s.activeStreamChunkType);
       const actual = inferType(value);
+      const site = {
+        location,
+        sourceId: s.ctx.sourceId,
+        fn: 'yield',
+      };
+      gateTypeMismatch(value, s.activeStreamChunkType, site);
       throwTypeHalt(
-        {
-          location,
-          sourceId: s.ctx.sourceId,
-          fn: 'yield',
-        },
+        site,
         'TYPE_MISMATCH',
         `Yielded value type mismatch: expected ${expected}, got ${actual}`,
         'runtime',
@@ -797,8 +803,10 @@ export function evaluateYield(
         if (!structureMatches(value, streamCtx.chunkType)) {
           const expected = formatStructure(streamCtx.chunkType);
           const actual = inferType(value);
+          const site = { location, sourceId: s.ctx.sourceId, fn: 'yield' };
+          gateTypeMismatch(value, streamCtx.chunkType, site);
           throwTypeHalt(
-            { location, sourceId: s.ctx.sourceId, fn: 'yield' },
+            site,
             'TYPE_MISMATCH',
             `Yielded value type mismatch: expected ${expected}, got ${actual}`,
             'runtime',

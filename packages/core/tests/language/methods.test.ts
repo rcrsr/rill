@@ -4,6 +4,7 @@
  * Tests for string methods, pattern methods, comparison methods
  */
 
+import { createVector } from '@rcrsr/rill';
 import { describe, expect, it } from 'vitest';
 
 import { createLogCollector, run } from '../helpers/runtime.js';
@@ -814,108 +815,71 @@ describe('Rill Runtime: Built-in Methods', () => {
     });
   });
 
-  describe('.head / .tail / .at bounds and empty checks are catchable', () => {
+  describe('.head / .tail / .at bounds and empty checks', () => {
     rule('list.head.empty').it(
-      '.head on an empty list is catchable via guard',
+      '.head on an empty list halts past guard',
       async () => {
-        const result = await run(`
-        guard { list[] -> .head } => $r
-        $r.!
-      `);
-        expect(result).toBe(true);
+        await expectHalt(() => run('guard { list[] -> .head }'), {
+          code: 'RILL_R002',
+          messagePattern: 'Cannot get head of empty list',
+        });
       }
     );
 
     rule('string.head.empty').it(
-      '.head on an empty string is catchable via guard',
+      '.head on an empty string halts past guard',
       async () => {
-        const result = await run(`
-        guard { "" -> .head } => $r
-        $r.!
-      `);
-        expect(result).toBe(true);
+        await expectHalt(() => run('guard { "" -> .head }'), {
+          code: 'RILL_R002',
+          messagePattern: 'Cannot get head of empty string',
+        });
       }
     );
 
     rule('list.tail.empty').it(
-      '.tail on an empty list is catchable via guard',
+      '.tail on an empty list halts past guard',
       async () => {
-        const result = await run(`
-        guard { list[] -> .tail } => $r
-        $r.!
-      `);
-        expect(result).toBe(true);
+        await expectHalt(() => run('guard { list[] -> .tail }'), {
+          code: 'RILL_R002',
+          messagePattern: 'Cannot get tail of empty list',
+        });
       }
     );
 
     rule('string.tail.empty').it(
-      '.tail on an empty string is catchable via guard',
+      '.tail on an empty string halts past guard',
       async () => {
-        const result = await run(`
-        guard { "" -> .tail } => $r
-        $r.!
-      `);
-        expect(result).toBe(true);
+        await expectHalt(() => run('guard { "" -> .tail }'), {
+          code: 'RILL_R002',
+          messagePattern: 'Cannot get tail of empty string',
+        });
       }
     );
 
-    it('.at out of bounds on a list is catchable via guard', async () => {
-      const result = await run(`
-        guard { list[1,2,3] -> .at(3) } => $r
-        $r.!
-      `);
-      expect(result).toBe(true);
+    it('.at out of bounds on a list halts past guard', async () => {
+      await expectHalt(() => run('guard { list[1,2,3] -> .at(3) }'), {
+        code: 'RILL_R009',
+        messagePattern: 'List index out of bounds: 3',
+      });
     });
 
-    it('.at out of bounds on a string is catchable via guard', async () => {
-      const result = await run(`
-        guard { "abc" -> .at(3) } => $r
-        $r.!
-      `);
-      expect(result).toBe(true);
+    it('.at out of bounds on a string halts past guard', async () => {
+      await expectHalt(() => run('guard { "abc" -> .at(3) }'), {
+        code: 'RILL_R009',
+        messagePattern: 'String index out of bounds: 3',
+      });
     });
 
-    it('.at with a fractional index remains catchable via guard (unchanged)', async () => {
-      const result = await run(`
-        guard { list[1] -> .at(1.5) } => $r
-        $r.!
-      `);
-      expect(result).toBe(true);
-    });
-
-    it('caught .at out-of-bounds halt reports RILL_R009 via .!code -> string', async () => {
-      const result = await run(`
-        guard { list[1,2,3] -> .at(3) } => $r
-        $r.!code -> string
-      `);
-      expect(result).toBe('RILL_R009');
+    it('.at with a fractional index halts past guard', async () => {
+      await expectHalt(() => run('guard { list[1] -> .at(1.5) }'), {
+        code: 'INVALID_INPUT',
+        messagePattern: '1.5',
+      });
     });
 
     it('.at out of bounds falls back to the default via ??', async () => {
       expect(await run('list[1,2,3] -> .at(9) ?? 0')).toBe(0);
     });
-
-    rule('list.head.empty').it(
-      'caught .head empty-list halt reports RILL_R002 via .!code -> string',
-      async () => {
-        const result = await run(`
-        guard { list[] -> .head } => $r
-        $r.!code -> string
-      `);
-        expect(result).toBe('RILL_R002');
-      }
-    );
-
-    rule('list.tail.empty').it(
-      'caught .tail empty-list halt reports RILL_R002 via .!code -> string',
-      async () => {
-        const result = await run(`
-        guard { list[] -> .tail } => $r
-        $r.!code -> string
-      `);
-        expect(result).toBe('RILL_R002');
-      }
-    );
 
     rule('list.head.empty').it(
       '.head on an empty list halts uncaught with the expected message',
@@ -948,6 +912,60 @@ describe('Rill Runtime: Built-in Methods', () => {
           rawMessage: 'List index out of bounds: 3',
         })
       );
+    });
+  });
+});
+
+describe('Rill Runtime: method script mistakes escape guard', () => {
+  const vector = createVector(new Float32Array([1, 0]), 'test');
+
+  it.each([
+    {
+      name: '.first on a number',
+      source: 'guard { 5 -> .first() }',
+      code: 'RILL_R003',
+      message: 'first',
+    },
+    {
+      name: 'an ordered comparison of mixed kinds',
+      source: 'guard { "a" -> .lt(1) }',
+      code: 'RILL_R002',
+      message: 'Cannot compare string with number using .lt',
+    },
+    {
+      name: '.similarity with a non-vector argument',
+      source: 'guard { $v -> .similarity(1) }',
+      code: 'TYPE_MISMATCH',
+      message: 'expected vector, got number',
+    },
+    {
+      name: '.dot with a non-vector argument',
+      source: 'guard { $v -> .dot(1) }',
+      code: 'TYPE_MISMATCH',
+      message: 'expected vector, got number',
+    },
+    {
+      name: '.distance with a non-vector argument',
+      source: 'guard { $v -> .distance(1) }',
+      code: 'TYPE_MISMATCH',
+      message: 'expected vector, got number',
+    },
+    {
+      name: 'a non-positive filter concurrency',
+      source: 'guard { list[1] -> filter({ true }, dict[concurrency: 0]) }',
+      code: 'INVALID_INPUT',
+      message: 'filter: options.concurrency must be a positive integer',
+    },
+    {
+      name: 'an unknown filter option',
+      source: 'guard { list[1] -> filter({ true }, dict[other: 1]) }',
+      code: 'INVALID_INPUT',
+      message: "filter: unknown option 'other'",
+    },
+  ])('halts past guard for $name', async ({ source, code, message }) => {
+    await expectHalt(() => run(source, { variables: { v: vector } }), {
+      code,
+      messagePattern: message,
     });
   });
 });

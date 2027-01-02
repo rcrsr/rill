@@ -19,7 +19,7 @@ import {
   TOKEN_TYPES,
   tokenize,
 } from '@rcrsr/rill';
-import { isInvalid } from '../../src/runtime/core/types/status.js';
+import { expectHalt } from '../helpers/halt.js';
 
 async function run(code: string) {
   const ctx = createRuntimeContext({});
@@ -66,9 +66,10 @@ describe('identifiers named after Object.prototype members', () => {
     expect(result).toBe(1);
   });
 
-  it('$d.valueOf halts on a missing field, not a parse error', async () => {
-    const result = await run('dict[a: 1] => $d\nguard { $d.valueOf }');
-    expect(isInvalid(result as never)).toBe(true);
+  it('halts on $d.valueOf at runtime, not at parse, and guard does not catch it', async () => {
+    await expectHalt(() => run('dict[a: 1] => $d\nguard { $d.valueOf }'), {
+      code: 'RILL_R003',
+    });
   });
 
   it('fn(constructor) { $constructor } => $f defines an fn usable as $f(3)', async () => {

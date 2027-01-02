@@ -233,7 +233,7 @@ export async function executeRill(
  * Convert thrown error to FiddleError structure
  */
 function convertError(err: unknown, source?: string): FiddleError {
-  // RuntimeHaltSignal escaping unguarded execution. Checked before the
+  // RuntimeHaltSignal escaping execution. Checked before the
   // duck-typed RillError branch: its errorId is a prototype getter that can
   // be undefined, so isRillError would otherwise match it.
   if (err instanceof RuntimeHaltSignal) {

@@ -2,8 +2,7 @@ import type { RillFunction } from '../../../core/callable.js';
 import type { TypeHaltSite } from '../../../core/types/halt.js';
 import { internalCallable, isDict } from '../../../core/callable.js';
 import {
-  throwTypeHalt,
-  throwCatchableHostHalt,
+  throwCatchableTypeHalt,
   throwFatalHostHalt,
 } from '../../../core/types/halt.js';
 import type { RillValue } from '../../../core/types/structures.js';
@@ -84,7 +83,7 @@ export const CORE_FUNCTIONS: Record<string, RillFunction> = {
       } catch (err) {
         // Wrap serialization errors (RILL-R067 from protocol) as #INVALID_INPUT halts
         if (err instanceof Error) {
-          throwTypeHalt(
+          throwCatchableTypeHalt(
             {
               location,
               sourceId: ctx.sourceId,
@@ -173,7 +172,7 @@ export const CORE_FUNCTIONS: Record<string, RillFunction> = {
       const step = typeof args['step'] === 'number' ? args['step'] : 1;
 
       if (step === 0) {
-        throwCatchableHostHalt(
+        throwFatalHostHalt(
           {
             location,
             sourceId: ctx.sourceId,
@@ -312,7 +311,7 @@ export const CORE_FUNCTIONS: Record<string, RillFunction> = {
    *   Closure throws catchable halt   → propagates (catchable)
    *   Closure throws non-catchable    → propagates (non-catchable)
    *   Iteration exceeds DEFAULT_MAX_ITERATIONS      → RILL_R010 (non-catchable)
-   *   Closure not invocable           → RILL_R006 (catchable)
+   *   Closure not invocable           → RILL_R006 (non-catchable)
    */
   iterate: {
     params: [

@@ -93,9 +93,9 @@ A parameter without an argument takes its default (`defaults.param`), or the cal
 |-----------|-------|-----------|
 | An argument fails its parameter's type | RILL-R001 | No |
 | More arguments than parameters | RILL-R045 | No |
-| A selection or a variable that holds no function is called (`invocation.not-function`) | RILL-R002 | Yes |
+| A selection or a variable that holds no function is called (`invocation.not-function`) | RILL-R002 | No |
 | An argument written `name: value` | RILL-P001 | No |
-| A bare name names no function (`keyword.other`) | RILL-R006 | Yes |
+| A bare name names no function (`keyword.other`) | RILL-R006 | No |
 
 ## Examples
 

@@ -42,7 +42,7 @@ A result past the string length limit halts as `value-size.string` states.
 
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
-| The length is negative or not an integer | `#INVALID_INPUT` | Yes |
+| The length is negative or not an integer | `#INVALID_INPUT` | No |
 
 ## Examples
 

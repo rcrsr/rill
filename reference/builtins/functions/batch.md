@@ -65,10 +65,10 @@ fractional `n` in `slicing.integer`, and the result size in `slicing-limit.outpu
 
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
-| `n` is below 1 | `#INVALID_INPUT` | Yes |
-| The options are a list, a string, or a number | `#TYPE_MISMATCH` | Yes |
-| An option name other than `drop_partial` and `idle_flush` | `#INVALID_INPUT` | Yes |
-| `drop_partial` is not a bool, or `idle_flush` is not a duration | `#TYPE_MISMATCH` | Yes |
+| `n` is below 1 | `#INVALID_INPUT` | No |
+| The options are a list, a string, or a number | `#TYPE_MISMATCH` | No |
+| An option name other than `drop_partial` and `idle_flush` | `#INVALID_INPUT` | No |
+| `drop_partial` is not a bool, or `idle_flush` is not a duration | `#TYPE_MISMATCH` | No |
 
 ## Examples
 

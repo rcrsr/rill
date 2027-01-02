@@ -103,7 +103,7 @@ $s()
 
 ## Recovering from Failures
 
-rill has no try/catch. Failed operations produce **invalid values**. Use `guard` and `.!` to recover.
+rill has no try/catch. Use `guard` to recover from a failure no check could rule out, and `.!` to test for an **invalid value**. See [What Guard Catches](topic-error-handling.md#what-guard-catches).
 
 ### Detect an Invalid Result
 

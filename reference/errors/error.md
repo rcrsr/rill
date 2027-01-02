@@ -55,7 +55,7 @@ r[error.written-message] A written message replaces the piped value
 |-----------|-------|-----------|
 | An `error` statement has no message | RILL-P002 | No |
 | An `error` statement runs | RILL-R016 | No |
-| A non-string is piped into `error` | RILL-R002 | Yes |
+| A non-string is piped into `error` | RILL-R002 | No |
 
 ## Examples
 

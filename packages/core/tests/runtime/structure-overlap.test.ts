@@ -205,10 +205,10 @@ describe('comparison overlap gate', () => {
     });
   });
 
-  it('halts catchably', async () => {
-    expect(
-      await run('(guard { 1 == "a" } => $r).!code == #TYPE_MISMATCH')
-    ).toBe(true);
+  it('escapes guard', async () => {
+    await expectHalt(() => run('guard { 1 == "a" }'), {
+      code: 'TYPE_MISMATCH',
+    });
   });
 
   it('passes when types overlap', async () => {

@@ -92,8 +92,8 @@ A map never spreads (`map.no-spread`).
 |-----------|-------|-----------|
 | `...` with no operand in a literal | RILL-P004 | No |
 | Two spreads in one argument list | RILL-P007 | No |
-| A literal spread of the wrong kind | RILL-R002 | Yes |
-| An argument spread of the wrong kind, an unknown name, or an ordered out of order | RILL-R001 | Yes |
+| A literal spread of the wrong kind | RILL-R002 | No |
+| An argument spread of the wrong kind, an unknown name, or an ordered out of order | RILL-R001 | No |
 | A parameter left without a value | RILL-R044 | No |
 
 ## Examples

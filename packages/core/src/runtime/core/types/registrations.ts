@@ -3,7 +3,7 @@
 import type { RillValue } from './structures.js';
 import type { RillFunction } from '../callable.js';
 import { RuntimeError } from '../../../types.js';
-import { throwTypeHalt } from './halt.js';
+import { throwCatchableTypeHalt } from './halt.js';
 import { isRillTypeName, type RillTypeName } from '../../../value-types.js';
 import {
   initFormatNested,
@@ -170,7 +170,7 @@ export function serializeValue(value: RillValue): unknown {
 /** Deserialize raw data into a Rill value by type name. */
 export function deserializeValue(data: unknown, typeName: string): RillValue {
   if (data === null || data === undefined) {
-    throwTypeHalt(
+    throwCatchableTypeHalt(
       { fn: 'deserialize' },
       'INVALID_INPUT',
       `Cannot deserialize null as ${typeName}`,
@@ -185,7 +185,7 @@ export function deserializeValue(data: unknown, typeName: string): RillValue {
       return data as RillValue;
     }
   }
-  return throwTypeHalt(
+  return throwCatchableTypeHalt(
     { fn: 'deserialize' },
     'INVALID_INPUT',
     `Cannot deserialize as ${typeName}`,

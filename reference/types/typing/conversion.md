@@ -118,11 +118,12 @@ that is not a decimal halts as `number.from-string-fail` states. The routes into
 
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
-| No conversion exists between the source and the target | RILL-R036 | Yes |
-| `dict` converts to `ordered` with no signature | RILL-R037 | Yes |
+| No conversion exists between the source and the target | RILL-R036 | No |
+| `dict` converts to `ordered` with no signature | RILL-R037 | No |
 | A string that is not a decimal is converted to number (`number.from-string-fail`) | RILL-R038 | Yes |
-| The value omits a field or position with no default | RILL-R044 | Yes |
-| A part of a parameterized target fails to convert | RILL-R036, RILL-R038 | Yes |
+| The value omits a field or position with no default | RILL-R044 | No |
+| A part of a parameterized target has no conversion | RILL-R036 | No |
+| A string part of a parameterized target is not a decimal | RILL-R038 | Yes |
 | `:>T` is written | RILL-R078 | No |
 
 ## Examples

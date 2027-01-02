@@ -29,7 +29,13 @@ import {
   isVector,
   getStreamTypeSidecar,
 } from './guards.js';
-import { RuntimeHaltSignal, throwTypeHalt } from './halt.js';
+import {
+  accessHaltGate,
+  RuntimeHaltSignal,
+  throwTypeHalt,
+  type TypeHaltSite,
+} from './halt.js';
+import { isInvalid } from './status.js';
 import { isRillTypeName } from '../../../value-types.js';
 import type { RillTypeName } from '../../../value-types.js';
 import {
@@ -389,7 +395,8 @@ export function structureEquals(a: TypeStructure, b: TypeStructure): boolean {
  * type elements/fields.
  */
 function createMatchesCallbacks(
-  value: RillValue
+  value: RillValue,
+  tolerated: RillValue[] | undefined
 ): FieldComparisonCallbacks<boolean> {
   return {
     onBothEmpty: () => true,
@@ -407,7 +414,10 @@ function createMatchesCallbacks(
           return false;
         }
         const actual = value[key];
-        if (actual === undefined || !structureMatches(actual, field.type))
+        if (
+          actual === undefined ||
+          !matchStructure(actual, field.type, tolerated)
+        )
           return false;
       }
       return true;
@@ -423,7 +433,10 @@ function createMatchesCallbacks(
       }
       for (const [i, entry] of value.entries.entries()) {
         const field = elements[i];
-        if (field === undefined || !structureMatches(entry, field.type))
+        if (
+          field === undefined ||
+          !matchStructure(entry, field.type, tolerated)
+        )
           return false;
       }
       return true;
@@ -441,7 +454,7 @@ function createMatchesCallbacks(
         const field = fields[i];
         if (field === undefined) return false;
         if (actualName !== field.name) return false;
-        if (!structureMatches(actualValue, field.type)) return false;
+        if (!matchStructure(actualValue, field.type, tolerated)) return false;
       }
       return true;
     },
@@ -455,6 +468,45 @@ function createMatchesCallbacks(
 export function structureMatches(
   value: RillValue,
   type: TypeStructure
+): boolean {
+  return matchStructure(value, type);
+}
+
+/**
+ * Raise the halt held by an invalid value nested in `value` when invalid
+ * values are the sole reason `value` does not match `type`; otherwise
+ * return. Call only after `structureMatches` returned false.
+ */
+export function gateTypeMismatch(
+  value: RillValue,
+  type: TypeStructure,
+  site: TypeHaltSite
+): void {
+  const tolerated: RillValue[] = [];
+  if (!matchStructure(value, type, tolerated)) return;
+  const [held] = tolerated;
+  if (held !== undefined) accessHaltGate(held, site);
+}
+
+/**
+ * Matcher behind `structureMatches`. With a `tolerated` list, an invalid
+ * value that fails its slot is appended to it and counts as matching.
+ */
+function matchStructure(
+  value: RillValue,
+  type: TypeStructure,
+  tolerated?: RillValue[]
+): boolean {
+  if (matchShape(value, type, tolerated)) return true;
+  if (tolerated === undefined || !isInvalid(value)) return false;
+  tolerated.push(value);
+  return true;
+}
+
+function matchShape(
+  value: RillValue,
+  type: TypeStructure,
+  tolerated?: RillValue[]
 ): boolean {
   type = normalizeStructure(type);
   if (typeof value === 'undefined') {
@@ -485,7 +537,7 @@ export function structureMatches(
     if (!Array.isArray(value)) return false;
     const element = type.element;
     if (element === undefined || element.kind === 'any') return true;
-    return value.every((elem) => structureMatches(elem, element));
+    return value.every((elem) => matchStructure(elem, element, tolerated));
   }
 
   if (isStructureKind(type, 'map')) {
@@ -493,8 +545,8 @@ export function structureMatches(
     const { key, value: valueType } = type;
     return value.entries.every(
       ([k, v]) =>
-        (isUnspecified(key) || structureMatches(k, key)) &&
-        (isUnspecified(valueType) || structureMatches(v, valueType))
+        (isUnspecified(key) || matchStructure(k, key, tolerated)) &&
+        (isUnspecified(valueType) || matchStructure(v, valueType, tolerated))
     );
   }
 
@@ -508,7 +560,7 @@ export function structureMatches(
     return compareStructuredFields(
       type,
       type,
-      createMatchesCallbacks(value),
+      createMatchesCallbacks(value, tolerated),
       false
     );
   }
@@ -518,7 +570,7 @@ export function structureMatches(
     return compareStructuredFields(
       type,
       type,
-      createMatchesCallbacks(value),
+      createMatchesCallbacks(value, tolerated),
       false
     );
   }
@@ -528,7 +580,7 @@ export function structureMatches(
     return compareStructuredFields(
       type,
       type,
-      createMatchesCallbacks(value),
+      createMatchesCallbacks(value, tolerated),
       false
     );
   }
@@ -568,7 +620,18 @@ export function structureMatches(
   }
 
   if (isStructureKind(type, 'union')) {
-    return type.members.some((member) => structureMatches(value, member));
+    // A member that matches outright needs no tolerated values, so try every
+    // member strictly first. A failed member's records are discarded.
+    if (type.members.some((member) => structureMatches(value, member))) {
+      return true;
+    }
+    if (tolerated === undefined) return false;
+    return type.members.some((member) => {
+      const mark = tolerated.length;
+      if (matchStructure(value, member, tolerated)) return true;
+      tolerated.length = mark;
+      return false;
+    });
   }
 
   if (type.kind === 'datetime') return isDatetime(value);
@@ -830,7 +893,7 @@ function insertSlot(slots: number[], slot: number): void {
  * lookup keyed by the printed type; only list members that can merge are
  * scanned with `commonType`, so a list of distinct records costs linear time.
  */
-function inferElementType(elements: RillValue[]): TypeStructure {
+function inferElementType(elements: RillValue[], open: boolean): TypeStructure {
   const members: TypeStructure[] = [];
   const slotKeys: string[] = [];
   const keySlots = new Map<string, number[]>();
@@ -844,8 +907,8 @@ function inferElementType(elements: RillValue[]): TypeStructure {
   };
 
   for (const elem of elements) {
-    if (elem === undefined) continue;
-    const elemType = inferStructure(elem);
+    if (elem === undefined || (open && isInvalid(elem))) continue;
+    const elemType = infer(elem, open);
     const key = formatStructure(elemType);
 
     let exact = -1;
@@ -909,11 +972,16 @@ function inferElementType(elements: RillValue[]): TypeStructure {
 
 const inferredStructures = new WeakMap<object, TypeStructure>();
 
-/** Run `build` once per container identity; a build that halts stores nothing. */
+/**
+ * Run `build` once per container identity; a build that halts stores nothing.
+ * An open build reads and stores nothing.
+ */
 function memoizedStructure(
   value: object,
+  open: boolean,
   build: () => TypeStructure
 ): TypeStructure {
+  if (open) return build();
   const cached = inferredStructures.get(value);
   if (cached !== undefined) return cached;
   const built = build();
@@ -937,6 +1005,19 @@ const ITERATOR_STRUCTURE: TypeStructure = Object.freeze({ kind: 'iterator' });
  * identity and frozen; callers must not mutate them.
  */
 export function inferStructure(value: RillValue): TypeStructure {
+  return infer(value, false);
+}
+
+/**
+ * `inferStructure`, except that an invalid value, at any depth, reads as
+ * `any`.
+ */
+export function inferOpenStructure(value: RillValue): TypeStructure {
+  return infer(value, true);
+}
+
+function infer(value: RillValue, open: boolean): TypeStructure {
+  if (open && isInvalid(value)) return ANY_STRUCTURE;
   if (value === null || typeof value === 'string') {
     return STRING_STRUCTURE;
   }
@@ -950,21 +1031,21 @@ export function inferStructure(value: RillValue): TypeStructure {
     return TYPE_STRUCTURE;
   }
   if (Array.isArray(value)) {
-    return memoizedStructure(value, () =>
-      Object.freeze({ kind: 'list', element: inferElementType(value) })
+    return memoizedStructure(value, open, () =>
+      Object.freeze({ kind: 'list', element: inferElementType(value, open) })
     );
   }
   // An empty tuple, ordered, or dict infers the unspecified type, as an
   // empty list does, so its printed type parses back to itself.
   if (isTuple(value)) {
     const tuple = value;
-    return memoizedStructure(tuple, () => {
+    return memoizedStructure(tuple, open, () => {
       if (tuple.entries.length === 0) return Object.freeze({ kind: 'tuple' });
       return Object.freeze({
         kind: 'tuple',
         elements: Object.freeze(
           tuple.entries.map((e): RillFieldDef =>
-            Object.freeze({ type: inferStructure(e) })
+            Object.freeze({ type: infer(e, open) })
           )
         ),
       });
@@ -972,7 +1053,7 @@ export function inferStructure(value: RillValue): TypeStructure {
   }
   if (isOrdered(value)) {
     const ordered = value;
-    return memoizedStructure(ordered, () => {
+    return memoizedStructure(ordered, open, () => {
       if (ordered.entries.length === 0) {
         return Object.freeze({ kind: 'ordered' });
       }
@@ -980,7 +1061,7 @@ export function inferStructure(value: RillValue): TypeStructure {
         kind: 'ordered',
         fields: Object.freeze(
           ordered.entries.map(([k, v]): RillFieldDef =>
-            Object.freeze({ name: k, type: inferStructure(v) })
+            Object.freeze({ name: k, type: infer(v, open) })
           )
         ),
       });
@@ -988,12 +1069,18 @@ export function inferStructure(value: RillValue): TypeStructure {
   }
   if (isMap(value)) {
     const map = value;
-    return memoizedStructure(map, () => {
+    return memoizedStructure(map, open, () => {
       if (map.entries.length === 0) return Object.freeze({ kind: 'map' });
       return Object.freeze({
         kind: 'map',
-        key: inferElementType(map.entries.map(([k]) => k)),
-        value: inferElementType(map.entries.map(([, v]) => v)),
+        key: inferElementType(
+          map.entries.map(([k]) => k),
+          open
+        ),
+        value: inferElementType(
+          map.entries.map(([, v]) => v),
+          open
+        ),
       });
     });
   }
@@ -1041,10 +1128,10 @@ export function inferStructure(value: RillValue): TypeStructure {
   }
   if (isDict(value)) {
     const dict = value;
-    return memoizedStructure(dict, () => {
+    return memoizedStructure(dict, open, () => {
       const fields: Record<string, RillFieldDef> = {};
       for (const [k, v] of Object.entries(dict)) {
-        setDictField(fields, k, Object.freeze({ type: inferStructure(v) }));
+        setDictField(fields, k, Object.freeze({ type: infer(v, open) }));
       }
       if (Object.keys(fields).length === 0)
         return Object.freeze({ kind: 'dict' });

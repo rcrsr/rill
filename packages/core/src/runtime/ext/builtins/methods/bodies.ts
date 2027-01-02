@@ -35,6 +35,7 @@ import {
 } from '../../../core/types/overlap.js';
 import { ERROR_IDS, ERROR_ATOMS } from '../../../../error-registry.js';
 import {
+  RuntimeHaltSignal,
   throwCatchableHostHalt,
   throwFatalHostHalt,
 } from '../../../core/types/halt.js';
@@ -101,7 +102,7 @@ export const mHead: RillMethod = (receiver, _args, ctx, location) => {
   if (Array.isArray(receiver)) {
     const first = receiver[0];
     if (first === undefined) {
-      throwCatchableHostHalt(
+      throwFatalHostHalt(
         { location, sourceId: ctx.sourceId, fn: 'head' },
         'RILL_R002',
         'Cannot get head of empty list'
@@ -114,7 +115,7 @@ export const mHead: RillMethod = (receiver, _args, ctx, location) => {
     // First code point, never a lone surrogate half of an astral character.
     const firstCp = receiver.codePointAt(0);
     if (firstCp === undefined) {
-      throwCatchableHostHalt(
+      throwFatalHostHalt(
         { location, sourceId: ctx.sourceId, fn: 'head' },
         'RILL_R002',
         'Cannot get head of empty string'
@@ -134,7 +135,7 @@ export const mTail: RillMethod = (receiver, _args, ctx, location) => {
   if (Array.isArray(receiver)) {
     const last = receiver.at(-1);
     if (last === undefined) {
-      throwCatchableHostHalt(
+      throwFatalHostHalt(
         { location, sourceId: ctx.sourceId, fn: 'tail' },
         'RILL_R002',
         'Cannot get tail of empty list'
@@ -151,7 +152,7 @@ export const mTail: RillMethod = (receiver, _args, ctx, location) => {
     // Last code point, never a lone surrogate half of an astral character.
     const cp = (isBmpOnly(receiver) ? receiver : Array.from(receiver)).at(-1);
     if (cp === undefined) {
-      throwCatchableHostHalt(
+      throwFatalHostHalt(
         { location, sourceId: ctx.sourceId, fn: 'tail' },
         'RILL_R002',
         'Cannot get tail of empty string'
@@ -177,7 +178,7 @@ export const mFirst: RillMethod = async (receiver, _args, ctx, location) => {
     const loc = location ?? { line: 0, column: 0, offset: 0 };
     const nextRaw = receiver.next;
     if (!isCallable(nextRaw)) {
-      throwCatchableHostHalt(
+      throwFatalHostHalt(
         { location: loc, sourceId: ctx.sourceId, fn: 'first' },
         'RILL_R002',
         'Stream .next must be a function'
@@ -577,7 +578,7 @@ export function orderedCompare(
   const arg = args[0] ?? null;
   const cmp = resolvedCompareValue(receiver, arg);
   if (cmp === undefined) {
-    throwCatchableHostHalt(
+    throwFatalHostHalt(
       { location, sourceId: ctx.sourceId, fn: method },
       ERROR_ATOMS[ERROR_IDS.RILL_R002],
       `Cannot compare ${inferType(receiver)} with ${inferType(arg)} using .${method}`
@@ -661,7 +662,11 @@ function requireElementOverlap(
   const element = carriedListElement(receiver, receiverDeclared);
   if (element === undefined) return;
   requireOverlap(
-    { value: null, declared: element },
+    {
+      value: null,
+      declared: element,
+      elementOf: receiverDeclared === undefined ? receiver : undefined,
+    },
     operand,
     { location, sourceId: ctx.sourceId, fn },
     `.${fn}`
@@ -726,16 +731,27 @@ function requireCandidatesOverlap(
 ): void {
   if (carried?.[1] === undefined) {
     if (!Array.isArray(candidates)) return;
+    // A held halt waits until every candidate is checked, so a fatal mismatch
+    // wins whatever the candidate order.
+    let held: RuntimeHaltSignal | undefined;
     for (const candidate of candidates) {
-      requireElementOverlap(
-        receiver,
-        carried?.[0],
-        { value: candidate },
-        ctx,
-        location,
-        fn
-      );
+      try {
+        requireElementOverlap(
+          receiver,
+          carried?.[0],
+          { value: candidate },
+          ctx,
+          location,
+          fn
+        );
+      } catch (error) {
+        if (!(error instanceof RuntimeHaltSignal && error.catchable)) {
+          throw error;
+        }
+        held ??= error;
+      }
     }
+    if (held !== undefined) throw held;
     return;
   }
   const element = carriedListElement(candidates, carried[1]);
@@ -892,7 +908,7 @@ export const mSimilarity: RillMethod = (receiver, args, ctx, location) => {
   }
   const other = args[0] ?? null;
   if (!isVector(other)) {
-    throwCatchableHostHalt(
+    throwFatalHostHalt(
       {
         location,
         sourceId: ctx.sourceId,
@@ -904,7 +920,7 @@ export const mSimilarity: RillMethod = (receiver, args, ctx, location) => {
     );
   }
   if (receiver.data.length !== other.data.length) {
-    throwCatchableHostHalt(
+    throwFatalHostHalt(
       {
         location,
         sourceId: ctx.sourceId,
@@ -942,14 +958,14 @@ export const mDot: RillMethod = (receiver, args, ctx, location) => {
   }
   const other = args[0] ?? null;
   if (!isVector(other)) {
-    throwCatchableHostHalt(
+    throwFatalHostHalt(
       { location, sourceId: ctx.sourceId, fn: 'dot', preserveHostShape: true },
       'TYPE_MISMATCH',
       `expected vector, got ${inferType(other)}`
     );
   }
   if (receiver.data.length !== other.data.length) {
-    throwCatchableHostHalt(
+    throwFatalHostHalt(
       { location, sourceId: ctx.sourceId, fn: 'dot', preserveHostShape: true },
       'INVALID_INPUT',
       `vector dimension mismatch: ${receiver.data.length} vs ${other.data.length}`
@@ -980,7 +996,7 @@ export const mDistance: RillMethod = (receiver, args, ctx, location) => {
   }
   const other = args[0] ?? null;
   if (!isVector(other)) {
-    throwCatchableHostHalt(
+    throwFatalHostHalt(
       {
         location,
         sourceId: ctx.sourceId,
@@ -992,7 +1008,7 @@ export const mDistance: RillMethod = (receiver, args, ctx, location) => {
     );
   }
   if (receiver.data.length !== other.data.length) {
-    throwCatchableHostHalt(
+    throwFatalHostHalt(
       {
         location,
         sourceId: ctx.sourceId,

@@ -1,21 +1,25 @@
 /**
- * Argument and shape validation halts are catchable: `guard` recovers each
- * one, `.!code` carries the expected atom, and the message text is the one
- * the halt always had.
+ * Argument and shape validation halts escape `guard`: a probe, a comparison,
+ * or the source text could have ruled each one out. The one exception is a
+ * duration pushed past its range, which `guard` recovers. Either way the
+ * halt carries the expected atom and message.
  */
 
 import { anyTypeValue, createVector } from '@rcrsr/rill';
 import type { RillFunctionDefinition } from '@rcrsr/rill';
 import { describe, expect, it } from 'vitest';
 
+import { expectHalt } from '../helpers/halt.js';
 import { run } from '../helpers/runtime.js';
 
-interface RecoverableCase {
+interface HaltCase {
   readonly name: string;
   readonly source: string;
   readonly code: string;
   readonly message: string;
   readonly variables?: Record<string, number[]> | undefined;
+  /** Set only where no probe could have ruled the halt out. */
+  readonly recoverable?: true | undefined;
 }
 
 /** Host-registered vectors for the vector method cases. */
@@ -34,7 +38,7 @@ const VECTOR_FUNCTIONS: Record<string, RillFunctionDefinition> = {
 
 const BIG_LIST: number[] = Array.from({ length: 15000 }, (_, i) => i + 1);
 
-const CASES: readonly RecoverableCase[] = [
+const CASES: readonly HaltCase[] = [
   {
     name: 'seq with a non-fn body',
     source: 'list[1] -> seq(5)',
@@ -317,6 +321,7 @@ const CASES: readonly RecoverableCase[] = [
   },
   {
     name: 'duration.multiply with an out-of-range result',
+    recoverable: true,
     source:
       'fn(x) { $x * $x } => $sq\n10 -> $sq -> $sq -> $sq -> $sq -> $sq -> $sq -> $sq -> $sq => $big\nduration("1d") -> .multiply($big) -> .multiply($big)',
     code: '#INVALID_INPUT',
@@ -385,26 +390,39 @@ const CASES: readonly RecoverableCase[] = [
   },
 ];
 
-describe('argument halts are recoverable with guard', () => {
-  for (const c of CASES) {
-    it(`recovers ${c.name} with the expected atom and message`, async () => {
-      const options = {
-        functions: VECTOR_FUNCTIONS,
-        ...(c.variables ? { variables: c.variables } : {}),
-      };
-      const invalid = await run(`guard { ${c.source} } => $r\n$r.!`, options);
-      const code = await run(
-        `guard { ${c.source} } => $r\n"{$r.!code}"`,
-        options
-      );
-      const message = await run(
-        `guard { ${c.source} } => $r\n"{$r.!message}"`,
-        options
-      );
+function optionsFor(c: HaltCase) {
+  return {
+    functions: VECTOR_FUNCTIONS,
+    ...(c.variables ? { variables: c.variables } : {}),
+  };
+}
 
-      expect(invalid).toBe(true);
-      expect(code).toBe(c.code);
-      expect(message).toBe(c.message);
+/** Anchored pattern matching `message` and nothing else. */
+function exactly(message: string): RegExp {
+  return new RegExp(`^${message.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`);
+}
+
+describe('argument halts escape guard', () => {
+  for (const c of CASES.filter((entry) => !entry.recoverable)) {
+    it(`lets ${c.name} escape with the expected atom and message`, async () => {
+      await expectHalt(() => run(`guard { ${c.source} }`, optionsFor(c)), {
+        code: c.code.slice(1),
+        messagePattern: exactly(c.message),
+      });
+    });
+  }
+});
+
+describe('range halts are recoverable with guard', () => {
+  for (const c of CASES.filter((entry) => entry.recoverable)) {
+    it(`recovers ${c.name} with the expected atom and message`, async () => {
+      const source = `guard { ${c.source} } => $r\nlist[$r.!, "{$r.!code}", "{$r.!message}"]`;
+
+      expect(await run(source, optionsFor(c))).toEqual([
+        true,
+        c.code,
+        c.message,
+      ]);
     });
   }
 });

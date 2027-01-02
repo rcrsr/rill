@@ -229,12 +229,11 @@ describe('Rill Language: error_code type', () => {
     );
 
     rule('error-code.closed-compare').it(
-      'lets guard catch the halt from a misspelled code comparison',
+      'does not let guard catch the halt from a misspelled code comparison',
       async () => {
-        const result = (await run(
-          'guard { "x".!code == #TIMEUOT } => $r\n$r.!code'
-        )) as unknown;
-        expect(result).toEqual(atom('TYPE_MISMATCH'));
+        await expectHalt(() => run('guard { "x".!code == #TIMEUOT }'), {
+          code: 'TYPE_MISMATCH',
+        });
       }
     );
   });

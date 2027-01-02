@@ -2,8 +2,8 @@ import type { SourceLocation } from '../../../../types.js';
 import { ERROR_IDS, ERROR_ATOMS } from '../../../../error-registry.js';
 import {
   throwCatchableHostHalt,
+  throwCatchableTypeHalt,
   throwFatalHostHalt,
-  throwTypeHalt,
 } from '../../../core/types/halt.js';
 import type { RuntimeContext } from '../../../core/types/runtime.js';
 import type {
@@ -184,7 +184,7 @@ function getTimezoneOffset(
   const tz = ctx.timezone;
   if (tz === undefined) return 0;
   if (!Number.isFinite(tz)) {
-    throwTypeHalt(
+    throwCatchableTypeHalt(
       {
         location,
         sourceId: ctx.sourceId,
@@ -232,7 +232,7 @@ export const mDtAdd: RillMethod = (receiver, args, ctx, location) => {
   const dt = datetimeReceiver(receiver, 'add', ctx, location);
   const dur = args[0] ?? null;
   if (!isDuration(dur)) {
-    throwCatchableHostHalt(
+    throwFatalHostHalt(
       { location, sourceId: ctx.sourceId, fn: 'add', preserveHostShape: true },
       'TYPE_MISMATCH',
       'datetime.add() requires a duration argument'
@@ -278,7 +278,7 @@ export const mDtAdd: RillMethod = (receiver, args, ctx, location) => {
   // (±100,000,000 days) of the epoch. Arithmetic can stay finite yet land
   // outside that range, which later formats as Invalid Date / NaN fields.
   if (!Number.isFinite(resultMs) || Math.abs(resultMs) > 8640000000000000) {
-    throwTypeHalt(
+    throwCatchableTypeHalt(
       { location, fn: 'datetime' },
       'INVALID_INPUT',
       'datetime.add() produced an invalid result',
@@ -294,7 +294,7 @@ export const mDtDiff: RillMethod = (receiver, args, ctx, location) => {
   const dt = datetimeReceiver(receiver, 'diff', ctx, location);
   const other = args[0] ?? null;
   if (!isDatetime(other)) {
-    throwCatchableHostHalt(
+    throwFatalHostHalt(
       { location, sourceId: ctx.sourceId, fn: 'diff', preserveHostShape: true },
       'TYPE_MISMATCH',
       'datetime.diff() requires a datetime argument'
@@ -368,7 +368,7 @@ export const mDurMs: RillMethod = (receiver, _args, ctx, location) =>
 export const mDurTotalMs: RillMethod = (receiver, _args, ctx, location) => {
   const dur = durationReceiver(receiver, 'total_ms', ctx, location);
   if (dur.months > 0) {
-    throwCatchableHostHalt(
+    throwFatalHostHalt(
       {
         location,
         sourceId: ctx.sourceId,
@@ -401,7 +401,7 @@ export const mDurAdd: RillMethod = (receiver, args, ctx, location) => {
   const dur = durationReceiver(receiver, 'add', ctx, location);
   const other = args[0] ?? null;
   if (!isDuration(other)) {
-    throwCatchableHostHalt(
+    throwFatalHostHalt(
       { location, sourceId: ctx.sourceId, fn: 'add', preserveHostShape: true },
       'TYPE_MISMATCH',
       'duration.add() requires a duration argument'
@@ -428,7 +428,7 @@ export const mDurSubtract: RillMethod = (receiver, args, ctx, location) => {
   const dur = durationReceiver(receiver, 'subtract', ctx, location);
   const other = args[0] ?? null;
   if (!isDuration(other)) {
-    throwCatchableHostHalt(
+    throwFatalHostHalt(
       {
         location,
         sourceId: ctx.sourceId,
@@ -443,7 +443,7 @@ export const mDurSubtract: RillMethod = (receiver, args, ctx, location) => {
   const resultMonths = dur.months - otherDur.months;
   const resultMs = dur.ms - otherDur.ms;
   if (resultMonths < 0 || resultMs < 0) {
-    throwCatchableHostHalt(
+    throwFatalHostHalt(
       {
         location,
         sourceId: ctx.sourceId,
@@ -466,7 +466,7 @@ export const mDurMultiply: RillMethod = (receiver, args, ctx, location) => {
   const dur = durationReceiver(receiver, 'multiply', ctx, location);
   const n = args[0] ?? null;
   if (typeof n !== 'number') {
-    throwCatchableHostHalt(
+    throwFatalHostHalt(
       {
         location,
         sourceId: ctx.sourceId,
@@ -478,7 +478,7 @@ export const mDurMultiply: RillMethod = (receiver, args, ctx, location) => {
     );
   }
   if (n < 0) {
-    throwCatchableHostHalt(
+    throwFatalHostHalt(
       {
         location,
         sourceId: ctx.sourceId,
@@ -504,7 +504,7 @@ export const mDurMultiply: RillMethod = (receiver, args, ctx, location) => {
     );
   }
   if (!Number.isInteger(months)) {
-    throwCatchableHostHalt(
+    throwFatalHostHalt(
       {
         location,
         sourceId: ctx.sourceId,

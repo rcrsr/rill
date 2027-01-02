@@ -1176,9 +1176,9 @@ describe('ref-llms-full: Typed Literals', () => {
   });
 
   it('declared type mismatch halts #TYPE_MISMATCH', async () => {
-    expect(
-      await run('guard { list(number)["a"] } => $r\n$r.!code == #TYPE_MISMATCH')
-    ).toBe(true);
+    await expectHalt(() => run('guard { list(number)["a"] }'), {
+      code: 'TYPE_MISMATCH',
+    });
   });
 
   it('list [1, 2] equals list[1, 2]', async () => {

@@ -59,8 +59,8 @@ accepts.
 
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
-| A `$` variable in a type position holds a non-type | `#TYPE_MISMATCH` | Yes |
-| A `$` variable in a type position is undefined | RILL-R005 | Yes |
+| A `$` variable in a type position holds a non-type | `#TYPE_MISMATCH` | No |
+| A `$` variable in a type position is undefined | RILL-R005 | No |
 
 ## Examples
 

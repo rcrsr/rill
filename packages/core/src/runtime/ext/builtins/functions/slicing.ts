@@ -1,8 +1,9 @@
 import type { RillFunction } from '../../../core/callable.js';
 import { internalCallable } from '../../../core/callable.js';
 import {
+  accessHaltGate,
   rejectBreakAsHalt,
-  throwCatchableHostHalt,
+  throwFatalHostHalt,
   type TypeHaltSite,
 } from '../../../core/types/halt.js';
 import type { RillValue } from '../../../core/types/structures.js';
@@ -48,8 +49,8 @@ export const SLICING_FUNCTIONS: Record<string, RillFunction> = {
    * Slice at most n elements from the front of a list, iterator, or stream.
    * Negative or non-integer n halts with #INVALID_INPUT.
    * Iterator/stream inputs are walked lazily with cap n; a walk past the step
-   * limit halts with a catchable #RILL_R010. List and materialized inputs halt
-   * with a catchable #RILL_R010 when min(n, length) exceeds DEFAULT_MAX_ITERATIONS.
+   * limit halts with #RILL_R010. List and materialized inputs halt
+   * with #RILL_R010 when min(n, length) exceeds DEFAULT_MAX_ITERATIONS.
    * n === 0 validates the input type like any other n, disposes a stream
    * input without pulling from it, and returns [].
    */
@@ -80,7 +81,7 @@ export const SLICING_FUNCTIONS: Record<string, RillFunction> = {
       };
 
       if (typeof nRaw !== 'number') {
-        throwCatchableHostHalt(
+        throwFatalHostHalt(
           site,
           'INVALID_INPUT',
           `take: n must be an integer, got ${inferType(nRaw)}`
@@ -90,7 +91,7 @@ export const SLICING_FUNCTIONS: Record<string, RillFunction> = {
 
       const assertWithinLimit = (length: number): void => {
         if (Math.min(n, length) > DEFAULT_MAX_ITERATIONS) {
-          throwCatchableHostHalt(
+          throwFatalHostHalt(
             site,
             ERROR_ATOMS[ERROR_IDS.RILL_R010],
             `take: element count exceeded ${DEFAULT_MAX_ITERATIONS} limit`
@@ -181,7 +182,7 @@ export const SLICING_FUNCTIONS: Record<string, RillFunction> = {
       };
 
       if (typeof nRaw !== 'number') {
-        throwCatchableHostHalt(
+        throwFatalHostHalt(
           site,
           'INVALID_INPUT',
           `skip: n must be an integer, got ${inferType(nRaw)}`
@@ -295,7 +296,7 @@ export const SLICING_FUNCTIONS: Record<string, RillFunction> = {
    *   { idle_flush: duration }  — flush accumulated buffer early when
    *                               no chunk arrives within the given duration.
    *                               Must be a duration value; non-duration
-   *                               raises a catchable TYPE_MISMATCH halt.
+   *                               halts with #TYPE_MISMATCH.
    *                               Note: idle_flush is validated here but acts as
    *                               a scheduling hint. With synchronous iteration
    *                               via getIterableElements all elements are
@@ -340,7 +341,7 @@ export const SLICING_FUNCTIONS: Record<string, RillFunction> = {
       };
 
       if (typeof nRaw !== 'number' || !Number.isInteger(nRaw)) {
-        throwCatchableHostHalt(
+        throwFatalHostHalt(
           site,
           'INVALID_INPUT',
           `batch: n must be an integer, got ${inferType(nRaw)}`
@@ -348,7 +349,7 @@ export const SLICING_FUNCTIONS: Record<string, RillFunction> = {
       }
       const n = nRaw;
       if (n <= 0) {
-        throwCatchableHostHalt(
+        throwFatalHostHalt(
           site,
           'INVALID_INPUT',
           `batch: n must be > 0, got ${n}`
@@ -359,7 +360,7 @@ export const SLICING_FUNCTIONS: Record<string, RillFunction> = {
       let dropPartial = false;
       if (options !== null && options !== undefined) {
         if (!isDict(options)) {
-          throwCatchableHostHalt(
+          throwFatalHostHalt(
             site,
             'TYPE_MISMATCH',
             `batch: options must be a dict, got ${inferType(options)}`
@@ -370,7 +371,8 @@ export const SLICING_FUNCTIONS: Record<string, RillFunction> = {
         const dp = optDict['drop_partial'];
         if (dp !== undefined && dp !== null) {
           if (typeof dp !== 'boolean') {
-            throwCatchableHostHalt(
+            accessHaltGate(dp, site);
+            throwFatalHostHalt(
               site,
               'TYPE_MISMATCH',
               `batch: drop_partial must be a boolean, got ${inferType(dp)}`
@@ -383,7 +385,8 @@ export const SLICING_FUNCTIONS: Record<string, RillFunction> = {
         const idleFlushRaw = optDict['idle_flush'];
         if (idleFlushRaw !== undefined && idleFlushRaw !== null) {
           if (!isDuration(idleFlushRaw)) {
-            throwCatchableHostHalt(
+            accessHaltGate(idleFlushRaw, site);
+            throwFatalHostHalt(
               site,
               'TYPE_MISMATCH',
               `batch: idle_flush must be a duration, got ${inferType(idleFlushRaw)}`
@@ -398,7 +401,7 @@ export const SLICING_FUNCTIONS: Record<string, RillFunction> = {
 
         for (const key of Object.keys(optDict)) {
           if (key !== 'drop_partial' && key !== 'idle_flush') {
-            throwCatchableHostHalt(
+            throwFatalHostHalt(
               site,
               'INVALID_INPUT',
               `batch: unknown option '${key}'; recognized options are 'drop_partial' and 'idle_flush'`
@@ -425,9 +428,9 @@ export const SLICING_FUNCTIONS: Record<string, RillFunction> = {
       const result: RillValue[] = [];
       for (const chunk of effectiveChunks) {
         if (result.length >= DEFAULT_MAX_ITERATIONS) {
-          throwCatchableHostHalt(
+          throwFatalHostHalt(
             site,
-            'RILL_R010',
+            ERROR_ATOMS[ERROR_IDS.RILL_R010],
             `batch: chunk count exceeded ${DEFAULT_MAX_ITERATIONS} limit`
           );
         }
@@ -479,7 +482,7 @@ export const SLICING_FUNCTIONS: Record<string, RillFunction> = {
       };
 
       if (typeof nRaw !== 'number' || !Number.isInteger(nRaw)) {
-        throwCatchableHostHalt(
+        throwFatalHostHalt(
           site,
           'INVALID_INPUT',
           `window: n must be an integer, got ${inferType(nRaw)}`
@@ -487,7 +490,7 @@ export const SLICING_FUNCTIONS: Record<string, RillFunction> = {
       }
       const n = nRaw;
       if (n <= 0) {
-        throwCatchableHostHalt(
+        throwFatalHostHalt(
           site,
           'INVALID_INPUT',
           `window: n must be > 0, got ${n}`
@@ -500,7 +503,8 @@ export const SLICING_FUNCTIONS: Record<string, RillFunction> = {
         step = n;
       } else {
         if (typeof stepRaw !== 'number' || !Number.isInteger(stepRaw)) {
-          throwCatchableHostHalt(
+          accessHaltGate(stepRaw, site);
+          throwFatalHostHalt(
             site,
             'INVALID_INPUT',
             `window: step must be an integer, got ${inferType(stepRaw)}`
@@ -508,7 +512,7 @@ export const SLICING_FUNCTIONS: Record<string, RillFunction> = {
         }
         step = stepRaw;
         if (step <= 0) {
-          throwCatchableHostHalt(
+          throwFatalHostHalt(
             site,
             'INVALID_INPUT',
             `window: step must be > 0, got ${step}`
@@ -526,9 +530,9 @@ export const SLICING_FUNCTIONS: Record<string, RillFunction> = {
 
       while (start < elements.length) {
         if (windows.length >= DEFAULT_MAX_ITERATIONS) {
-          throwCatchableHostHalt(
+          throwFatalHostHalt(
             site,
-            'RILL_R010',
+            ERROR_ATOMS[ERROR_IDS.RILL_R010],
             `window: window count exceeded ${DEFAULT_MAX_ITERATIONS} limit`
           );
         }
@@ -603,7 +607,7 @@ export const SLICING_FUNCTIONS: Record<string, RillFunction> = {
               location
             );
             if (typeof testResult !== 'boolean') {
-              throwCatchableHostHalt(
+              throwFatalHostHalt(
                 site,
                 'TYPE_MISMATCH',
                 `start_when: predicate must return bool, got ${inferType(testResult)}`
@@ -614,9 +618,9 @@ export const SLICING_FUNCTIONS: Record<string, RillFunction> = {
           }
           yieldCount++;
           if (yieldCount > DEFAULT_MAX_ITERATIONS) {
-            throwCatchableHostHalt(
+            throwFatalHostHalt(
               site,
-              'RILL_R010',
+              ERROR_ATOMS[ERROR_IDS.RILL_R010],
               `start_when: yield count exceeded ${DEFAULT_MAX_ITERATIONS} limit`
             );
           }
@@ -683,9 +687,9 @@ export const SLICING_FUNCTIONS: Record<string, RillFunction> = {
       try {
         for (const element of elements) {
           if (result.length >= DEFAULT_MAX_ITERATIONS) {
-            throwCatchableHostHalt(
+            throwFatalHostHalt(
               site,
-              'RILL_R010',
+              ERROR_ATOMS[ERROR_IDS.RILL_R010],
               `stop_when: yield count exceeded ${DEFAULT_MAX_ITERATIONS} limit`
             );
           }
@@ -697,7 +701,7 @@ export const SLICING_FUNCTIONS: Record<string, RillFunction> = {
             location
           );
           if (typeof testResult !== 'boolean') {
-            throwCatchableHostHalt(
+            throwFatalHostHalt(
               site,
               'TYPE_MISMATCH',
               `stop_when: predicate must return bool, got ${inferType(testResult)}`

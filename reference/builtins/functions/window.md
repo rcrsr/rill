@@ -49,8 +49,8 @@ fractional `n` or `step` in `slicing.integer`, and the result size in `slicing-l
 
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
-| `n` is below 1 | `#INVALID_INPUT` | Yes |
-| `step` is a number below 1 | `#INVALID_INPUT` | Yes |
+| `n` is below 1 | `#INVALID_INPUT` | No |
+| `step` is a number below 1 | `#INVALID_INPUT` | No |
 
 ## Examples
 
@@ -66,4 +66,4 @@ list[1, 2] -> window(2, 0)
 
 ## Notes
 
-On 0.23.0 a `step` that is not a number halts `#INVALID_INPUT`, catchable.
+On 0.23.0 a `step` that is not a number halts `#INVALID_INPUT`.

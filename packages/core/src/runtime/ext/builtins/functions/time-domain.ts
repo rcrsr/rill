@@ -1,5 +1,8 @@
 import type { RillFunction } from '../../../core/callable.js';
-import { throwCatchableHostHalt } from '../../../core/types/halt.js';
+import {
+  accessHaltGate,
+  throwFatalHostHalt,
+} from '../../../core/types/halt.js';
 import type { RillValue } from '../../../core/types/structures.js';
 import { inferType } from '../../../core/types/registrations.js';
 import {
@@ -55,7 +58,8 @@ export const TIME_DOMAIN_FUNCTIONS: Record<string, RillFunction> = {
 
       // reject anything that is not a stream or iterator
       if (!isStream(input) && !isIterator(input)) {
-        throwCatchableHostHalt(
+        accessHaltGate(input, site);
+        throwFatalHostHalt(
           site,
           'INVALID_INPUT',
           `debounce: requires a stream or iterator input, got ${inferType(input)}`
@@ -64,7 +68,7 @@ export const TIME_DOMAIN_FUNCTIONS: Record<string, RillFunction> = {
 
       // duration arg must be a duration value
       if (!isDuration(durArg)) {
-        throwCatchableHostHalt(
+        throwFatalHostHalt(
           site,
           'TYPE_MISMATCH',
           `debounce: duration argument must be a duration, got ${inferType(durArg)}`
@@ -141,7 +145,8 @@ export const TIME_DOMAIN_FUNCTIONS: Record<string, RillFunction> = {
 
       // reject anything that is not a stream or iterator
       if (!isStream(input) && !isIterator(input)) {
-        throwCatchableHostHalt(
+        accessHaltGate(input, site);
+        throwFatalHostHalt(
           site,
           'INVALID_INPUT',
           `throttle: requires a stream or iterator input, got ${inferType(input)}`
@@ -150,7 +155,7 @@ export const TIME_DOMAIN_FUNCTIONS: Record<string, RillFunction> = {
 
       // duration arg must be a duration value
       if (!isDuration(durArg)) {
-        throwCatchableHostHalt(
+        throwFatalHostHalt(
           site,
           'TYPE_MISMATCH',
           `throttle: duration argument must be a duration, got ${inferType(durArg)}`
@@ -224,7 +229,8 @@ export const TIME_DOMAIN_FUNCTIONS: Record<string, RillFunction> = {
 
       // reject anything that is not a stream or iterator
       if (!isStream(input) && !isIterator(input)) {
-        throwCatchableHostHalt(
+        accessHaltGate(input, site);
+        throwFatalHostHalt(
           site,
           'INVALID_INPUT',
           `sample: requires a stream or iterator input, got ${inferType(input)}`
@@ -233,7 +239,7 @@ export const TIME_DOMAIN_FUNCTIONS: Record<string, RillFunction> = {
 
       // duration arg must be a duration value
       if (!isDuration(durArg)) {
-        throwCatchableHostHalt(
+        throwFatalHostHalt(
           site,
           'TYPE_MISMATCH',
           `sample: duration argument must be a duration, got ${inferType(durArg)}`

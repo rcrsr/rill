@@ -39,7 +39,7 @@ import type {
 } from './types/structures.js';
 
 import { formatStructure, inferStructure } from './types/operations.js';
-import { throwTypeHalt } from './types/halt.js';
+import { throwCatchableTypeHalt } from './types/halt.js';
 
 /**
  * Check if a value is of the expected type.
@@ -173,7 +173,7 @@ function toNativeValue(value: RillValue): NativeValue {
 
   // Plain dict. Every other shape was handled above.
   if (!isDict(value)) {
-    return throwTypeHalt(
+    return throwCatchableTypeHalt(
       { fn: 'toNativeValue' },
       'INVALID_INPUT',
       `Cannot convert ${formatStructure(inferStructure(value))} to a native value`,

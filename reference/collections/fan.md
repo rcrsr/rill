@@ -56,10 +56,10 @@ An options key other than `concurrency` MUST halt with `#INVALID_INPUT`.
 
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
-| The options argument is not a dict | `#TYPE_MISMATCH` | Yes |
-| `concurrency` is not a number | `#TYPE_MISMATCH` | Yes |
-| `concurrency` is not a positive integer | `#INVALID_INPUT` | Yes |
-| An unknown option | `#INVALID_INPUT` | Yes |
+| The options argument is not a dict | `#TYPE_MISMATCH` | No |
+| `concurrency` is not a number | `#TYPE_MISMATCH` | No |
+| `concurrency` is not a positive integer | `#INVALID_INPUT` | No |
+| An unknown option | `#INVALID_INPUT` | No |
 
 ## Examples
 

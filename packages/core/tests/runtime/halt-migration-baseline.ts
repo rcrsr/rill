@@ -8,9 +8,11 @@
  * test replays each trigger through the public `@rcrsr/rill` API and
  * compares the result against the entry.
  *
- * Only `migrated` may change in later edits. It flips to `true` for an
- * entry once its site has been migrated. An entry is removed, never edited,
- * when a later change alters its contract on purpose.
+ * Only `migrated` and `guardRecovers` may change in later edits. `migrated`
+ * flips to `true` for an entry once its site has been migrated.
+ * `guardRecovers` changes when the site's catchability is changed on
+ * purpose. An entry is removed, never edited, when a later change alters
+ * anything else in its contract.
  *
  * Triggers are data, not code: script source strings with serializable
  * option descriptors, plus direct-call descriptors the replaying test
@@ -1493,7 +1495,7 @@ export const HALT_MIGRATION_BASELINE: readonly BaselineEntry[] = [
       source: 'string',
       target: 'bool',
     },
-    guardRecovers: true,
+    guardRecovers: false,
     logText: null,
     migrated: false,
   },
@@ -1531,7 +1533,7 @@ export const HALT_MIGRATION_BASELINE: readonly BaselineEntry[] = [
       source: 'number',
       target: 'bool',
     },
-    guardRecovers: true,
+    guardRecovers: false,
     logText: null,
     migrated: false,
   },

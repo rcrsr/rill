@@ -63,8 +63,10 @@ async function runAndDispose(
 
 describe('pass(async: true) body halt surfaces at dispose()', () => {
   it('surfaces a catchable halt (no ignore_halts: true) via onLog', async () => {
-    // 1 / 0 is a catchable runtime halt. Fire-and-forget, nobody awaits it.
-    const logs = await runAndDispose('"x" -> pass(async: true) { 1 / 0 }');
+    // A failed conversion is a catchable halt. Fire-and-forget, nobody awaits it.
+    const logs = await runAndDispose(
+      '"x" -> pass(async: true) { "a" -> number }'
+    );
     expect(logs.messages.length).toBeGreaterThan(0);
     expect(
       logs.messages.some((m) => m.includes('pass(async) body halted'))
@@ -74,7 +76,7 @@ describe('pass(async: true) body halt surfaces at dispose()', () => {
   it('SUPPRESSES a catchable halt when ignore_halts: true is set', async () => {
     // The documented compose case: async + suppress. The halt must NOT surface.
     const logs = await runAndDispose(
-      '"data" -> pass(async: true, ignore_halts: true) { 1 / 0 }'
+      '"data" -> pass(async: true, ignore_halts: true) { "a" -> number }'
     );
     expect(logs.messages).toEqual([]);
   });
@@ -97,7 +99,7 @@ describe('pass(async: true) body halt surfaces at dispose()', () => {
 
   it('prefers the structured onLogEvent channel when installed', async () => {
     const logs = await runAndDispose(
-      '"x" -> pass(async: true) { 1 / 0 }',
+      '"x" -> pass(async: true) { "a" -> number }',
       /* withEvent */ true
     );
     // Structured path wins: onLogEvent receives the event, onLog is not used.

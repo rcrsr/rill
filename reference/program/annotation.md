@@ -111,8 +111,8 @@ annotations are read from the type (`introspection.annotations`), and a tuple ty
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
 | A reserved, numeric, or string key, a `list` element annotation, or no target | RILL-P001 | No |
-| A spread value that is not a dict (`annotation.spread-dict`) | RILL-R002 | Yes |
-| A spread holds a reserved key (`annotation.reserved-spread`) | `#INVALID_INPUT` | Yes |
+| A spread value that is not a dict (`annotation.spread-dict`) | RILL-R002 | No |
+| A spread holds a reserved key (`annotation.reserved-spread`) | `#INVALID_INPUT` | No |
 | `^(limit: N)` before a function argument | RILL-R081 | No |
 
 ## Examples

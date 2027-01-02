@@ -32,7 +32,11 @@
 
 import type { SourceLocation } from '../../../../types.js';
 import { hasStatusSidecar, isInvalid } from '../../types/status.js';
-import { RuntimeHaltSignal, throwAccessHalt } from '../../types/halt.js';
+import {
+  accessHaltGate,
+  RuntimeHaltSignal,
+  throwAccessHalt,
+} from '../../types/halt.js';
 import type { RillValue } from '../../types/structures.js';
 
 // ============================================================
@@ -52,17 +56,10 @@ export { RuntimeHaltSignal };
 // ============================================================
 
 /**
- * Describes the access site for trace-frame population.
- *
- * `fn` is free-form: operator symbol (`"->"`, `"."`, `"[]"`, `"..."`,
- * `"+"`), host fn name, or method name. Empty string when not
- * applicable; matches the TraceFrame.fn contract.
+ * `accessHaltGate` is defined in `types/halt.ts` so the type-layer helpers
+ * can gate too; evaluator handlers import it from here.
  */
-interface AccessSite {
-  readonly location?: SourceLocation | undefined;
-  readonly sourceId?: string | undefined;
-  readonly fn: string;
-}
+export { accessHaltGate };
 
 /**
  * Formats a source location into `file:line:col` form, matching the
@@ -85,44 +82,20 @@ export function formatAccessSite(
 }
 
 /**
- * Access-halt gate. Routes every access on a potentially-invalid
- * RillValue through a single chokepoint.
- *
- * Contract:
- * - Valid input (`isInvalid(value) === false`): returns `value`
- *   unchanged, zero allocations.
- * - Invalid input: appends an `access`-kind TraceFrame and throws a
- *   catchable `RuntimeHaltSignal` carrying the extended invalid value.
- *
- * Callers supply the access site (location, sourceId, fn) so the frame
- * reports the precise operator / host fn that triggered the halt.
- */
-export function accessHaltGate(value: RillValue, site: AccessSite): RillValue {
-  if (!isInvalid(value)) {
-    return value;
-  }
-  return throwAccessHalt(
-    value,
-    formatAccessSite(site.location, site.sourceId),
-    site.fn
-  );
-}
-
-/**
  * Hot-path variant of {@link accessHaltGate}.
  *
  * The valid-path body is inlined: a single property read against the
  * Symbol-keyed sidecar. When no sidecar is present (the overwhelming
  * majority of runtime values in the hot-path benchmarks), the value is
  * returned immediately with zero allocations. Only the slow path
- * constructs the `AccessSite` record and invokes `formatAccessSite`.
+ * invokes `locFn` and `formatAccessSite`.
  *
- * Callers that cannot defer site construction (e.g. sites needing the
- * AccessSite regardless of validity) should use {@link accessHaltGate}.
+ * Callers that cannot defer site construction should use
+ * {@link accessHaltGate}.
  *
  * @param value - Value to gate.
  * @param fn - Operator symbol / host fn name / `"arg"` / `"..."` — see
- *             {@link AccessSite} for the contract.
+ *             the `TraceFrame.fn` contract.
  * @param locFn - Lazy producer of the source location (deferred to the
  *                slow path; not invoked on valid values).
  */
@@ -159,9 +132,9 @@ export function accessHaltGateFast(
  * This helper re-checks validity via `isInvalid` (guard/retry recovery
  * may have reset the code to `#ok`) before allocating the trace frame.
  *
- * The helper reads `node.span.start` itself and constructs the
- * `AccessSite` inline; no additional closures are allocated in the slow
- * branch versus the canonical gate.
+ * The helper reads `node.span.start` itself and formats the site inline;
+ * no additional closures are allocated in the slow branch versus the
+ * canonical gate.
  */
 export function haltSlowPath(
   value: RillValue,

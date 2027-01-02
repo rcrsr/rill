@@ -363,7 +363,7 @@ describe('Rill Language: Collection Operators — new callable syntax', () => {
 
   describe('Error Cases', () => {
     rule('iteration.callable').it(
-      'AC-18/EC-1 (seq): non-callable body halts with catchable #TYPE_MISMATCH',
+      'AC-18/EC-1 (seq): non-callable body halts with #TYPE_MISMATCH',
       async () => {
         await expectHalt(() => run('list[1] -> seq(42)'), {
           code: 'TYPE_MISMATCH',
@@ -373,7 +373,7 @@ describe('Rill Language: Collection Operators — new callable syntax', () => {
     );
 
     rule('iteration.callable').it(
-      'EC-1 (fold): non-callable body halts with catchable #TYPE_MISMATCH',
+      'EC-1 (fold): non-callable body halts with #TYPE_MISMATCH',
       async () => {
         await expectHalt(() => run('list[1] -> fold(0, 42)'), {
           code: 'TYPE_MISMATCH',
@@ -383,7 +383,7 @@ describe('Rill Language: Collection Operators — new callable syntax', () => {
     );
 
     rule('iteration.callable').it(
-      'EC-1 (filter): non-callable body halts with catchable #TYPE_MISMATCH',
+      'EC-1 (filter): non-callable body halts with #TYPE_MISMATCH',
       async () => {
         await expectHalt(() => run('list[1] -> filter(42)'), {
           code: 'TYPE_MISMATCH',
@@ -419,7 +419,7 @@ describe('Rill Language: Collection Operators — new callable syntax', () => {
     });
 
     rule('fan.options-positive').it(
-      'AC-22/EC-10 (fan): negative concurrency halts with catchable #INVALID_INPUT',
+      'AC-22/EC-10 (fan): negative concurrency halts with #INVALID_INPUT',
       async () => {
         await expectHalt(
           () => run('list[1, 2, 3] -> fan({ $ * 2 }, [concurrency: -1])'),
@@ -429,7 +429,7 @@ describe('Rill Language: Collection Operators — new callable syntax', () => {
     );
 
     rule('filter.options').it(
-      'AC-23/EC-9 (filter): non-number concurrency halts with catchable #TYPE_MISMATCH',
+      'AC-23/EC-9 (filter): non-number concurrency halts with #TYPE_MISMATCH',
       async () => {
         await expectHalt(
           () => run('list[1, 2] -> filter({ $ > 0 }, [concurrency: "8"])'),
@@ -476,7 +476,7 @@ describe('Rill Language: Collection Operators — new callable syntax', () => {
     });
 
     rule('filter.options').it(
-      'EC-8 (filter): options not a dict halts with catchable #TYPE_MISMATCH',
+      'EC-8 (filter): options not a dict halts with #TYPE_MISMATCH',
       async () => {
         await expectHalt(() => run('list[1] -> filter({ $ > 0 }, 42)'), {
           code: 'TYPE_MISMATCH',
@@ -485,7 +485,7 @@ describe('Rill Language: Collection Operators — new callable syntax', () => {
     );
 
     rule('filter.options').it(
-      'EC-10 (filter): negative concurrency halts with catchable #INVALID_INPUT',
+      'EC-10 (filter): negative concurrency halts with #INVALID_INPUT',
       async () => {
         await expectHalt(
           () => run('list[1, 2] -> filter({ $ > 0 }, [concurrency: -1])'),
@@ -948,8 +948,8 @@ describe('Rill Language: Collection Operators — new callable syntax', () => {
 
     it('AC-PASSBODY-3: pass { body } (no options) does NOT suppress catchable halts', async () => {
       // No on_error: #IGNORE → catchable halt in body should propagate
-      await expectHalt(() => run('5 -> pass { "not_a_number":number }'), {
-        code: 'TYPE_MISMATCH',
+      await expectHalt(() => run('5 -> pass { "a" -> number }'), {
+        code: 'RILL_R038',
       });
     });
 
@@ -974,11 +974,11 @@ describe('Rill Language: Collection Operators — new callable syntax', () => {
     );
 
     it('AC-ERR-10: pass(ignore_halts: true) suppresses catchable halt; pipe value preserved', async () => {
-      // A type assertion failure (e.g. :number on a string) produces a
+      // A conversion failure (unparsable text to number) produces a
       // catchable RuntimeHaltSignal. With on_error: #IGNORE the halt is
       // swallowed and the pipe value before the block (5) is returned.
       const result = await run(
-        '5 -> pass(ignore_halts: true) { "not_a_number":number }'
+        '5 -> pass(ignore_halts: true) { "a" -> number }'
       );
       expect(result).toBe(5);
     });
@@ -1006,7 +1006,7 @@ describe('Rill Language: Collection Operators — new callable syntax', () => {
     );
 
     rule('slicing-limit.output').it(
-      'AC-BND-5: take(n) over MAX_ITER elements halts with a catchable RILL_R010',
+      'AC-BND-5: take(n) over MAX_ITER elements halts with RILL_R010',
       async () => {
         // Host-inject a list of 15000 items to bypass getIterableElements limits.
         const bigList: number[] = Array.from(

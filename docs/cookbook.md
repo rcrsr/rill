@@ -743,13 +743,13 @@ $out.! ? "FALLBACK" ! $out
 # Result: "HELLO"
 ```
 
-When `guard` catches a halt, `.!` returns `true` and the right branch supplies the fallback. When the body succeeds, `.!` returns `false` and `$out` passes through.
+When `guard` catches a halt, `.!` returns `true` and the `"FALLBACK"` branch supplies the value; when the body succeeds, `.!` returns `false` and `$out` passes through. `guard` does not catch script mistakes such as a type error; check those before the operation runs.
 
-For invalid inputs, use `??` to replace a vacant or invalid result:
+To replace a caught halt or a vacant result in one step, use `??`:
 
 ```rill
-guard { "hello" -> .upper } ?? "fallback"
-# Result: "HELLO"
+guard { json(tuple[1]) } ?? "fallback"
+# Result: "fallback"
 ```
 
 ### Retry and Coerce

@@ -4,7 +4,7 @@
 
 ## Overview
 
-rill provides singular control flow with no exceptions and no try/catch. Errors halt execution. `guard` captures halts as invalid values for explicit recovery. `retry` retries a body when it returns an invalid result.
+rill provides singular control flow with no exceptions and no try/catch. Errors halt execution. `guard` captures catchable halts as invalid values for explicit recovery. `retry` re-runs a body that raises a catchable halt.
 
 | Syntax | Description |
 |--------|-------------|
@@ -17,8 +17,8 @@ rill provides singular control flow with no exceptions and no try/catch. Errors 
 | `return` / `$val -> return` | Exit block |
 | `assert cond` / `assert cond "msg"` | Validate condition, halt on failure |
 | `error "msg"` / `$val -> error` | Halt execution with error message |
-| `guard { body }` | Run body; replace halt with invalid value |
-| `retry(attempts: N) { body }` | Retry body up to N times on caught halt |
+| `guard { body }` | Run body; replace a catchable halt with an invalid value |
+| `retry(attempts: N) { body }` | Retry body up to N times on a catchable halt |
 | `timeout(total: d, idle: d) { body }` | Bound body by a wall-time limit, an inactivity limit, or both; expiry → `#RILL_R082` (total) or `#RILL_R083` (idle) |
 
 ---
@@ -762,17 +762,19 @@ range(1, 4) -> seq({ $ * 10 }) -> pass { log($) }
 ```
 
 ```rill
-10 -> pass(ignore_halts: true) { 1 / 0 }
+10 -> pass(ignore_halts: true) { json(tuple[1]) }
 # Result: 10 (body halt suppressed)
 ```
 
-`pass` accepts the bool options `ignore_halts` and `async`. An unknown option or a non-bool value halts `#TYPE_MISMATCH`, and a spread that repeats a written option halts `#INVALID_INPUT`. The old form `pass<on_error: #IGNORE>` is a parse error (`RILL-P025`). Non-catchable halts (for example `error` and `assert`) and `ControlSignal` (`break`, `return`) always propagate out of either body form. See [Collection Slicing](topic-collection-slicing.md#pass-body-forms) for the full reference.
+`pass` accepts the bool options `ignore_halts` and `async`. An unknown option or a non-bool value halts `#TYPE_MISMATCH`, and a spread that repeats a written option halts `#INVALID_INPUT`. The old form `pass<on_error: #IGNORE>` is a parse error (`RILL-P025`). Non-catchable halts (for example a type error, `error`, and `assert`) and `ControlSignal` (`break`, `return`) always propagate out of either body form. See [Collection Slicing](topic-collection-slicing.md#pass-body-forms) for the full reference.
 
 ---
 
 ## Operational Recovery with `guard`
 
-`guard { body }` executes its body. When the body raises a catchable halt (a runtime error such as division by zero, or a failing extension call), `guard` replaces the halt with an invalid value instead of stopping execution. Halts from non-catchable sources (for example `error`, `assert`, and a halt inside a module loaded by `use<>`) are never caught and stop the script. The invalid value carries a `:atom` value identifying the failure.
+`guard { body }` executes its body. When the body raises a catchable halt (one no check could have ruled out, such as a failing extension call), `guard` replaces the halt with an invalid value instead of stopping execution. The invalid value carries a `:atom` value identifying the failure.
+
+Mistakes in the script (such as a type error or division by zero), `error`, `assert`, limit halts, and a halt inside a module loaded by `use<>` are never caught and stop the script. See [What Guard Catches](topic-error-handling.md#what-guard-catches).
 
 ```text
 use<ext:app> => $app
@@ -812,22 +814,20 @@ use<ext:app> => $app
 retry(attempts: 3) { $app.fetch("https://api.example.com/data") } => $result
 ```
 
-`retry` is strictly bounded; N must be a written positive integer literal. A variable, a computed value, or any spread in `retry(...)` is a parse error (`RILL-P004`), and omitting `attempts` halts `#TYPE_MISMATCH`. `retry` catches the same catchable halts as `guard`; non-catchable halts (for example `error` and `assert`) propagate without retry.
+`retry` is strictly bounded; N must be a written positive integer literal. A variable, a computed value, or any spread in `retry(...)` is a parse error (`RILL-P004`), and omitting `attempts` halts `#TYPE_MISMATCH`. `retry` catches the same catchable halts as `guard`. The first halt it does not catch (for example a type error, `error`, or `assert`) stops the `retry` with no further attempts.
 
 ```text
 use<ext:app> => $app
 
-retry(attempts: 3) {
-  guard { $app.fetch("https://api.example.com/data") }
-} => $result
-$result.? ? $result ! error "all retries failed: {$result.!}"
+retry(attempts: 3) { $app.fetch("https://api.example.com/data") } => $result
+$result.! ? { error "all retries failed: {$result.!message}" } ! $result
 ```
 
 ### When to Use retry vs. do-while
 
 | Pattern | Use when |
 |---------|----------|
-| `retry(attempts: N) { guard { ... } }` | Fixed maximum attempts, automatic backoff not needed |
+| `retry(attempts: N) { ... }` | Fixed maximum attempts, automatic backoff not needed |
 | `do { } while (cond)` | Custom retry logic, delay, or condition-based exit |
 
 See [Error Handling](topic-error-handling.md) for retry with backoff patterns.
@@ -919,8 +919,8 @@ When the outer timer fires before the inner body completes, the outer expiry tak
 | `assert cond "msg"` | Any | Halt with custom message if condition false |
 | `error "msg"` | Any | Always halt with error message |
 | `$val -> error` | Any | Always halt with piped error message (must be string) |
-| `guard { body }` | Any | Replace halt with invalid value |
-| `retry(attempts: N) { body }` | Any | Retry up to N times on caught halt |
+| `guard { body }` | Any | Replace a catchable halt with an invalid value |
+| `retry(attempts: N) { body }` | Any | Retry up to N times on a catchable halt |
 | `timeout(total: d, idle: d) { body }` | Block | Abort body on the first limit to fire; catchable halt `#RILL_R082` (total) or `#RILL_R083` (idle); use `guard` to recover |
 
 ---

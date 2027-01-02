@@ -59,7 +59,8 @@ With `on`, `guard` MUST catch only halts whose code is listed, and MUST let any 
 propagate.
 
 r[guard.non-catchable] A non-catchable halt passes through
-A non-catchable halt (`halt.non-catchable`) MUST propagate out of `guard`.
+A non-catchable halt (`halt.non-catchable`, `halt.probe-rule`, `halt.limit-fatal`,
+`halt.host-contract`) MUST propagate out of `guard`.
 
 r[guard.signals] Control signals pass through
 `break` and `return` in the body MUST pass through `guard` (`break.not-halt`).
@@ -74,13 +75,13 @@ r[guard.dollar] The body sees the incoming $
 | `guard` is written as a pipe target | RILL-P001 | No |
 | A written `on` names an atom outside the core set, or is empty | RILL-P004 | No |
 | The selector is written in angle brackets | RILL-P025 | No |
-| A computed `on` is an empty list | `#INVALID_INPUT` | Yes |
-| A computed `on` holds a value outside the core set | `#TYPE_MISMATCH` | Yes |
+| A computed `on` is an empty list | `#INVALID_INPUT` | No |
+| A computed `on` holds a value outside the core set | `#TYPE_MISMATCH` | No |
 
 ## Examples
 
 ```rill
-guard { 1 / 0 } => $r
+guard { json(tuple[1]) } => $r
 $r.! ? "failed" ! $r
 # Result: "failed"
 ```

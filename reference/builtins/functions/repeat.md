@@ -44,7 +44,7 @@ Operators read the iterator as `iteration.iterator` states, and a read past 10,0
 
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
-| The count is negative or not an integer (`repeat.count`) | `#INVALID_INPUT` | Yes |
+| The count is negative or not an integer (`repeat.count`) | `#INVALID_INPUT` | No |
 | The count is not a number (`invocation.type`) | RILL-R001 | No |
 | A read passes 10,000 values (`iteration.expansion`) | RILL-R010 | No |
 | An argument is omitted (`defaults.param-required`) | RILL-R044 | No |
@@ -63,7 +63,6 @@ list[repeat("a", 3), repeat(list[1], 2), repeat("a", 0)] -> seq({ $ -> seq({ $ }
 ```
 
 ```rill
-guard { repeat("a", 1.5) } => $r
-$r.!code
-# Result: #INVALID_INPUT
+# Error: repeat: count must be an integer
+repeat("a", 1.5)
 ```

@@ -6,6 +6,7 @@
 
 import { describe, expect, it } from 'vitest';
 
+import { expectHalt } from '../helpers/halt.js';
 import { run, runWithContext } from '../helpers/runtime.js';
 import { rule } from '../helpers/rule.js';
 
@@ -311,12 +312,12 @@ describe('Rill Runtime: Extraction Operators', () => {
       });
 
       rule('slice.step-zero').it(
-        'zero step halt is catchable with INVALID_INPUT code',
+        'zero step halt escapes guard with INVALID_INPUT code',
         async () => {
-          const result = await run(
-            `guard { list[1, 2, 3] -> slice<::0> } => $r\n($r.!code == #INVALID_INPUT)`
-          );
-          expect(result).toBe(true);
+          await expectHalt(() => run('guard { list[1, 2, 3] -> slice<::0> }'), {
+            code: 'INVALID_INPUT',
+            messagePattern: 'Slice step cannot be zero',
+          });
         }
       );
 
@@ -430,6 +431,100 @@ describe('Rill Runtime: Extraction Operators', () => {
         const result = await run(`(list[1, 2] != list[1, 3]) ? true ! false`);
         expect(result).toBe(true);
       });
+    });
+  });
+});
+
+describe('script mistakes in extraction and literals escape guard', () => {
+  rule('halt.probe-rule').it.each([
+    [
+      'a positional destructure of the wrong length',
+      'list[1] -> destruct<$a, $b>',
+      'RILL_R002',
+      'Destructure pattern has 2 elements',
+    ],
+    [
+      'a fractional slice bound',
+      'list[1, 2] -> slice<0.5:>',
+      'INVALID_INPUT',
+      'Slice start must be an integer',
+    ],
+    [
+      'a dict spread of a number',
+      'dict[...1]',
+      'RILL_R002',
+      'Spread in dict literal requires',
+    ],
+    [
+      'a reserved method name as a dict key',
+      'dict[keys: 1]',
+      'RILL_R002',
+      'Cannot use reserved method name',
+    ],
+    [
+      'a positional destructure of a number',
+      '1 -> destruct<$a>',
+      'RILL_R002',
+      'Positional destructure',
+    ],
+    [
+      'a nested destructure of a number element',
+      'list[1] -> destruct<destruct<$a>>',
+      'RILL_R002',
+      'Positional destructure',
+    ],
+    [
+      'a key destructure element of the wrong type',
+      'dict[a: 1] -> destruct<a: $x:string>',
+      'TYPE_MISMATCH',
+      'expected string',
+    ],
+    [
+      'a non-number slice bound',
+      'list[1, 2] -> slice<("a"):>',
+      'RILL_R002',
+      'Slice bound must be number',
+    ],
+    [
+      'an empty multi-key list',
+      'dict[list[]: 1]',
+      'RILL_R002',
+      'requires non-empty list',
+    ],
+    [
+      'a non-string multi-key',
+      'dict[list["a", 1]: 1]',
+      'RILL_R002',
+      'keys must be string',
+    ],
+    [
+      'a non-string variable key',
+      '1 => $k\n dict[$k: 1]',
+      'RILL_R002',
+      'Dict key must be string',
+    ],
+    [
+      'a non-string computed key',
+      'dict[(1 + 1): 1]',
+      'RILL_R002',
+      'Dict key evaluated to number',
+    ],
+    [
+      'a reserved brand key',
+      'dict["__type": 1]',
+      'RILL_R002',
+      'Cannot use reserved',
+    ],
+    [
+      'a pass with no pipe value',
+      'pass',
+      'RILL_R005',
+      "Variable '$' not defined",
+    ],
+  ])('does not recover %s', async (_name, source, code, messagePattern) => {
+    await expectHalt(() => run(`guard { ${source} }`), {
+      code,
+      messagePattern,
     });
   });
 });

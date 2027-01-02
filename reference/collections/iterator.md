@@ -53,8 +53,8 @@ Operators read an iterator as `iteration.iterator` states. An iterator is never 
 
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
-| `.value` on an iterator that is done | RILL-R009 | Yes |
-| Parentheses follow `.done`, or a `.value` that holds no function | RILL-R007 | Yes |
+| `.value` on an iterator that is done | RILL-R009 | No |
+| Parentheses follow `.done`, or a `.value` that holds no function | RILL-R007 | No |
 
 ## Examples
 

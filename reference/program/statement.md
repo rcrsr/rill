@@ -104,7 +104,7 @@ statement reads as a blank line (`whitespace.comment`).
 
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
-| `$` read at the top level of a script | RILL-R005 | Yes |
+| `$` read at the top level of a script | RILL-R005 | No |
 | A script with no statement (`statement.empty`) | RILL-R043 | No |
 | A line that begins with a binary operator (`statement.leading-operator`, `statement.leading-inside`) | RILL-P001 | No |
 | A line that begins with a member or type form other than `.name`, after a code block or function literal (`statement.leading-form`) | RILL-P001 | No |

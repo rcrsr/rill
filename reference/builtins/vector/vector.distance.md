@@ -29,8 +29,8 @@ r[vector.distance.euclidean] .distance yields the Euclidean distance
 
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
-| The argument is not a vector (`vector-operand.type`) | `#TYPE_MISMATCH` | Yes |
-| The argument has a different number of components (`vector-operand.dimensions`) | `#INVALID_INPUT` | Yes |
+| The argument is not a vector (`vector-operand.type`) | `#TYPE_MISMATCH` | No |
+| The argument has a different number of components (`vector-operand.dimensions`) | `#INVALID_INPUT` | No |
 
 ## Examples
 

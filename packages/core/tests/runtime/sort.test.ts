@@ -31,9 +31,14 @@ describe('sort: key extractor vacancy check', () => {
 
     it('halts with #INVALID_INPUT when the extractor returns an invalid (guard-caught) value', async () => {
       await expectHalt(
-        () => run('list[1, 2, 3] -> sort(fn(x) { guard { "x":number } })'),
+        () => run('list[1, 2, 3] -> sort(fn(x) { guard { "a" -> number } })'),
         { code: 'INVALID_INPUT' }
       );
+      expect(
+        await run(
+          'guard { list[1, 2, 3] -> sort(fn(x) { guard { "a" -> number } }) } => $r\n$r.!'
+        )
+      ).toBe(true);
     });
 
     it('does not halt when the extractor returns numeric 0 (falsy but not vacant)', async () => {
@@ -65,9 +70,15 @@ describe('sort: key extractor vacancy check', () => {
 
     it('halts with #INVALID_INPUT when the extractor returns an invalid (guard-caught) value', async () => {
       await expectHalt(
-        () => run('dict[a: 1, b: 2] -> sort(fn(x) { guard { "x":number } })'),
+        () =>
+          run('dict[a: 1, b: 2] -> sort(fn(x) { guard { "a" -> number } })'),
         { code: 'INVALID_INPUT' }
       );
+      expect(
+        await run(
+          'guard { dict[a: 1, b: 2] -> sort(fn(x) { guard { "a" -> number } }) } => $r\n$r.!'
+        )
+      ).toBe(true);
     });
 
     it('does not halt when the extractor returns numeric 0 (falsy but not vacant)', async () => {
@@ -80,6 +91,15 @@ describe('sort: key extractor vacancy check', () => {
         __rill_ordered: true,
         entries: [['only', { score: 0 }]],
       });
+    });
+  });
+
+  describe('empty key under guard', () => {
+    it('halts past guard when the extractor returns an empty string', async () => {
+      await expectHalt(
+        () => run('guard { list[1, 2, 3] -> sort(fn(x) { "" }) }'),
+        { code: 'INVALID_INPUT', messagePattern: /vacant value/ }
+      );
     });
   });
 

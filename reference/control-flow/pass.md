@@ -67,10 +67,10 @@ A `pass` body that holds no statement MUST be rejected with RILL-P004.
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
 | `-> pass` with no body | RILL-P004 | No |
-| `pass` where no `$` is bound | RILL-R005 | Yes |
+| `pass` where no `$` is bound | RILL-R005 | No |
 | A `break` that nothing inside an async body catches; it goes to the host (`pass.async-boundary`) | RILL-R002 | No |
 | The options are written in angle brackets (`construct-options.parens`) | RILL-P025 | No |
-| `ignore_halts` or `async` is not a bool (`construct-options.dict`) | `#TYPE_MISMATCH` | Yes |
+| `ignore_halts` or `async` is not a bool (`construct-options.dict`) | `#TYPE_MISMATCH` | No |
 | A `pass` body holds no statement (`pass.empty-body`) | RILL-P004 | No |
 
 ## Examples
@@ -91,7 +91,7 @@ A `pass` body that holds no statement MUST be rejected with RILL-P004.
 ```
 
 ```rill
-10 -> pass(ignore_halts: true) { 1 / 0 }
+10 -> pass(ignore_halts: true) { json(tuple[1]) }
 # Result: 10
 ```
 

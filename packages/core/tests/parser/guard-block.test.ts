@@ -62,8 +62,8 @@ describe('guard{ compound token', () => {
   });
 
   it('recovers a catchable halt inside the body like the spaced form', async () => {
-    const tight = await run('guard{ "5" + 1 } => $r\n$r.!');
-    const spaced = await run('guard { "5" + 1 } => $r\n$r.!');
+    const tight = await run('guard{ "a" -> number } => $r\n$r.!');
+    const spaced = await run('guard { "a" -> number } => $r\n$r.!');
     expect(tight).toBe(true);
     expect(spaced).toBe(true);
   });

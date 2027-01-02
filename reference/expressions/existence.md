@@ -72,11 +72,11 @@ empty map MUST check `k` against its declared key type.
 
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
-| A step before `.?` is missing | RILL-R009 | Yes |
-| An index is not an integer | `#INVALID_INPUT` | Yes |
-| A dict selector is not a string | `#TYPE_MISMATCH` | Yes |
-| A `.?[sel]` selector the read `[sel]` rejects | The read's error | Yes |
-| A map selector has the wrong key type | `#TYPE_MISMATCH` | Yes |
+| A step before `.?` is missing | RILL-R009 | No |
+| An index is not an integer | `#INVALID_INPUT` | No |
+| A dict selector is not a string | `#TYPE_MISMATCH` | No |
+| A `.?[sel]` selector the read `[sel]` rejects | The read's error | No |
+| A map selector has the wrong key type | `#TYPE_MISMATCH` | No |
 
 ## Examples
 

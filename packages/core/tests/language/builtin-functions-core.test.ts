@@ -6,7 +6,7 @@
  */
 
 import { createRillStream, createVector } from '@rcrsr/rill';
-import { describe, expect } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import { expectHalt } from '../helpers/halt.js';
 import { rule } from '../helpers/rule.js';
@@ -71,11 +71,13 @@ describe('Rill Language: log', () => {
       expect(logs).toEqual(['1', '2', 'list[2, 1]']);
 
       const second = createLogCollector();
-      expect(
-        await run('guard {\n  log(1)\n  1 / 0\n} => $r\n$r.!code', {
-          callbacks: second.callbacks,
-        })
-      ).toEqual(await run('#RILL_R002'));
+      await expectHalt(
+        () =>
+          run('guard {\n  log(1)\n  1 / 0\n}', {
+            callbacks: second.callbacks,
+          }),
+        { code: 'RILL_R002', messagePattern: 'Division by zero' }
+      );
       expect(second.logs).toEqual(['1']);
     }
   );
@@ -181,17 +183,15 @@ describe('Rill Language: range', () => {
     }
   );
 
-  rule('range.zero-step').it(
-    'halts at the call, and guard catches it',
-    async () => {
-      await expectHalt(() => run('range(0, 5, 0) => $r\n1'), {
-        code: 'INVALID_INPUT',
-      });
-      expect(await run('guard { range(0, 5, 0) } => $r\n$r.!code')).toEqual(
-        await run('#INVALID_INPUT')
-      );
-    }
-  );
+  rule('range.zero-step').it('halts at the call, past guard', async () => {
+    await expectHalt(() => run('range(0, 5, 0) => $r\n1'), {
+      code: 'INVALID_INPUT',
+    });
+    await expectHalt(() => run('guard { range(0, 5, 0) }'), {
+      code: 'INVALID_INPUT',
+      messagePattern: 'range step cannot be zero',
+    });
+  });
 
   rule('range.lazy').it('computes no value before it is read', async () => {
     expect(await run('range(0, 1000000000000) -> .value')).toBe(0);
@@ -200,14 +200,15 @@ describe('Rill Language: range', () => {
 
 describe('Rill Language: repeat', () => {
   rule('repeat.count').it(
-    'halts on a fractional count at the call, and guard catches it',
+    'halts on a fractional count at the call, and a negative one past guard',
     async () => {
       await expectHalt(() => run('repeat("a", 1.5) => $r\n1'), {
         code: 'INVALID_INPUT',
       });
-      expect(await run('guard { repeat("a", -1) } => $r\n$r.!code')).toEqual(
-        await run('#INVALID_INPUT')
-      );
+      await expectHalt(() => run('guard { repeat("a", -1) }'), {
+        code: 'INVALID_INPUT',
+        messagePattern: 'repeat: count cannot be negative, got -1',
+      });
       expect(await run('repeat("a", 2.0) -> seq({ $ })')).toEqual(['a', 'a']);
     }
   );
@@ -235,6 +236,14 @@ describe('Rill Language: now', () => {
     expect(await run('now() -> "{$}"', { nowMs: 0 })).toBe(
       '1970-01-01T00:00:00.000Z'
     );
+  });
+
+  it('lets guard catch a non-integer clock value from the host', async () => {
+    expect(
+      await run('guard { now() } => $r\n$r.!code == #INVALID_INPUT', {
+        nowMs: 1.5,
+      })
+    ).toBe(true);
   });
 
   rule('now.order').it(

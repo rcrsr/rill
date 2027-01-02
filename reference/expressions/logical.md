@@ -47,7 +47,7 @@ Precedence is stated in `operator`. A non-bool operand of `!` is stated in `bool
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
 | `!` with no operand | RILL-P004 | No |
-| An evaluated operand of a binary logical operator is not a bool | RILL-R002 | Yes |
+| An evaluated operand of a binary logical operator is not a bool | RILL-R002 | No |
 
 ## Examples
 

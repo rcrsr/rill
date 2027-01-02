@@ -110,12 +110,12 @@ A number MUST satisfy `:number`. A value of any other type MUST halt `:number` w
 | A literal has an exponent, radix prefix, or separator | RILL-L003 | No |
 | A literal starts or ends with a bare point | RILL-P001 | No |
 | Arithmetic overflows to infinity | `#INVALID_INPUT` | Yes |
-| Division or modulo by zero | RILL-R002 | Yes |
-| A number is ordered against a non-number | RILL-R002 | Yes |
-| A non-number is asserted as `:number` | `#TYPE_MISMATCH` | Yes |
+| Division or modulo by zero | RILL-R002 | No |
+| A number is ordered against a non-number | RILL-R002 | No |
+| A non-number is asserted as `:number` | `#TYPE_MISMATCH` | No |
 | A string that is not a decimal is converted to number | RILL-R038 | Yes |
 | A string that reads as infinity is converted to number | `#INVALID_INPUT` | Yes |
-| A source with no route is converted to number | RILL-R036 | Yes |
+| A source with no route is converted to number | RILL-R036 | No |
 
 ## Examples
 

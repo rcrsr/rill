@@ -160,11 +160,11 @@ r[map.from-list] A list does not convert to a map
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
 | Two equal literal keys | RILL-P027 | No |
-| Two equal keys, not both literals | `#INVALID_INPUT` | Yes |
-| A type argument is not legal: wrong arity, a named argument, a default, or a non-scalar or mixed-kind key type | `#INVALID_INPUT` | Yes |
-| Keys of two kinds, or a non-scalar key | `#TYPE_MISMATCH` | Yes |
-| An empty multi-key list | RILL-R002 | Yes |
-| A map with a non-string key kind, or a list, converts | RILL-R036 | Yes |
+| Two equal keys, not both literals | `#INVALID_INPUT` | No |
+| A type argument is not legal: wrong arity, a named argument, a default, or a non-scalar or mixed-kind key type | `#INVALID_INPUT` | No |
+| Keys of two kinds, or a non-scalar key | `#TYPE_MISMATCH` | No |
+| An empty multi-key list | RILL-R002 | No |
+| A map with a non-string key kind, or a list, converts | RILL-R036 | No |
 
 ## Examples
 

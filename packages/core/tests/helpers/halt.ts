@@ -21,6 +21,8 @@
  *   `expectHalt`.
  * - `expectAbortHalt(exec)`: async; asserts a non-catchable `#DISPOSED`
  *   `RuntimeHaltSignal` (host abort) and returns it.
+ * - `extractHaltInvalid(caught)`: returns the invalid value of an already
+ *   caught halt, raw or rematerialised.
  */
 
 import { expect } from 'vitest';
@@ -75,7 +77,7 @@ function assertAtomRegistered(code: string): void {
  * sidecar, so callers can assert on `status.code` / `status.message`
  * without caring which shape the halt surfaced as.
  */
-function extractHaltInvalid(caught: unknown): RillValue {
+export function extractHaltInvalid(caught: unknown): RillValue {
   if (caught instanceof RuntimeHaltSignal) {
     return caught.value;
   }

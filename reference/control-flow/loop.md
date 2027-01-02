@@ -102,8 +102,8 @@ carries only through `$`.
 | `@[` or `@$name` | RILL-P010 | No |
 | `limit` is not a written positive integer literal, or the options hold a spread | RILL-P004 | No |
 | The options are written in angle brackets (`construct-options.parens`) | RILL-P025 | No |
-| The condition is not a bool | RILL-R002 | Yes |
-| No seed and no enclosing `$` | RILL-R005 | Yes |
+| The condition is not a bool | RILL-R002 | No |
+| No seed and no enclosing `$` | RILL-R005 | No |
 | The body would run past the limit | RILL-R010 | No |
 
 ## Examples

@@ -64,10 +64,10 @@ a predicate in `break.other-operators`. A non-number `n` is a parameter type mis
 
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
-| The source is not a list, tuple, string, dict, ordered, map, iterator, or stream | RILL-R002 | Yes |
-| `n` or a number `step` is fractional | `#INVALID_INPUT` | Yes |
+| The source is not a list, tuple, string, dict, ordered, map, iterator, or stream | RILL-R002 | No |
+| `n` or a number `step` is fractional | `#INVALID_INPUT` | No |
 | `n` is not a number (`invocation.type`) | RILL-R001 | No |
-| A predicate yields a value other than a bool | `#TYPE_MISMATCH` | Yes |
+| A predicate yields a value other than a bool | `#TYPE_MISMATCH` | No |
 
 ## Examples
 
@@ -82,9 +82,8 @@ dict[b: 1, a: 2] -> take(1)
 ```
 
 ```rill
-guard { 5 -> take(1) } => $r
-$r.!code
-# Result: #RILL_R002
+# Error: RILL-R002
+5 -> take(1)
 ```
 
 ```rill

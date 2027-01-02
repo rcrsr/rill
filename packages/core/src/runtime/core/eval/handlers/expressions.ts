@@ -10,8 +10,9 @@
  * - evaluateGroupedExpr(node) -> Promise<RillValue>
  *
  * Error Handling:
- * - Operator operand type mismatches halt with RILL-R002; non-finite arithmetic
- *   results halt with #INVALID_INPUT
+ * - Operator operand type mismatches and zero divisors halt with RILL-R002,
+ *   which guard / retry do not catch
+ * - Non-finite arithmetic results halt with a catchable #INVALID_INPUT
  * - Nested expression evaluation errors are propagated
  *
  * @internal
@@ -65,7 +66,7 @@ export async function evaluateBinaryExpr(
   if (op === '||') {
     const left = await evaluateExprHead(s, node.left);
     if (typeof left !== 'boolean') {
-      throwCatchableHostHalt(
+      throwFatalHostHalt(
         {
           location: node.span.start,
           sourceId: s.ctx.sourceId,
@@ -78,7 +79,7 @@ export async function evaluateBinaryExpr(
     if (left) return true;
     const right = await evaluateExprHead(s, node.right);
     if (typeof right !== 'boolean') {
-      throwCatchableHostHalt(
+      throwFatalHostHalt(
         {
           location: node.span.start,
           sourceId: s.ctx.sourceId,
@@ -94,7 +95,7 @@ export async function evaluateBinaryExpr(
   if (op === '&&') {
     const left = await evaluateExprHead(s, node.left);
     if (typeof left !== 'boolean') {
-      throwCatchableHostHalt(
+      throwFatalHostHalt(
         {
           location: node.span.start,
           sourceId: s.ctx.sourceId,
@@ -107,7 +108,7 @@ export async function evaluateBinaryExpr(
     if (!left) return false;
     const right = await evaluateExprHead(s, node.right);
     if (typeof right !== 'boolean') {
-      throwCatchableHostHalt(
+      throwFatalHostHalt(
         {
           location: node.span.start,
           sourceId: s.ctx.sourceId,
@@ -149,7 +150,7 @@ export async function evaluateBinaryExpr(
     resolvedLeft = rawLeft;
   }
   if (typeof resolvedLeft !== 'number') {
-    throwCatchableHostHalt(
+    throwFatalHostHalt(
       {
         location: node.left.span.start,
         sourceId: s.ctx.sourceId,
@@ -169,7 +170,7 @@ export async function evaluateBinaryExpr(
     resolvedRight = rawRight;
   }
   if (typeof resolvedRight !== 'number') {
-    throwCatchableHostHalt(
+    throwFatalHostHalt(
       {
         location: node.right.span.start,
         sourceId: s.ctx.sourceId,
@@ -194,7 +195,7 @@ export async function evaluateBinaryExpr(
       break;
     case '/':
       if (right === 0) {
-        throwCatchableHostHalt(
+        throwFatalHostHalt(
           {
             location: node.span.start,
             sourceId: s.ctx.sourceId,
@@ -208,7 +209,7 @@ export async function evaluateBinaryExpr(
       break;
     case '%':
       if (right === 0) {
-        throwCatchableHostHalt(
+        throwFatalHostHalt(
           {
             location: node.span.start,
             sourceId: s.ctx.sourceId,
@@ -270,7 +271,7 @@ function evaluateEquality(
     [rightName, rightReg],
   ] as const) {
     if (!reg || !reg.protocol.eq) {
-      throwCatchableHostHalt(
+      throwFatalHostHalt(
         {
           location: node.span.start,
           sourceId: s.ctx.sourceId,
@@ -311,13 +312,19 @@ function evaluateBinaryComparison(
   op: '<' | '>' | '<=' | '>=',
   node: BinaryExprNode
 ): boolean {
-  const typeName = inferType(left);
+  const gatedLeft = hasStatusSidecar(left)
+    ? haltSlowPath(left, op, node.left, s.ctx.sourceId)
+    : left;
+  const gatedRight = hasStatusSidecar(right)
+    ? haltSlowPath(right, op, node.right, s.ctx.sourceId)
+    : right;
+  const typeName = inferType(gatedLeft);
   const reg = findRegistration(typeName);
 
   // Ordering ops: <, >, <=, >=
-  const rightTypeName = inferType(right);
+  const rightTypeName = inferType(gatedRight);
   if (!reg || !reg.protocol.compare || typeName !== rightTypeName) {
-    throwCatchableHostHalt(
+    throwFatalHostHalt(
       {
         location: node.span.start,
         sourceId: s.ctx.sourceId,
@@ -329,7 +336,7 @@ function evaluateBinaryComparison(
   }
   let cmp: number;
   try {
-    cmp = reg.protocol.compare(left, right);
+    cmp = reg.protocol.compare(gatedLeft, gatedRight);
   } catch (e) {
     if (e instanceof RuntimeHaltSignal) {
       throw enrichHaltOriginLocation(e, node.span.start, s.ctx.sourceId);
@@ -367,7 +374,7 @@ export async function evaluateUnaryExpr(
   if (node.op === '!') {
     const value = await evaluateExprHead(s, node.operand);
     if (typeof value !== 'boolean') {
-      throwCatchableHostHalt(
+      throwFatalHostHalt(
         {
           location: node.span.start,
           sourceId: s.ctx.sourceId,
@@ -385,7 +392,7 @@ export async function evaluateUnaryExpr(
   if (operand.type === 'UnaryExpr') {
     const inner = await evaluateUnaryExpr(s, operand);
     if (typeof inner !== 'number') {
-      throwCatchableHostHalt(
+      throwFatalHostHalt(
         {
           location: node.span.start,
           sourceId: s.ctx.sourceId,
@@ -397,9 +404,12 @@ export async function evaluateUnaryExpr(
     }
     return -inner;
   }
-  const value = await evaluateExprHead(s, operand);
+  const raw = await evaluateExprHead(s, operand);
+  const value = hasStatusSidecar(raw)
+    ? haltSlowPath(raw, '-', operand, s.ctx.sourceId)
+    : raw;
   if (typeof value !== 'number') {
-    throwCatchableHostHalt(
+    throwFatalHostHalt(
       {
         location: node.span.start,
         sourceId: s.ctx.sourceId,

@@ -91,7 +91,7 @@ describe('Rill Language: declarations', () => {
       async () => {
         expect(
           await run(
-            'guard(on: list [#TYPE_MISMATCH]) { "a" -> :number } ?? "caught"'
+            'guard(on: list [#RILL_R038]) { "a" -> number } ?? "caught"'
           )
         ).toBe('caught');
       }
@@ -243,10 +243,14 @@ describe('Rill Language: declarations', () => {
     );
 
     rule('declaration.mismatch').it(
-      'recovers list(number)["a"] through guard',
+      'does not recover list(number)["a"] through guard',
       async () => {
-        expect(await run('guard { list(number)["a"] } ?? "recovered"')).toBe(
-          'recovered'
+        await expectHalt(
+          () => run('guard { list(number)["a"] } ?? "recovered"'),
+          {
+            code: 'TYPE_MISMATCH',
+            messagePattern: 'expected list(number), got list(string)',
+          }
         );
       }
     );

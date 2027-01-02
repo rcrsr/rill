@@ -212,17 +212,11 @@ describe('stream ceiling termination guard for value-less heads (issue #464)', (
     });
   });
 
-  it('take(5) over an endless value-less stream recovers via guard as #RILL_R010', async () => {
-    const result = await run(
-      `
-        guard {
-          endless() -> take(5)
-        } => $r
-        $r.! ? ($r.!code == #RILL_R010) ! false
-      `,
-      endlessValueless
+  it('does not let guard recover take(5) over an endless value-less stream', async () => {
+    await expectHalt(
+      () => run('guard { endless() -> take(5) }', endlessValueless),
+      { code: 'RILL_R010', hostErrorId: 'RILL-R010' }
     );
-    expect(result).toBe(true);
   });
 });
 
@@ -234,8 +228,11 @@ describe('repeat() count validation', () => {
     });
   });
 
-  it('guard recovers a non-integer repeat count', async () => {
-    expect(await run('guard { repeat(1, 1.5) } => $r\n$r.!')).toBe(true);
+  it('does not let guard recover a non-integer repeat count', async () => {
+    await expectHalt(() => run('guard { repeat(1, 1.5) }'), {
+      code: 'INVALID_INPUT',
+      messagePattern: 'repeat: count must be an integer, got 1.5',
+    });
   });
 });
 

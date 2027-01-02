@@ -6,7 +6,7 @@
  *
  * Import constraints:
  * - Imports from ./operations.js, ./structures.js, ./halt.js, ./registrations.js,
- *   ./guards.js, ./dict-keys.js
+ *   ./guards.js, ./dict-keys.js, ./held-block.js, ./status.js
  * - carriedListElement serves only the list membership gates; element reads
  *   of an undeclared collection carry no type
  */
@@ -15,13 +15,28 @@ import {
   ANY_STRUCTURE,
   compareStructuredFields,
   formatStructure,
+  inferOpenStructure,
   inferStructure,
   type FieldComparisonCallbacks,
 } from './operations.js';
-import { RuntimeHaltSignal, throwTypeHalt, type TypeHaltSite } from './halt.js';
+import {
+  accessHaltGate,
+  RuntimeHaltSignal,
+  throwTypeHalt,
+  type TypeHaltSite,
+} from './halt.js';
 import { rejectHeldEntries } from './held-block.js';
 import { setDictField } from './dict-keys.js';
-import { isAtom, isStructureKind, scalarKindOf } from './guards.js';
+import {
+  isAtom,
+  isMap,
+  isOrdered,
+  isPlainDict,
+  isStructureKind,
+  isTuple,
+  scalarKindOf,
+} from './guards.js';
+import { isInvalid } from './status.js';
 import { deepEquals, inferType } from './registrations.js';
 import type { RillFieldDef, RillValue, TypeStructure } from './structures.js';
 
@@ -29,6 +44,8 @@ import type { RillFieldDef, RillValue, TypeStructure } from './structures.js';
 export interface Carried {
   readonly value: RillValue;
   readonly declared?: TypeStructure | undefined;
+  /** The list whose inferred element type `declared` states. */
+  readonly elementOf?: RillValue | undefined;
 }
 
 /** The kind a structure is judged by; a literal reads as its value's kind. */
@@ -139,7 +156,8 @@ export function structureOverlaps(a: TypeStructure, b: TypeStructure): boolean {
 function carriedStructure(
   value: RillValue,
   declared?: TypeStructure,
-  otherDeclared: boolean = false
+  otherDeclared: boolean = false,
+  infer: (value: RillValue) => TypeStructure = inferStructure
 ): TypeStructure {
   if (declared !== undefined) return declared;
   if (
@@ -152,7 +170,7 @@ function carriedStructure(
     return { kind: 'literal', value };
   }
   try {
-    return inferStructure(value);
+    return infer(value);
   } catch (e) {
     if (!(e instanceof RuntimeHaltSignal)) throw e;
     return { kind: inferType(value) };
@@ -190,9 +208,68 @@ function messageStructure(
 }
 
 /**
- * Halt `#TYPE_MISMATCH` (catchable) when the operands' types cannot overlap.
+ * The structure an operand is judged by when every invalid value in it reads
+ * as `any`, including an invalid operand with a declared type.
+ */
+function maskedStructure(
+  operand: Carried,
+  otherDeclared: boolean
+): TypeStructure {
+  if (operand.elementOf !== undefined) {
+    const list = inferOpenStructure(operand.elementOf);
+    return (
+      (isStructureKind(list, 'list') ? list.element : undefined) ??
+      ANY_STRUCTURE
+    );
+  }
+  if (isInvalid(operand.value)) return ANY_STRUCTURE;
+  return carriedStructure(
+    operand.value,
+    operand.declared,
+    otherDeclared,
+    inferOpenStructure
+  );
+}
+
+/** The first invalid value in `value`, depth-first; undefined when none. */
+function firstInvalid(value: RillValue): RillValue | undefined {
+  if (isInvalid(value)) return value;
+  let entries: readonly RillValue[] = [];
+  if (Array.isArray(value)) entries = value;
+  else if (isTuple(value)) entries = value.entries;
+  else if (isOrdered(value) || isMap(value)) {
+    entries = value.entries.map(([, entry]): RillValue => entry);
+  } else if (isPlainDict(value)) entries = Object.values(value);
+  for (const entry of entries) {
+    const found = firstInvalid(entry);
+    if (found !== undefined) return found;
+  }
+  return undefined;
+}
+
+/**
+ * Raise the held halt when invalid values are the sole reason the operands'
+ * types cannot overlap.
+ */
+function gateOverlapMismatch(
+  left: Carried,
+  right: Carried,
+  site: TypeHaltSite
+): void {
+  const l = maskedStructure(left, right.declared !== undefined);
+  const r = maskedStructure(right, left.declared !== undefined);
+  if (!overlaps(l, r)) return;
+  const held =
+    firstInvalid(left.elementOf ?? left.value) ??
+    firstInvalid(right.elementOf ?? right.value);
+  if (held !== undefined) accessHaltGate(held, site);
+}
+
+/**
+ * Halt `#TYPE_MISMATCH` (non-catchable) when the operands' types cannot overlap.
  * A dict key present on one side only must be defaulted, whether or not an
- * operand carries a declared type.
+ * operand carries a declared type. When invalid values are the sole reason for
+ * the mismatch, raises the held halt (catchable) instead.
  */
 export function requireOverlap(
   left: Carried,
@@ -213,6 +290,7 @@ export function requireOverlap(
     left.declared !== undefined
   );
   if (overlaps(l, r)) return;
+  gateOverlapMismatch(left, right, site);
   const lt = formatStructure(messageStructure(left, l));
   const rt = formatStructure(messageStructure(right, r));
   throwTypeHalt(

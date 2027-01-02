@@ -68,7 +68,6 @@ interface TypeRefFaultBase {
   readonly message: string;
   readonly location?: SourceLocation | undefined;
   readonly raw?: Record<string, unknown> | undefined;
-  readonly catchable: boolean;
 }
 
 /** A registered error atom, such as `RILL_R002`. */
@@ -190,7 +189,6 @@ function invalidInput(
     fn,
     message,
     location,
-    catchable: true,
   });
 }
 
@@ -212,7 +210,6 @@ function requireDefaultMatch(
     message: defaultMismatchMessage(subject, mismatch),
     location,
     raw: { ...mismatch },
-    catchable: true,
   });
 }
 
@@ -236,7 +233,6 @@ function* evaluateFieldAnnotations(
       fn: 'annotations',
       message: 'Annotations evaluated to a non-dict value',
       location,
-      catchable: false,
     });
   }
   return record;
@@ -375,7 +371,6 @@ function* buildCollectionType(
           fn: name,
           message: `Cannot use reserved brand key '${argName}' as ${name} field name`,
           location,
-          catchable: true,
         });
       }
     }
@@ -504,7 +499,6 @@ function* convertUnionLiteral(
     atom: ERROR_ATOMS[ERROR_IDS.RILL_R002],
     fn: 'union',
     message: 'Union literal member evaluated to a non-scalar value',
-    catchable: false,
   });
 }
 
@@ -687,7 +681,6 @@ export function* convertTypeRef(
       atom: ERROR_ATOMS[ERROR_IDS.RILL_R002],
       fn: 'resolveTypeRef',
       message: 'Literal type reference outside a union',
-      catchable: false,
     });
   }
 
@@ -714,7 +707,6 @@ export function* convertTypeRef(
       atom: ERROR_ATOMS[ERROR_IDS.RILL_R005],
       fn: 'resolveTypeRef',
       message: `Variable $${ref.varName} is not defined`,
-      catchable: true,
     });
   }
   if (isTypeValue(result)) return result;
@@ -725,6 +717,5 @@ export function* convertTypeRef(
     fn: 'resolveTypeRef',
     message: `Variable $${ref.varName} is not a valid type reference (got ${inferType(result)})`,
     raw: { actualType: inferType(result) },
-    catchable: true,
   });
 }

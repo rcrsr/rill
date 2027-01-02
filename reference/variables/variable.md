@@ -67,7 +67,7 @@ A variable's type locks on its first binding (`type-lock`). A capture with a typ
 |-----------|-------|-----------|
 | `$` followed by a digit | RILL-L003 | No |
 | A capture into `$` or `$@` | RILL-P001 | No |
-| A variable read where none is bound | RILL-R005 | Yes |
+| A variable read where none is bound | RILL-R005 | No |
 
 ## Examples
 

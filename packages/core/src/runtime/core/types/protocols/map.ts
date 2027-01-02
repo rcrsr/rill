@@ -11,7 +11,7 @@ import type { RillValue } from '../structures.js';
 import type { TypeDefinition } from './types.js';
 import { isMap, mapKeyId } from '../guards.js';
 import { isReservedDictKey, setDictField } from '../dict-keys.js';
-import { throwCatchableHostHalt } from '../halt.js';
+import { throwFatalHostHalt } from '../halt.js';
 import { ERROR_IDS, ERROR_ATOMS } from '../../../../error-registry.js';
 import {
   formatNested,
@@ -56,7 +56,7 @@ function eqMap(a: RillValue, b: RillValue): boolean {
 // ============================================================
 
 function refuseDictKey(detail: string): never {
-  return throwCatchableHostHalt(
+  return throwFatalHostHalt(
     { fn: 'convert-map-to-dict' },
     ERROR_ATOMS[ERROR_IDS.RILL_R036],
     `cannot convert map to dict: ${detail}`,

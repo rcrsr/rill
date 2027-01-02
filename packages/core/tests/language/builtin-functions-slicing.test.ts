@@ -73,7 +73,7 @@ describe('Rill Language: slicing functions', () => {
   );
 
   rule('slicing.other-source').it(
-    'halts RILL-R002 on a number source, and guard catches it',
+    'halts RILL-R002 on a number source, and guard does not catch it',
     async () => {
       for (const call of [
         'take(1)',
@@ -87,9 +87,10 @@ describe('Rill Language: slicing functions', () => {
           code: 'RILL_R002',
           hostErrorId: 'RILL-R002',
         });
-        expect(await run(`guard { 5 -> ${call} } => $r\n$r.!code`)).toEqual(
-          await run('#RILL_R002')
-        );
+        await expectHalt(() => run(`guard { 5 -> ${call} }`), {
+          code: 'RILL_R002',
+          hostErrorId: 'RILL-R002',
+        });
       }
     }
   );
@@ -123,6 +124,9 @@ describe('Rill Language: slicing functions', () => {
         await expectHalt(() => run(`list[1, 2, 3] -> ${call}`), {
           code: 'INVALID_INPUT',
         });
+        await expectHalt(() => run(`guard { list[1, 2, 3] -> ${call} }`), {
+          code: 'INVALID_INPUT',
+        });
       }
       expect(await run('list[1, 2, 3] -> take(2.0)')).toEqual([1, 2]);
     }
@@ -135,6 +139,9 @@ describe('Rill Language: slicing functions', () => {
         code: 'TYPE_MISMATCH',
       });
       await expectHalt(() => run('list[1, 2, 3] -> batch(2, 5)'), {
+        code: 'TYPE_MISMATCH',
+      });
+      await expectHalt(() => run('guard { list[1, 2, 3] -> batch(2, 5) }'), {
         code: 'TYPE_MISMATCH',
       });
     }
@@ -209,6 +216,10 @@ describe('Rill Language: time-domain functions', () => {
           await expectHalt(() => run(`${src} -> ${op}(duration("1ms"))`), {
             code: 'INVALID_INPUT',
           });
+          await expectHalt(
+            () => run(`guard { ${src} -> ${op}(duration("1ms")) }`),
+            { code: 'INVALID_INPUT' }
+          );
         }
         expect(
           await run(`range(0, 2) -> ${op}(duration("1ms")) -> :?list`)

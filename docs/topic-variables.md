@@ -176,12 +176,11 @@ list["a"] => $x
 # Error: RILL-R001
 ```
 
-A literal that fails its declared type halts `#TYPE_MISMATCH`:
+A literal that fails its declared type halts `#TYPE_MISMATCH`, which `guard` does not catch:
 
 ```rill
-guard { list(number)["a"] } => $r
-$r.!code
-# Result: #TYPE_MISMATCH
+# Error: #TYPE_MISMATCH
+list(number)["a"]
 ```
 
 A space between `list` and `[` reads the same as the adjacent form:
@@ -241,13 +240,7 @@ $x
 true => $x:union(string, number)
 ```
 
-A capture that fails its annotation halts `#TYPE_MISMATCH`; a capture that breaks an existing type lock halts `RILL-R001`. Both are catchable:
-
-```rill
-guard { true => $x:union(string, number) } => $r
-$r.!code
-# Result: #TYPE_MISMATCH
-```
+A capture that fails its annotation halts `#TYPE_MISMATCH`; a capture that breaks an existing type lock halts `RILL-R001`. `guard` catches neither.
 
 ### Inline Capture with Type
 

@@ -112,12 +112,11 @@ true
 repeat("x", 0)        # empty
 ```
 
-A negative or non-integer `count` halts with `#INVALID_INPUT`, and `guard` can recover it:
+A negative or non-integer `count` halts with `#INVALID_INPUT`, which `guard` does not catch:
 
 ```rill
-guard { repeat("x", -1) } => $r
-$r.!code -> string
-# Result: "INVALID_INPUT"
+# Error: #INVALID_INPUT
+repeat("x", -1)
 ```
 
 ---
@@ -184,17 +183,17 @@ Consuming more than 10,000 chunks without bounding halts execution with `RILL_R0
 iterate(0, { $ + 1 }) -> seq({ $ })
 ```
 
-`take(n)` returns at most 10,000 elements; when the result would exceed that, `take` halts with a catchable `RILL_R010` instead of truncating.
+`take(n)` returns at most 10,000 elements; when the result would exceed that, `take` halts with `RILL-R010` instead of truncating. `guard` and `retry` catch no `RILL-R010` halt.
 
 ### Error contracts
 
 | Condition | Error |
 |-----------|-------|
 | Function is missing | `RILL-R044`, a non-catchable halt (`guard` does not catch it) |
-| Function is not invocable | Catchable halt: `RILL_R006` |
+| Function is not invocable | Non-catchable halt: `RILL-R006` |
 | Function produces a catchable halt | Propagates as catchable |
 | Function produces a non-catchable halt | Propagates as non-catchable |
-| Iteration exceeds 10,000 chunks | Non-catchable halt `RILL_R010` at a materializing consumer such as `seq` or `fold`; catchable when `take` or `skip` raises it |
+| Iteration exceeds 10,000 chunks | Non-catchable halt `RILL-R010` at every consumer, including `seq`, `fold`, `take`, and `skip` |
 
 ```text
 # Error: RILL-R044 — Missing argument for parameter 'body'

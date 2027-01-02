@@ -53,7 +53,7 @@ r[filter.options] filter takes fan's options
 
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
-| The predicate returns a non-bool | `#TYPE_MISMATCH` | Yes |
+| The predicate returns a non-bool | `#TYPE_MISMATCH` | No |
 
 ## Examples
 

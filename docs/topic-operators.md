@@ -272,9 +272,8 @@ Captures a value into a variable:
 `v => $x` binds `v` and passes `v` on unchanged. A capture evaluates nothing: it never converts, calls, or selects. `=> $x:T` asserts, as `-> :T` does. A block before `=>` runs by its own rule, so `{ 5 } => $x` binds 5. Store a function with `fn { 5 } => $x`. See [Code Blocks](topic-closures.md#code-blocks).
 
 ```rill
-guard { "5" => $x:number } => $r
-$r.!code == #TYPE_MISMATCH
-# Result: true
+# Error: #TYPE_MISMATCH
+"5" => $x:number
 ```
 
 ### Capture and Continue
@@ -631,12 +630,11 @@ Extract a portion using Python-style `start:stop:step`. Works on lists, tuples, 
 [1, 2, 3] -> slice<2:1>              # [] (empty when start >= stop)
 ```
 
-A step of 0 halts with `#INVALID_INPUT`, which `guard` catches.
+A step of 0 halts with `#INVALID_INPUT`, which `guard` does not catch.
 
 ```rill
-guard { list[1, 2, 3] -> slice<::0> } => $r
-$r.!code -> string
-# Result: "INVALID_INPUT"
+# Error: #INVALID_INPUT
+list[1, 2, 3] -> slice<::0>
 ```
 
 ---
@@ -666,7 +664,7 @@ $letters[-1]                    # "c"
 $letters[1]                     # "b"
 ```
 
-The index must be an integer. An out-of-range index halts with `RILL-R009` and a non-integer index halts with `#INVALID_INPUT`; both are catchable, and `.at(n) ?? default` supplies a default.
+The index must be an integer. An out-of-range index halts with `RILL-R009` and a non-integer index halts with `#INVALID_INPUT`; `guard` catches neither, and `.at(n) ?? default` supplies a default for an out-of-range index.
 
 ```rill
 ["a", "b", "c"] => $letters

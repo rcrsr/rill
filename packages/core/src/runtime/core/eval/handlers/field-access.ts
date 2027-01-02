@@ -65,7 +65,11 @@ import {
 import type { IndexKind } from '../../types/index-access.js';
 import { isPropertyCallable } from '../../callable.js';
 import type { RillCallable } from '../../callable.js';
-import { throwCatchableHostHalt, throwTypeHalt } from '../../types/halt.js';
+import {
+  accessHaltGate,
+  throwFatalHostHalt,
+  throwTypeHalt,
+} from '../../types/halt.js';
 import type { TypeHaltSite } from '../../types/halt.js';
 import {
   readTypeProperty,
@@ -147,7 +151,7 @@ export interface FieldReadRequest {
 
 /**
  * Validate a selector against a plain dict: only a string selects a field. Any
- * other type halts with a catchable type mismatch, ahead of the lookup, so a
+ * other type halts with a non-catchable type mismatch, ahead of the lookup, so a
  * `??` default cannot recover it.
  */
 export function dictSelectorKey(
@@ -155,6 +159,7 @@ export function dictSelectorKey(
   site: TypeHaltSite
 ): string {
   if (typeof selector === 'string') return selector;
+  accessHaltGate(selector, site);
   return throwTypeHalt(
     site,
     'TYPE_MISMATCH',
@@ -181,8 +186,11 @@ export function bracketKey(
   site: TypeHaltSite,
   receiverDeclared?: TypeStructure
 ): FieldKey {
-  const reject = (message: string): never =>
-    throwCatchableHostHalt(site, ERROR_ATOMS[ERROR_IDS.RILL_R002], message);
+  const reject = (message: string): never => {
+    accessHaltGate(receiver, site);
+    accessHaltGate(indexValue, site);
+    return throwFatalHostHalt(site, ERROR_ATOMS[ERROR_IDS.RILL_R002], message);
+  };
   const got = (): string => inferType(indexValue);
   if (Array.isArray(receiver)) {
     return typeof indexValue === 'number'
@@ -204,13 +212,18 @@ export function bracketKey(
   }
   // Must precede the dict case: an iterator is structurally a dict.
   if (isIterator(receiver)) return reject('Cannot index iterator');
-  if (isFieldReceiver(receiver)) return dictSelectorKey(indexValue, site);
+  if (isFieldReceiver(receiver)) {
+    // An invalid receiver is shaped like an empty dict; a string key reaches
+    // the miss path, where a `??` default still applies.
+    if (typeof indexValue !== 'string') accessHaltGate(receiver, site);
+    return dictSelectorKey(indexValue, site);
+  }
   return reject(`Cannot index ${inferType(receiver)}`);
 }
 
 /**
  * Validate a map selector: a scalar of the kind the map's keys hold. A
- * non-scalar, or a scalar of another kind, halts with a catchable type
+ * non-scalar, or a scalar of another kind, halts with a non-catchable type
  * mismatch ahead of the lookup. An empty map holds no kind: with a declared
  * map type it takes its key kind from that type, otherwise it accepts any
  * scalar and the lookup is a miss.
@@ -234,6 +247,7 @@ function mapSelectorKey(
   ) {
     return { mapKey: selector };
   }
+  accessHaltGate(selector, site);
   const got = inferType(selector);
   return throwTypeHalt(
     site,
@@ -420,7 +434,7 @@ function indexTarget(
 }
 
 function throwNotIndexable(receiver: RillValue, site: TypeHaltSite): never {
-  return throwCatchableHostHalt(
+  return throwFatalHostHalt(
     site,
     ERROR_ATOMS[ERROR_IDS.RILL_R002],
     `Cannot index ${isIterator(receiver) ? 'iterator' : inferType(receiver)}`
@@ -435,7 +449,7 @@ export function throwNonIntegerIndex(
 ): never {
   const target = indexTarget(receiver);
   if (target === undefined) return throwNotIndexable(receiver, site);
-  return throwCatchableHostHalt(
+  return throwFatalHostHalt(
     site,
     'INVALID_INPUT',
     nonIntegerIndexMessage(target.kind, key)
@@ -462,7 +476,7 @@ export function throwFieldMiss(
       }
       return throwNotIndexable(receiver, site);
     case 'no-fields':
-      return throwCatchableHostHalt(
+      return throwFatalHostHalt(
         site,
         ERROR_ATOMS[ERROR_IDS.RILL_R003],
         `Cannot access field '${describeKey(key)}' on non-dict`
@@ -475,7 +489,7 @@ export function throwFieldMiss(
           : typeof key === 'string'
             ? `Dict has no field '${key}'`
             : `Undefined dict key: ${key}`;
-      return throwCatchableHostHalt(
+      return throwFatalHostHalt(
         site,
         ERROR_ATOMS[ERROR_IDS.RILL_R009],
         message,
@@ -496,7 +510,7 @@ export function throwUndefinedDictKey(
   site: TypeHaltSite,
   raw?: Record<string, unknown>
 ): never {
-  return throwCatchableHostHalt(
+  return throwFatalHostHalt(
     site,
     ERROR_ATOMS[ERROR_IDS.RILL_R009],
     `Undefined dict key: ${key}`,
@@ -644,7 +658,7 @@ function siteFor(s: EvalState, node: VariableNode, fn: string): TypeHaltSite {
  * @param receiverDeclared - Declared type of the receiver, if any
  * @param keepHeld - Leave a selected held block unrun
  * @returns The field or element value with its projected declared type
- * @throws RuntimeHaltSignal (catchable) if the variable is undefined, the
+ * @throws RuntimeHaltSignal (non-catchable) if the variable is undefined, the
  *   key has the wrong type, or the read misses without allowMissing
  */
 export async function evaluateFieldAccessVariable(
@@ -665,7 +679,7 @@ export async function evaluateFieldAccessVariable(
     // .$ (pipe variable as key)
     keyValue = s.ctx.pipeValue ?? undefined;
     if (keyValue === undefined) {
-      throwCatchableHostHalt(
+      throwFatalHostHalt(
         siteFor(s, node, fn),
         ERROR_ATOMS[ERROR_IDS.RILL_R005],
         `Pipe variable '$' is undefined`
@@ -675,7 +689,7 @@ export async function evaluateFieldAccessVariable(
     // .$variable (named variable as key)
     keyValue = getVariable(s.ctx, access.variableName);
     if (keyValue === undefined) {
-      throwCatchableHostHalt(
+      throwFatalHostHalt(
         siteFor(s, node, fn),
         ERROR_ATOMS[ERROR_IDS.RILL_R005],
         `Variable '${access.variableName}' is undefined`

@@ -30,7 +30,7 @@ r[datetime.gt.operator] .gt yields what > yields
 
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
-| The argument is not a datetime (`datetime.no-arithmetic`) | RILL-R002 | Yes |
+| The argument is not a datetime (`datetime.no-arithmetic`) | RILL-R002 | No |
 
 ## Examples
 

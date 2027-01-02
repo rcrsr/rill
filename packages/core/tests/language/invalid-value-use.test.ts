@@ -157,7 +157,7 @@ describe('Invalid value in a collection literal', () => {
   });
 });
 
-const CAUGHT = 'guard { 1 == "a" } => $r\n';
+const CAUGHT = 'guard { "a" -> number } => $r\n';
 
 describe('Status of an invalid value', () => {
   rule('invalid-value.origin', 'invalid-value.status').it(
@@ -165,12 +165,12 @@ describe('Status of an invalid value', () => {
     async () => {
       expect(
         await run(
-          `${CAUGHT}list[$r.!, $r.!code == #TYPE_MISMATCH, $r.!message, $r.!provider -> :?string, $r.!raw -> :?string, $r.!trace -> :?list]`
+          `${CAUGHT}list[$r.!, $r.!code == #RILL_R038, $r.!message, $r.!provider -> :?string, $r.!raw -> :?string, $r.!trace -> :?list]`
         )
       ).toEqual([
         true,
         true,
-        'Cannot compare number with string using ==',
+        'cannot convert string "a" to number',
         true,
         true,
         true,
@@ -211,7 +211,7 @@ describe('Using and holding an invalid value', () => {
     ['a pipe into a block', '$r -> { $ }'],
     ['a conversion', '$r -> string'],
   ])('%s raises the held halt', async (_name, use) => {
-    await expectHalt(() => run(`${CAUGHT}${use}`), { code: 'TYPE_MISMATCH' });
+    await expectHalt(() => run(`${CAUGHT}${use}`), { code: 'RILL_R038' });
   });
 
   rule('invalid-value.hold').it(
@@ -223,4 +223,134 @@ describe('Using and holding an invalid value', () => {
       ]);
     }
   );
+});
+
+/** A script operand holding an invalid value, and the code that value holds. */
+const HELD_SOURCES = [
+  { source: 'a host function', setup: 'bad() => $b\n', code: 'CONFLICT' },
+  {
+    source: 'a caught conversion',
+    setup: 'guard { "a" -> number } => $b\n',
+    code: 'RILL_R038',
+  },
+];
+
+const OPERAND_FORMS = [
+  ['a left ordering operand', '$b < 1'],
+  ['a right ordering operand', '1 > $b'],
+  ['a unary minus operand', '-$b'],
+  ['a variable dict key', 'dict[$b: 1]'],
+  ['a computed dict key', 'dict[($b): 1]'],
+  ['a variable slice bound', 'list[1, 2] -> slice<$b:>'],
+  ['a computed slice bound', 'list[1, 2] -> slice<($b):>'],
+] as const;
+
+describe.each(HELD_SOURCES)(
+  'Invalid value from $source as an operand',
+  ({ setup, code }) => {
+    function runWithBad(script: string): Promise<unknown> {
+      const ctx = createRuntimeContext({
+        functions: {
+          bad: {
+            returnType: anyTypeValue,
+            params: [],
+            fn: () =>
+              ctx.invalidate(new Error('inner'), {
+                code: 'CONFLICT',
+                provider: 'test',
+              }),
+          },
+        },
+      });
+      return execute(parse(script), ctx).then(({ result }) => result);
+    }
+
+    rule('invalid-value.access').it.each(OPERAND_FORMS)(
+      'raises the held halt for %s',
+      async (_name, use) => {
+        await expectHalt(() => runWithBad(`${setup}${use}`), { code });
+      }
+    );
+
+    rule('invalid-value.access').it.each(OPERAND_FORMS)(
+      'lets guard catch the held halt for %s',
+      async (_name, use) => {
+        expect(
+          await runWithBad(`${setup}guard { ${use} } => $r\n"{$r.!code}"`)
+        ).toBe(`#${code}`);
+      }
+    );
+  }
+);
+
+describe('Invalid host value used directly as an operand', () => {
+  rule('invalid-value.access').it.each([
+    ['a left ordering operand', 'bad() < 1'],
+    ['a right ordering operand', '1 > bad()'],
+    ['a unary minus operand', '-bad()'],
+  ])('lets guard catch the held halt for %s', async (_name, use) => {
+    const ctx = createRuntimeContext({
+      functions: {
+        bad: {
+          returnType: anyTypeValue,
+          params: [],
+          fn: () =>
+            ctx.invalidate(new Error('inner'), {
+              code: 'CONFLICT',
+              provider: 'test',
+            }),
+        },
+      },
+    });
+    const { result } = await execute(
+      parse(`guard { ${use} } => $r\n"{$r.!code}"`),
+      ctx
+    );
+    expect(result).toBe('#CONFLICT');
+  });
+});
+
+describe('Invalid value picked by destructure', () => {
+  function runWithHolders(script: string): Promise<unknown> {
+    const ctx = createRuntimeContext({
+      functions: {
+        lst: {
+          returnType: anyTypeValue,
+          params: [],
+          fn: () => [bad()],
+        },
+        dct: {
+          returnType: anyTypeValue,
+          params: [],
+          fn: () => ({ a: bad() }),
+        },
+      },
+    });
+    function bad(): RillValue {
+      return ctx.invalidate(new Error('inner'), {
+        code: 'CONFLICT',
+        provider: 'test',
+      });
+    }
+    return execute(parse(script), ctx).then(({ result }) => result);
+  }
+
+  rule('invalid-value.access').it.each([
+    ['a nested pattern', 'lst() -> destruct<destruct<$x>>'],
+    ['a typed list capture', 'lst() -> destruct<$x:string>'],
+    ['a typed key capture', 'dct() -> destruct<a: $x:string>'],
+  ])('lets guard catch the held halt for %s', async (_name, use) => {
+    expect(await runWithHolders(`guard { ${use} } => $r\n"{$r.!code}"`)).toBe(
+      '#CONFLICT'
+    );
+  });
+
+  rule('invalid-value.hold').it.each([
+    ['a list capture', 'lst() -> destruct<$x>'],
+    ['a key capture', 'dct() -> destruct<a: $x>'],
+    ['a list capture typed any', 'lst() -> destruct<$x:any>'],
+    ['a key capture typed dict', 'dct() -> destruct<a: $x:dict>'],
+  ])('holds the invalid value bound by %s', async (_name, use) => {
+    expect(await runWithHolders(`${use}\n"{$x.!code}"`)).toBe('#CONFLICT');
+  });
 });

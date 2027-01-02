@@ -127,10 +127,10 @@ as `selection.default-last-step` states for a value. It MUST NOT recover any oth
 
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
-| `.inner` read on a leaf type | RILL-R003 | Yes |
-| `.outer` read on a type with no outer | RILL-R003 | Yes |
-| `.defaults` read on a type with no named fields | RILL-R003 | Yes |
-| `.annotations` read on a tuple type or a type with no fields | RILL-R003 | Yes |
+| `.inner` read on a leaf type | RILL-R003 | No |
+| `.outer` read on a type with no outer | RILL-R003 | No |
+| `.defaults` read on a type with no named fields | RILL-R003 | No |
+| `.annotations` read on a tuple type or a type with no fields | RILL-R003 | No |
 
 ## Examples
 

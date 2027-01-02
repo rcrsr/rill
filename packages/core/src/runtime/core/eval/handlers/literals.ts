@@ -154,7 +154,7 @@ function captureClosureAnnotations(ctx: RuntimeContext): Promise<{
  * @param s - Evaluator state
  * @param node - PassNode from AST
  * @returns Current pipe value
- * @throws RuntimeHaltSignal (catchable, RILL-R005) if $ not bound
+ * @throws RuntimeHaltSignal (non-catchable, RILL-R005) if $ not bound
  */
 // oxlint-disable-next-line require-await -- the unbound-pipe guard halts synchronously; the async boundary turns it into a rejection
 export async function evaluatePass(
@@ -162,7 +162,7 @@ export async function evaluatePass(
   node: PassNode
 ): Promise<RillValue> {
   if (s.ctx.pipeValue === null) {
-    throwCatchableHostHalt(
+    throwFatalHostHalt(
       {
         location: node.span?.start,
         sourceId: s.ctx.sourceId,
@@ -448,7 +448,7 @@ function requireNonEmptyKeys(
   noun: 'dict' | 'map'
 ): void {
   if (keys.length === 0) {
-    throwCatchableHostHalt(
+    throwFatalHostHalt(
       site,
       ERROR_ATOMS[ERROR_IDS.RILL_R002],
       `Multi-key ${noun} entry requires non-empty list`
@@ -482,7 +482,7 @@ async function evaluateMultiKeyStrings(
   for (const key of keys) {
     if (typeof key !== 'string') {
       const keyType = inferType(key);
-      throwCatchableHostHalt(
+      throwFatalHostHalt(
         site,
         ERROR_ATOMS[ERROR_IDS.RILL_R002],
         `Multi-key dict entry keys must be string, got ${keyType}; quote the key`,
@@ -540,8 +540,10 @@ export function assertStringVariableKey(
   span: { readonly start: SourceLocation },
   fn: string
 ): asserts value is string {
+  // An invalid key raises the halt it holds before its type is checked.
+  accessHaltGateFast(value, fn, () => span.start, s.ctx.sourceId);
   if (typeof value !== 'string') {
-    throwCatchableHostHalt(
+    throwFatalHostHalt(
       { location: span.start, sourceId: s.ctx.sourceId, fn },
       ERROR_ATOMS[ERROR_IDS.RILL_R002],
       `Dict key must be string, got ${inferType(value)}`
@@ -559,8 +561,10 @@ export function assertStringComputedKey(
   span: { readonly start: SourceLocation },
   fn: string
 ): asserts value is string {
+  // An invalid key raises the halt it holds before its type is checked.
+  accessHaltGateFast(value, fn, () => span.start, s.ctx.sourceId);
   if (typeof value !== 'string') {
-    throwCatchableHostHalt(
+    throwFatalHostHalt(
       { location: span.start, sourceId: s.ctx.sourceId, fn },
       ERROR_ATOMS[ERROR_IDS.RILL_R002],
       `Dict key evaluated to ${inferType(value)}, expected string`
@@ -572,7 +576,7 @@ export function assertStringComputedKey(
  * Reject dict keys that collide with reserved method names (len, first,
  * empty, eq, ne, keys, values, entries) or reserved brand keys used
  * internally to discriminate runtime value shapes (__type, __rill_atom,
- * __rill_tuple, etc.). Halts catchably when the key is unusable; a no-op
+ * __rill_tuple, etc.). Halts non-catchably when the key is unusable; a no-op
  * otherwise.
  */
 export function assertUsableDictKey(
@@ -581,7 +585,7 @@ export function assertUsableDictKey(
   span: { readonly start: SourceLocation }
 ): void {
   if (isReservedMethod(stringKey)) {
-    throwCatchableHostHalt(
+    throwFatalHostHalt(
       {
         location: span.start,
         sourceId: s.ctx.sourceId,
@@ -597,7 +601,7 @@ export function assertUsableDictKey(
   }
 
   if (isReservedBrandKey(stringKey)) {
-    throwCatchableHostHalt(
+    throwFatalHostHalt(
       {
         location: span.start,
         sourceId: s.ctx.sourceId,
@@ -655,7 +659,7 @@ export async function evaluateDict(
           pairs.push([key, value]);
         }
       } else {
-        throwCatchableHostHalt(
+        throwFatalHostHalt(
           {
             location: entry.span.start,
             sourceId: s.ctx.sourceId,
@@ -691,7 +695,7 @@ export async function evaluateDict(
 
           // Variable undefined
           if (varValue === undefined) {
-            throwCatchableHostHalt(
+            throwFatalHostHalt(
               {
                 location: entry.span.start,
                 sourceId: s.ctx.sourceId,

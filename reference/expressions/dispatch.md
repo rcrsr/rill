@@ -67,8 +67,8 @@ A block held by a map entry MUST run with `$` bound to the key.
 
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
-| A non-number piped into a list | RILL-R002 | Yes |
-| A multi-key list element is not a string | RILL-R002 | Yes |
+| A non-number piped into a list | RILL-R002 | No |
+| A multi-key list element is not a string | RILL-R002 | No |
 
 ## Examples
 

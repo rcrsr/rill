@@ -18,6 +18,8 @@ import {
   throwCatchableHostHalt,
   throwFatalHostHalt,
   throwTypeHalt,
+  throwCatchableTypeHalt,
+  accessHaltGate,
 } from '../../../core/types/halt.js';
 import type { TypeHaltSite } from '../../../core/types/halt.js';
 import { isInvalid, isVacant } from '../../../core/types/status.js';
@@ -225,7 +227,7 @@ export const COLLECTION_FUNCTIONS: Record<string, RillFunction> = {
       let concurrency: number | undefined;
       if (options !== null && options !== undefined) {
         if (!isDict(options)) {
-          throwCatchableHostHalt(
+          throwFatalHostHalt(
             buildSite('fan', ctx, location),
             'TYPE_MISMATCH',
             `fan: options must be a dict, got ${inferType(options)}`
@@ -236,7 +238,8 @@ export const COLLECTION_FUNCTIONS: Record<string, RillFunction> = {
         ];
         if (concurrencyOpt !== undefined && concurrencyOpt !== null) {
           if (typeof concurrencyOpt !== 'number') {
-            throwCatchableHostHalt(
+            accessHaltGate(concurrencyOpt, buildSite('fan', ctx, location));
+            throwFatalHostHalt(
               buildSite('fan', ctx, location),
               'TYPE_MISMATCH',
               `fan: options.concurrency must be a number, got ${inferType(concurrencyOpt)}`
@@ -247,7 +250,7 @@ export const COLLECTION_FUNCTIONS: Record<string, RillFunction> = {
             !Number.isInteger(concurrencyOpt) ||
             concurrencyOpt <= 0
           ) {
-            throwCatchableHostHalt(
+            throwFatalHostHalt(
               buildSite('fan', ctx, location),
               'INVALID_INPUT',
               `fan: options.concurrency must be a positive integer, got ${concurrencyOpt}`
@@ -258,7 +261,7 @@ export const COLLECTION_FUNCTIONS: Record<string, RillFunction> = {
 
         for (const key of Object.keys(options)) {
           if (key !== 'concurrency') {
-            throwCatchableHostHalt(
+            throwFatalHostHalt(
               buildSite('fan', ctx, location),
               'INVALID_INPUT',
               `fan: unknown option '${key}'; recognized options are 'concurrency'`
@@ -532,7 +535,7 @@ export const COLLECTION_FUNCTIONS: Record<string, RillFunction> = {
       let concurrency: number | undefined;
       if (options !== null && options !== undefined) {
         if (!isDict(options)) {
-          throwCatchableHostHalt(
+          throwFatalHostHalt(
             buildSite('filter', ctx, location),
             'TYPE_MISMATCH',
             `filter: options must be a dict, got ${inferType(options)}`
@@ -543,7 +546,8 @@ export const COLLECTION_FUNCTIONS: Record<string, RillFunction> = {
         ];
         if (concurrencyOpt !== undefined && concurrencyOpt !== null) {
           if (typeof concurrencyOpt !== 'number') {
-            throwCatchableHostHalt(
+            accessHaltGate(concurrencyOpt, buildSite('filter', ctx, location));
+            throwFatalHostHalt(
               buildSite('filter', ctx, location),
               'TYPE_MISMATCH',
               `filter: options.concurrency must be a number, got ${inferType(concurrencyOpt)}`
@@ -554,7 +558,7 @@ export const COLLECTION_FUNCTIONS: Record<string, RillFunction> = {
             !Number.isInteger(concurrencyOpt) ||
             concurrencyOpt <= 0
           ) {
-            throwCatchableHostHalt(
+            throwFatalHostHalt(
               buildSite('filter', ctx, location),
               'INVALID_INPUT',
               `filter: options.concurrency must be a positive integer, got ${concurrencyOpt}`
@@ -565,7 +569,7 @@ export const COLLECTION_FUNCTIONS: Record<string, RillFunction> = {
 
         for (const key of Object.keys(options)) {
           if (key !== 'concurrency') {
-            throwCatchableHostHalt(
+            throwFatalHostHalt(
               buildSite('filter', ctx, location),
               'INVALID_INPUT',
               `filter: unknown option '${key}'; recognized options are 'concurrency'`
@@ -604,7 +608,7 @@ export const COLLECTION_FUNCTIONS: Record<string, RillFunction> = {
           );
         }
         if (typeof result !== 'boolean') {
-          throwCatchableHostHalt(
+          throwFatalHostHalt(
             buildSite('filter', ctx, location),
             'TYPE_MISMATCH',
             `filter: predicate must return bool, got ${inferType(result)}`
@@ -709,8 +713,13 @@ export const COLLECTION_FUNCTIONS: Record<string, RillFunction> = {
               rejectBreakAsHalt(e, site);
               throw e;
             }
+            // An invalid key is recoverable; an empty one could have been
+            // tested for, so it is fatal.
             if (isVacant(key)) {
-              throwTypeHalt(
+              const haltVacantKey = isInvalid(key)
+                ? throwCatchableTypeHalt
+                : throwTypeHalt;
+              haltVacantKey(
                 site,
                 'INVALID_INPUT',
                 'sort: key extractor returned vacant value',

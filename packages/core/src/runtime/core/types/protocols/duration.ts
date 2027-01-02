@@ -13,7 +13,7 @@
 import type { RillValue } from '../structures.js';
 import type { TypeDefinition } from './types.js';
 import { isDuration } from '../guards.js';
-import { throwTypeHalt, throwCatchableHostHalt } from '../halt.js';
+import { throwCatchableTypeHalt, throwFatalHostHalt } from '../halt.js';
 import { formatDurationText } from '../duration-units.js';
 import { requireDurationInRange } from '../duration-limit.js';
 import { requireDuration } from './shared.js';
@@ -65,7 +65,7 @@ function compareDuration(a: RillValue, b: RillValue): number {
   const msDiff = da.ms - db.ms;
   if ((monthsDiff > 0 && msDiff < 0) || (monthsDiff < 0 && msDiff > 0)) {
     const message = 'Cannot order durations with different calendar components';
-    throwCatchableHostHalt(
+    throwFatalHostHalt(
       { fn: 'compare-duration', preserveHostShape: true },
       ERROR_ATOMS[ERROR_IDS.RILL_R002],
       message
@@ -116,7 +116,7 @@ function deserializeDuration(data: unknown): RillValue {
   ) {
     const obj = data;
     if (typeof obj.months !== 'number' || typeof obj.ms !== 'number') {
-      throwTypeHalt(
+      throwCatchableTypeHalt(
         { fn: 'deserialize-duration' },
         'INVALID_INPUT',
         'Cannot deserialize duration: months and ms must be numbers',
@@ -135,7 +135,7 @@ function deserializeDuration(data: unknown): RillValue {
       ms: obj.ms,
     };
   }
-  return throwTypeHalt(
+  return throwCatchableTypeHalt(
     { fn: 'deserialize-duration' },
     'INVALID_INPUT',
     `Cannot deserialize ${typeof data} as duration, expected number or {months, ms}`,

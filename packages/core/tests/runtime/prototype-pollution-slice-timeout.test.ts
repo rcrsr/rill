@@ -24,7 +24,7 @@ import { RESERVED_BRAND_KEYS } from '../../src/runtime/core/values.js';
 
 /**
  * Asserts `exec` halts with a message matching `pattern`, accepting either a
- * `RuntimeHaltSignal` (unmapped atom) or a `RuntimeError` (a catchable halt
+ * `RuntimeHaltSignal` (unmapped atom) or a `RuntimeError` (a halt
  * whose atom is mapped to a host-facing error id at the execute() boundary).
  */
 async function expectHalts(
@@ -115,18 +115,18 @@ describe('.at() fractional index guard', () => {
     );
   });
 
-  it('guard recovers a fractional list index', async () => {
-    const result = await run(
-      'guard { list[1, 2, 3] -> .at(1.5) } => $r  $r.! ? "recovered" ! "no-halt"'
-    );
-    expect(result).toBe('recovered');
+  it('escapes guard on a fractional list index', async () => {
+    await expectHalt(() => run('guard { list[1, 2, 3] -> .at(1.5) }'), {
+      code: 'INVALID_INPUT',
+      messagePattern: /must be an integer/,
+    });
   });
 
-  it('guard recovers a fractional string index', async () => {
-    const result = await run(
-      'guard { "abc" -> .at(1.5) } => $r  $r.! ? "recovered" ! "no-halt"'
-    );
-    expect(result).toBe('recovered');
+  it('escapes guard on a fractional string index', async () => {
+    await expectHalt(() => run('guard { "abc" -> .at(1.5) }'), {
+      code: 'INVALID_INPUT',
+      messagePattern: /must be an integer/,
+    });
   });
 });
 

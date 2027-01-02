@@ -72,7 +72,7 @@ A capture annotation on a variable already locked MUST NOT change the lock. `1 =
 
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
-| A later capture has a value that lacks the locked type | RILL-R001 | Yes |
+| A later capture has a value that lacks the locked type | RILL-R001 | No |
 
 ## Examples
 

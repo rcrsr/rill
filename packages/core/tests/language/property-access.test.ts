@@ -576,11 +576,11 @@ describe('implicit $ property access bug', () => {
       }
     );
 
-    it('$l[1.5] is catchable via guard and keeps the INVALID_INPUT code', async () => {
-      const result = await run(
-        'list[1, 2, 3] => $l\nguard { $l[1.5] } => $r\n($r.!code == #INVALID_INPUT)'
-      );
-      expect(result).toBe(true);
+    it('escapes guard on $l[1.5] with the INVALID_INPUT code', async () => {
+      await expectHalt(() => run('list[1, 2, 3] => $l\nguard { $l[1.5] }'), {
+        code: 'INVALID_INPUT',
+        messagePattern: 'List index must be an integer, got 1.5',
+      });
     });
 
     rule('selection.negative').it(

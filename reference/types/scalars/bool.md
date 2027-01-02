@@ -73,10 +73,10 @@ A bool MUST satisfy `:bool`. A value of any other type MUST halt `:bool` with `#
 
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
-| A bool is ordered with `<`, `>`, `<=`, or `>=` | RILL-R002 | Yes |
-| `!` or a `?` condition receives a non-bool | RILL-R002 | Yes |
-| A value outside the bool routes is converted to bool | RILL-R036 | Yes |
-| A non-bool is asserted as `:bool` | `#TYPE_MISMATCH` | Yes |
+| A bool is ordered with `<`, `>`, `<=`, or `>=` | RILL-R002 | No |
+| `!` or a `?` condition receives a non-bool | RILL-R002 | No |
+| A value outside the bool routes is converted to bool | RILL-R036 | No |
+| A non-bool is asserted as `:bool` | `#TYPE_MISMATCH` | No |
 
 ## Examples
 

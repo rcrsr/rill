@@ -111,9 +111,9 @@ describe('Rill Runtime: datetime ordering methods reject non-datetimes', () => {
     }
   );
 
-  it('guard recovers the halt', async () => {
-    expect(
-      await run(`guard { ${EARLIER} -> .lt(5) } => $r\n$r.!code == #RILL_R002`)
-    ).toBe(true);
+  it('escapes guard', async () => {
+    await expectHalt(() => run(`guard { ${EARLIER} -> .lt(5) }`), {
+      code: 'RILL_R002',
+    });
   });
 });

@@ -33,7 +33,7 @@ r[duration.total_ms.calendar] .total_ms on a duration with months halts
 
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
-| The receiver's month count is not 0 | `#INVALID_INPUT` | Yes |
+| The receiver's month count is not 0 | `#INVALID_INPUT` | No |
 
 ## Examples
 
@@ -43,7 +43,6 @@ list[duration("2h").total_ms, duration("1s0.5ms").total_ms]
 ```
 
 ```rill
-guard { duration("1mo1d").total_ms } => $r
-$r.!code
-# Result: #INVALID_INPUT
+# Error: total_ms is not defined for calendar durations
+duration("1mo1d").total_ms
 ```

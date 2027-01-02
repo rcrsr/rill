@@ -24,11 +24,12 @@ import { createChildContext } from '../../core/context.js';
 import { validateStreamChunk } from '../../core/eval/handlers/collections.js';
 import { accessHaltGate } from '../../core/eval/handlers/access.js';
 import {
-  throwCatchableHostHalt,
-  throwTypeHalt,
+  throwCatchableTypeHalt,
+  throwFatalHostHalt,
   type TypeHaltSite,
 } from '../../core/types/halt.js';
 import { inferType } from '../../core/types/registrations.js';
+import { ERROR_ATOMS, ERROR_IDS } from '../../../error-registry.js';
 
 const EMPTY_STEP: Record<string, RillValue> = Object.freeze({});
 
@@ -39,7 +40,8 @@ function getStepView(step: RillValue): Record<string, RillValue> {
 
 /**
  * Validate that `value` is a non-negative integer and return it.
- * Halts catchably with #INVALID_INPUT otherwise. `site` must carry `fn`.
+ * Halts with #INVALID_INPUT otherwise; recovery does not catch the halt.
+ * `site` must carry `fn`.
  */
 export function requireNonNegativeInteger(
   value: number,
@@ -48,14 +50,14 @@ export function requireNonNegativeInteger(
   site: TypeHaltSite
 ): number {
   if (!Number.isInteger(value)) {
-    throwCatchableHostHalt(
+    throwFatalHostHalt(
       site,
       'INVALID_INPUT',
       `${fn}: ${param} must be an integer, got ${value}`
     );
   }
   if (value < 0) {
-    throwCatchableHostHalt(
+    throwFatalHostHalt(
       site,
       'INVALID_INPUT',
       `${fn}: ${param} cannot be negative, got ${value}`
@@ -88,9 +90,8 @@ export function requireNonNegativeInteger(
  * user-authored iterator that returns `{done: false, next: ...}` with no
  * `value` field never increments `produced` and would otherwise loop
  * forever. Mirrors the expandIterator/expandStream DEFAULT_MAX_ITERATIONS guard. Raised as
- * a catchable #RILL_R010, matching batch/window/start_when/stop_when
- * (functions/slicing.ts): a guard block can recover from a runaway
- * take()/skip() input.
+ * a non-catchable #RILL_R010, matching batch/window/start_when/stop_when
+ * (functions/slicing.ts): a step limit is never recovered.
  */
 export async function walkIteratorSteps(
   start: RillValue,
@@ -123,9 +124,9 @@ export async function walkIteratorSteps(
     const view = getStepView(current);
     if (view['done'] === true) break;
     if (steps >= DEFAULT_MAX_ITERATIONS) {
-      throwCatchableHostHalt(
+      throwFatalHostHalt(
         site,
-        'RILL_R010',
+        ERROR_ATOMS[ERROR_IDS.RILL_R010],
         `Iterator/stream exceeded ${DEFAULT_MAX_ITERATIONS} step limit without producing ${cap} value(s)`
       );
     }
@@ -151,7 +152,7 @@ export async function walkIteratorSteps(
       if (expectedType === undefined) {
         expectedType = actualType;
       } else if (actualType !== expectedType) {
-        throwTypeHalt(
+        throwCatchableTypeHalt(
           site,
           'TYPE_MISMATCH',
           `Chunk type mismatch: expected ${expectedType}, got ${actualType}`,
@@ -177,9 +178,10 @@ export async function walkIteratorSteps(
     // reach the first chunk.
     const nextClosure = view['next'];
     if (nextClosure === undefined || !isCallable(nextClosure)) {
-      throwCatchableHostHalt(
+      if (nextClosure !== undefined) accessHaltGate(nextClosure, site);
+      throwFatalHostHalt(
         site,
-        'RILL_R002',
+        ERROR_ATOMS[ERROR_IDS.RILL_R002],
         'Iterator/stream .next must be a function'
       );
     }
@@ -200,9 +202,9 @@ export async function walkIteratorSteps(
     // `.next` protocol violation.
     accessHaltGate(nextStep, site);
     if (typeof nextStep !== 'object' || nextStep === null) {
-      throwCatchableHostHalt(
+      throwFatalHostHalt(
         site,
-        'RILL_R002',
+        ERROR_ATOMS[ERROR_IDS.RILL_R002],
         'Iterator/stream .next must return an object'
       );
     }
@@ -404,7 +406,7 @@ function bindElement(
 }
 
 /**
- * Assert that `value` is a function, halting catchably otherwise with
+ * Assert that `value` is a function, halting non-catchably otherwise with
  * "<op>: <role> must be a function, got <type>". `code` is the halt's error
  * code and `site` must carry `fn`.
  */
@@ -416,7 +418,8 @@ export function requireFunctionArg(
   site: TypeHaltSite
 ): asserts value is RillCallable {
   if (!isCallable(value)) {
-    throwCatchableHostHalt(
+    accessHaltGate(value, site);
+    throwFatalHostHalt(
       site,
       code,
       `${op}: ${role} must be a function, got ${inferType(value)}`

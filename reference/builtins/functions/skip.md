@@ -41,7 +41,7 @@ fractional `n` in `slicing.integer`. Reading an iterator is bounded by `slicing-
 
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
-| `n` is negative | `#INVALID_INPUT` | Yes |
+| `n` is negative | `#INVALID_INPUT` | No |
 
 ## Examples
 

@@ -74,10 +74,10 @@ and `.^effective` read a value's type (`introspection.type-probe`, `carried-type
 
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
-| `.^key` names a key the function lacks | RILL-R008 | Yes |
-| `.^key` on a value that is not a function | RILL-R003 | Yes |
-| `.params` on a function | RILL-R008 | Yes |
-| `.^input` or `.^output` on a function that stores neither | RILL-R008 | Yes |
+| `.^key` names a key the function lacks | RILL-R008 | No |
+| `.^key` on a value that is not a function | RILL-R003 | No |
+| `.params` on a function | RILL-R008 | No |
+| `.^input` or `.^output` on a function that stores neither | RILL-R008 | No |
 
 ## Examples
 

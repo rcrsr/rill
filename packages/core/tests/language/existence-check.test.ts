@@ -167,7 +167,7 @@ describe('Existence Check', () => {
 
     it('returns false when the receiver is an invalid value caught by guard', async () => {
       const result = await run(`
-        guard { 1 -> :string } => $x
+        guard { "a" -> number } => $x
         $x.?
       `);
       expect(result).toBe(false);
@@ -256,12 +256,11 @@ describe('Existence Check', () => {
       expect(await run('dict[a: 1] => $d\n$d.?x')).toBe(false);
     });
 
-    it('is catchable under guard', async () => {
-      expect(
-        await run(
-          'dict[a: 1] => $d\nguard { $d.x.?y } => $r\n$r.!code == #RILL_R009'
-        )
-      ).toBe(true);
+    it('escapes guard', async () => {
+      await expectHalt(() => run('dict[a: 1] => $d\nguard { $d.x.?y }'), {
+        code: 'RILL_R009',
+        messagePattern: "Dict has no field 'x'",
+      });
     });
 
     rule('selection.default-last-step').it(

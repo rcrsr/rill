@@ -62,7 +62,7 @@ Child scopes can READ parent variables but cannot WRITE or redeclare them. Loop 
 
 ### 6. Errors halt — recover with `guard`
 
-No try/catch. Failures throw runtime errors (uncatchable) or produce **invalid values** that halt on access. Recover access halts with `guard { }` or `retry(attempts: N) { }`. Inspect with `.!`, `.!code`, `.!message`.
+No try/catch. A halt the script could have checked for (type mismatch, missing field, out-of-range index, `1 / 0`, `error`, `assert`) is uncatchable; probe before the operation. A failure no check can rule out (host failure, timeout, unparsable content) is catchable: recover it with `guard { }` or `retry(attempts: N) { }`, which yield an **invalid value**. Inspect with `.!`, `.!code`, `.!message`.
 
 ### 7. Value semantics
 
@@ -177,7 +177,7 @@ Use parentheses to override.
 | `fold` | `fold(list, init, fn)` | Reduce to single value; `$@` = accumulator |
 | `acc` | `acc(list, init, fn)` | Like `fold` but emits accumulator at each step |
 | `sort` | `sort(list, key_fn?)` | Stable ascending sort; dict and ordered input return `ordered`, map input returns a `map` sorted by key (or by key function result), tuple input returns `list`; iterators are materialized; over 10,000 elements halts `RILL-R010` (fatal) |
-| `take` | `take(list, n: int) -> list[T]` | First n elements; `n < 0` halts `#INVALID_INPUT`; a result over 10,000 halts `RILL_R010` (catchable) |
+| `take` | `take(list, n: int) -> list[T]` | First n elements; `n < 0` halts `#INVALID_INPUT`; a result over 10,000 halts `RILL-R010` (fatal) |
 | `skip` | `skip(list, n: int) -> list[T]` | Drop first n elements; `n < 0` halts `#INVALID_INPUT`; n past length → empty |
 | `cycle` | `cycle(list) -> iterator[T]` | Repeat input indefinitely as iterator; empty input → empty; bound at consumer |
 | `batch` | `batch(list, n: int, options?) -> stream[list[T]]` | Chunks of n; `drop_partial: true` discards trailing short chunk |
@@ -185,7 +185,7 @@ Use parentheses to override.
 | `start_when` | `start_when(list, predicate: fn) -> stream[T]` | Yield from first match onward; predicate must return `bool` |
 | `stop_when` | `stop_when(list, predicate: fn) -> stream[T]` | Yield through first match (inclusive); predicate must return `bool` |
 | `pass { body }` | `pass { body }` | Side-effect block; pipe value flows through unchanged; halts in body propagate |
-| `pass(ignore_halts: true)` | `pass(ignore_halts: true) { body }` | Side-effect block; suppresses catchable halts in body; options `ignore_halts` and `async` are bools (an unknown option halts #TYPE_MISMATCH); angle-bracket options are RILL-P025 |
+| `pass(ignore_halts: true)` | `pass(ignore_halts: true) { body }` | Side-effect block; suppresses catchable halts in body (script errors such as `1 / 0` still propagate); options `ignore_halts` and `async` are bools (an unknown option halts #TYPE_MISMATCH); angle-bracket options are RILL-P025 |
 
 ## Script return values
 
@@ -711,7 +711,7 @@ Invalid annotation keys produce a runtime error.
 | `fold(init, ...)` | sequential | final accumulator only | no |
 | `sort` | eager | sorted list, `ordered` for dict or ordered input, `map` for map input | no |
 
-Sources: list, tuple, string, dict, ordered, map, iterator, stream. Any other value halts catchable RILL-R002 naming the kind. A source over 10,000 elements halts fatally with RILL-R010 in seq, fan, filter, fold, acc, and sort before any body runs, so `break` cannot stop it early; bound it with `take(n)`. Streams and iterators pull lazily in seq and acc, so `break` still bounds them. take, batch, window, start_when, and stop_when cap output at 10,000 with a catchable RILL-R010. A tuple iterates like a list; an ordered binds `$.key` and `$.value` in insertion order.
+Sources: list, tuple, string, dict, ordered, map, iterator, stream. Any other value halts non-catchable RILL-R002 naming the kind. A source over 10,000 elements halts fatally with RILL-R010 in seq, fan, filter, fold, acc, and sort before any body runs, so `break` cannot stop it early; bound it with `take(n)`. Streams and iterators pull lazily in seq and acc, so `break` still bounds them. take, batch, window, start_when, and stop_when cap output at 10,000 with a non-catchable RILL-R010. A tuple iterates like a list; an ordered binds `$.key` and `$.value` in insertion order.
 
 `$@` is the accumulator in `fold` and `acc`. See `stdlib` for `sort` details (key extractor, multi-key tuple projection, descending via `.reverse`).
 
@@ -788,7 +788,7 @@ Error contracts (both operators):
 
 | Error | Cause |
 |---|---|
-| `#RILL_R040` | Predicate argument is not callable |
+| `RILL-R040` | Predicate argument is not callable |
 | `#TYPE_MISMATCH` | Predicate returns a non-`bool` value |
 
 Example:
@@ -823,7 +823,7 @@ Note: the old angle-bracket form `pass<on_error: #IGNORE>` is a parse error (RIL
 | `pass(async: true) { body }` | Fire-and-forget; body dispatched without blocking; pipe value returned immediately |
 | `pass(async: true, ignore_halts: true) { body }` | Fire-and-forget; body halt suppressed |
 
-`ignore_halts: true` suppresses catchable halts inside the body. Non-catchable halts (for example `error` and `assert`) and `ControlSignal` (`break`, `return`) still propagate.
+`ignore_halts: true` suppresses catchable halts inside the body. Non-catchable halts (for example `error`, `assert`, and `1 / 0`) and `ControlSignal` (`break`, `return`) still propagate.
 
 `pass(async: true)` bodies may complete after downstream operators run. Scripts must not depend on body completion order relative to downstream execution.
 
@@ -848,8 +848,8 @@ Atoms, status sidecars, `guard`, `retry`, vacancy, and recovery patterns.
 
 | Failure | Caused by | Caught by |
 |---|---|---|
-| Runtime error (uncatchable) | `error`, `assert`, parameter type mismatch, any halt inside a source module loaded by `use<>` | nothing — propagates |
-| Access halt (catchable) | Accessing an **invalid value** (status sidecar populated, e.g. failed `:type` assertion, extension `ctx.invalidate`, divide-by-zero (`RILL-R002`), OOB index or missing field (`RILL-R009`), or failed conversion (`RILL-R038`)) | `guard { }`, `retry(attempts: N) { }` |
+| Script could have checked (uncatchable) | `error`, `assert`, `:type` mismatch, divide-by-zero (`RILL-R002`), OOB index or missing field (`RILL-R009`), undefined name, arity or type error. Also uncatchable: step limits (`RILL-R010`), host contract violations, any halt inside a source module loaded by `use<>` | nothing — propagates |
+| No check exists (catchable) | Host failure (extension `ctx.invalidate`, missing or failing resolver), time bound, value past its range, content that cannot convert (`"a" -> number`, `RILL-R038`) or serialize (`json(tuple[1])`) | `guard { }`, `retry(attempts: N) { }` |
 
 ## Assert and error
 
@@ -941,10 +941,10 @@ Runs the body once. If body halts with a catchable signal, returns the invalid v
     "ok" => $v
     guard { $v.upper }              # "OK"
 
-    guard { "x":number } => $out    # catches access halt
+    guard { json(tuple[1]) } => $out   # a tuple has no JSON form
     $out.!                          # true
-    $out.!code -> string            # "TYPE_MISMATCH"
-    $out.!message                   # "Type assertion failed: expected number, got string"
+    $out.!code -> string            # "INVALID_INPUT"
+    $out.!message                   # "tuples are not JSON-serializable"
 
 Filtered form (catches only matching codes):
 
@@ -958,7 +958,7 @@ Filtered form (catches only matching codes):
 
 Every written `on:` name must be in the core error set. A written name outside it, and a written `on: list[]`, are parse errors (`RILL-P004`). A computed `on` is checked when the guard runs: an empty list halts `#INVALID_INPUT`, a code outside the set halts `#TYPE_MISMATCH`. Options in angle brackets (`guard<on: #X>`) are `RILL-P025`. A bare `guard { ... }` catches every catchable halt.
 
-`guard` does NOT catch halts from `error`, `assert`, a parameter type mismatch, or a source module loaded by `use<>`. Those propagate; a guard around `use<>` catches resolution failures (`RILL-R054`, `RILL-R056`, `RILL-R057`, `RILL-R058`) only, never `RILL-R055`. `guard` DOES catch divide-by-zero (`RILL-R002`), out-of-bounds index or missing field access (`RILL-R009`), failed conversion (`RILL-R038`), and a `filter` predicate that returns an invalid value (`RILL-R001`) — these behave like any other access halt.
+`guard` does NOT catch a halt that a probe, a comparison, or the source text could have ruled out: `error`, `assert`, a `:type` mismatch, divide-by-zero (`RILL-R002`), out-of-bounds index or missing field access (`RILL-R009`), an undefined name, or an arity or type error. It does not catch a step, depth, or in-flight limit (`RILL-R010`, `RILL-P015`), a host contract violation (`RILL-R074`, `RILL-R084`, `RILL-R085`), or a halt raised inside a source module loaded by `use<>`. A guard around `use<>` catches resolution failures (`RILL-R054`, `RILL-R056`), never `RILL-R055`, `RILL-R057`, or `RILL-R058`. A `RILL-P015` parse error is never caught in the script itself, but in a module loaded by `use<>` it arrives as `RILL-R056`, which `guard` catches. `guard` DOES catch failures no check can rule out, such as a failed conversion (`RILL-R038`), an invalid value a host returns, a time bound, and a `filter` predicate that returns an invalid value (`RILL-R001`).
 
 ## Retry
 
@@ -988,7 +988,7 @@ A value is **vacant** when empty (`""`, `0`, `false`, `list[]`, `dict[]`) or inv
 
 `??` recovers only a miss on the last step of an access chain: an out-of-range list index or an absent string key. A non-string selector on a dict is a wrong key and halts `#TYPE_MISMATCH` at a bracket (`dict[a: 1][1] ?? 0`), through `.$k`, and in pipe selection (`1 -> $d ?? 0`); convert it with `-> string`. A miss on an earlier step still halts `RILL-R009`: `$d.x.y ?? 0` with `.x` missing, `$d.b[1] ?? 0` with `.b` missing. `$d.x.?b ?? 0` with `.x` missing halts too. A wrong key type on a list, tuple, or ordered receiver halts `RILL-R002`; on a dict or stream it halts `#TYPE_MISMATCH`.
 
-    guard { "x":number } => $out
+    guard { json(tuple[1]) } => $out
     $out ?? "fallback"              # "fallback" (invalid is vacant)
 
 ## Existence check without halting
@@ -1581,9 +1581,9 @@ Slice (`slice<start:stop:step>`):
     $g.hello("World")                  # call module member
     use<ext:qdrant.search>             # load extension member
 
-`use<>` returns the resolved value (dict, function, or any rill type). Hosts register resolvers; scripts cannot. A `guard` around `use<>` catches resolution failures only; halts inside the module propagate.
+`use<>` returns the resolved value (dict, function, or any rill type). Hosts register resolvers; scripts cannot. A `guard` around `use<>` catches resolution failures only, such as a missing or failing resolver (`RILL-R054`, `RILL-R056`). Circular resolution (`RILL-R055`), a computed identifier that is not a string or has no scheme (`RILL-R057`, `RILL-R058`), and halts inside the module propagate.
 
-`v -> use<...>` on a host-resolved value calls a callable, selects from a dict or list, or converts through a type; any other value halts `RILL-R002`. A source module's result, even a function, is returned as-is. `use<id>:T` asserts the result as `-> :T` does: a mismatch halts `#TYPE_MISMATCH`, which `guard` catches, and `fn(...)` matches exactly. The result carries `T`, so `use<ext:app>:dict => $r` then `$r.^type` is `dict`. In `v -> use<id>:T` the resolved value is asserted before the pipe acts on it.
+`v -> use<...>` on a host-resolved value calls a callable, selects from a dict or list, or converts through a type; any other value halts `RILL-R002`. A source module's result, even a function, is returned as-is. `use<id>:T` asserts the result as `-> :T` does: a mismatch halts `#TYPE_MISMATCH`, which `guard` does not catch, and `fn(...)` matches exactly. The result carries `T`, so `use<ext:app>:dict => $r` then `$r.^type` is `dict`. In `v -> use<id>:T` the resolved value is asserted before the pipe acts on it.
 
 See `control-flow` for iterators and lazy sequences.
 
@@ -1673,7 +1673,7 @@ Example:
 | `range(start, end, step?)` | number sequence (iterator) |
 | `repeat(val, count)` | repeat value n times (iterator); count is a non-negative integer |
 | `enumerate(coll)` | lists: `list[dict[index, value]]`; dicts: `list[dict[index, key, value]]` |
-| `chain($fn)` | apply single function; `chain(val, list[$f, $g])` applies in sequence; a non-function transform halts with catchable `#RILL_R040` |
+| `chain($fn)` | apply single function; `chain(val, list[$f, $g])` applies in sequence; a non-function transform halts with non-catchable `RILL-R040` |
 | `now()` | current datetime |
 | `datetime(...)` | construct datetime (ISO string or named components) |
 | `duration("1h30m")` | construct duration from a printed form |
@@ -1741,7 +1741,7 @@ Errors:
 
 `iterate(seed, fn): stream of T`
 
-Produces an infinite source stream. Emits `seed` first, then calls `fn` with the current value in `$` to produce the next value. The stream never terminates on its own; bound it externally with `take(n)`, or the iteration ceiling (`RILL_R010`) will halt execution.
+Produces an infinite source stream. Emits `seed` first, then calls `fn` with the current value in `$` to produce the next value. The stream never terminates on its own; bound it externally with `take(n)`, or the iteration ceiling (`RILL-R010`) will halt execution.
 
 Pipe form: when piped, the piped value becomes `seed`:
 
@@ -1753,13 +1753,13 @@ Fibonacci using dict pair as seed:
     iterate(dict[a: 0, b: 1], { dict[a: $.b, b: ($.a + $.b)] }) -> take(8) -> seq({ $.a })
     # list[0, 1, 1, 2, 3, 5, 8, 13]
 
-Consuming >10,000 chunks without bounding halts with `RILL_R010` (non-catchable) at the materializing consumer (e.g., `seq`); the same ceiling raised through `take` or `skip` is catchable, so `guard` recovers it. `take(n)` returns at most 10,000 elements; a result over that halts with a catchable `RILL_R010` instead of truncating.
+Consuming >10,000 chunks without bounding halts with `RILL-R010` at the materializing consumer (e.g., `seq`); `take` and `skip` raise the same ceiling. `take(n)` returns at most 10,000 elements; a result over that halts with `RILL-R010` instead of truncating. Every `RILL-R010` is non-catchable.
 
 ## take
 
 `take(list, n: int) -> list[T]`
 
-Returns the first `n` elements. `n < 0` halts with `#INVALID_INPUT`. A result over 10,000 elements halts with a catchable `RILL_R010`. The `list` argument is auto-prepended when piping.
+Returns the first `n` elements. `n < 0` halts with `#INVALID_INPUT`. A result over 10,000 elements halts with a non-catchable `RILL-R010`. The `list` argument is auto-prepended when piping.
 
     range(1, 11) -> take(5)    # list[1, 2, 3, 4, 5]
     list["a", "b", "c"] -> take(2)   # list["a", "b"]
@@ -1852,7 +1852,7 @@ Produces sliding windows of `n` elements. The default `step` equals `n`, giving 
 
 Yields elements starting from the first element where `predicate` returns `true`, then passes all remaining elements through regardless of the predicate. The element that triggers the predicate is included. The `list` argument is auto-prepended when piping.
 
-Predicate must return `bool`. Non-callable predicate halts with `#RILL_R040`. Non-bool return halts with `#TYPE_MISMATCH`.
+Predicate must return `bool`. Non-callable predicate halts with `RILL-R040`. Non-bool return halts with `#TYPE_MISMATCH`.
 
     list[1, 2, 5, 3, 4] -> start_when({ $ > 3 })   # stream[5, 3, 4]
 
@@ -1862,7 +1862,7 @@ Predicate must return `bool`. Non-callable predicate halts with `#RILL_R040`. No
 
 Yields elements up to and including the first element where `predicate` returns `true`, then stops. Inclusive of the matching element. The `list` argument is auto-prepended when piping.
 
-Predicate must return `bool`. Non-callable predicate halts with `#RILL_R040`. Non-bool return halts with `#TYPE_MISMATCH`.
+Predicate must return `bool`. Non-callable predicate halts with `RILL-R040`. Non-bool return halts with `#TYPE_MISMATCH`.
 
     list[1, 2, 5, 3, 4] -> stop_when({ $ > 3 })    # stream[1, 2, 5]
 
@@ -1874,13 +1874,13 @@ Three distinct surfaces:
 
 `pass { body }` — pipe stage that runs `body` for side effects. Pipe value flows through unchanged. Halts in `body` propagate.
 
-`pass(ignore_halts: true) { body }` — same as `pass { body }` but suppresses catchable halts that occur inside `body`. Non-catchable halts (for example `error` and `assert`) and `ControlSignal` (`break`, `return`) still propagate.
+`pass(ignore_halts: true) { body }` — same as `pass { body }` but suppresses catchable halts that occur inside `body`. Non-catchable halts (for example `error`, `assert`, and `1 / 0`) and `ControlSignal` (`break`, `return`) still propagate.
 
 `ignore_halts` and `async` are the recognized options, both bools defaulting to `false`. An unknown option or a non-bool value halts `#TYPE_MISMATCH`. The old form `pass<on_error: #IGNORE>` is a parse error (`RILL-P025`).
 
     5 -> pass { log($) }                        # logs 5, yields 5; halts in body propagate
     5 -> pass(ignore_halts: true) { log($) }     # logs 5, yields 5; body halts suppressed
-    10 -> pass(ignore_halts: true) { 1 / 0 }     # yields 10; body halt suppressed
+    10 -> pass(ignore_halts: true) { json(tuple[1]) }   # yields 10; body halt suppressed
 
 ---
 

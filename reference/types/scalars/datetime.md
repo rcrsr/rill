@@ -118,12 +118,13 @@ A datetime MUST satisfy `:datetime`. A value of any other type MUST halt `:datet
 
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
-| A string, component, or argument count is invalid | `#INVALID_INPUT` | Yes |
-| A call mixes the string, component, and unix forms | `#INVALID_INPUT` | Yes |
-| The first argument is not a string, or a component is not a number | `#TYPE_MISMATCH` | Yes |
-| A spread key names no parameter | RILL-R001 | Yes |
-| A datetime is ordered against a non-datetime or used in arithmetic | RILL-R002 | Yes |
-| A non-datetime is asserted as `:datetime` | `#TYPE_MISMATCH` | Yes |
+| A string does not parse, an integer `year` is past its range, or the components combine to an instant past the datetime range | `#INVALID_INPUT` | Yes |
+| Another component is invalid or missing, or there is no argument | `#INVALID_INPUT` | No |
+| A call mixes the string, component, and unix forms | `#INVALID_INPUT` | No |
+| The first argument is not a string, or a component is not a number | `#TYPE_MISMATCH` | No |
+| A spread key names no parameter | RILL-R001 | No |
+| A datetime is ordered against a non-datetime or used in arithmetic | RILL-R002 | No |
+| A non-datetime is asserted as `:datetime` | `#TYPE_MISMATCH` | No |
 
 ## Examples
 
@@ -143,9 +144,8 @@ datetime("2026-03-13") < datetime("2026-03-14")
 ```
 
 ```rill pending=688
-guard { datetime(...dict[unix: 1.5]) } => $r
-$r.!code
-# Result: #INVALID_INPUT
+# Error: #INVALID_INPUT
+datetime(...dict[unix: 1.5])
 ```
 
 ```rill

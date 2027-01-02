@@ -60,9 +60,9 @@ A key written as a name, number, or bool follows `dict.key-string`, a key spelle
 
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
-| A variable, computed, or multi-key key is not a string | RILL-R002 | Yes |
-| A multi-key list is empty | RILL-R002 | Yes |
-| A key is named after a dict method, in a value or a dispatch table (`dict-literal.table-reserved`) | RILL-R002 | Yes |
+| A variable, computed, or multi-key key is not a string | RILL-R002 | No |
+| A multi-key list is empty | RILL-R002 | No |
+| A key is named after a dict method, in a value or a dispatch table (`dict-literal.table-reserved`) | RILL-R002 | No |
 
 ## Examples
 

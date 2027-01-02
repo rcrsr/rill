@@ -125,17 +125,17 @@ in progress, whether or not the host work stops. No later statement of the body 
 
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
-| An unknown option, a missing required option, or a wrong value type | `#TYPE_MISMATCH` | Yes |
+| An unknown option, a missing required option, or a wrong value type | `#TYPE_MISMATCH` | No |
 | `limit` or `attempts` is not a written positive integer literal | RILL-P004 | No |
 | A spread, or a variable, computed, or multi-key entry, in the options of `retry`, `do`, or `while ... do` | RILL-P004 | No |
 | An option written as a bare value | RILL-P001 | No |
 | A `timeout` body does not start on the line where its options end (`construct-options.timeout-context`) | RILL-P004 | No |
 | Options written in angle brackets, `keyword<...>` | RILL-P025 | No |
 | A written option repeated | RILL-P027 | No |
-| A spread field repeats a written option, or a spread or computed key duplicates another key | `#INVALID_INPUT` | Yes |
-| A spread value is not a dict | RILL-R002 | Yes |
-| A time bound's duration has a months part | `#INVALID_INPUT` | Yes |
-| A `timeout` `total` or `idle` limit is above 2147483647 milliseconds | `#INVALID_INPUT` | Yes |
+| A spread field repeats a written option, or a spread or computed key duplicates another key | `#INVALID_INPUT` | No |
+| A spread value is not a dict | RILL-R002 | No |
+| A time bound's duration has a months part | `#INVALID_INPUT` | No |
+| A `timeout` `total` or `idle` limit is above 2147483647 milliseconds | `#INVALID_INPUT` | No |
 | A `timeout` body outlasts its `total` limit | RILL-R082 | Yes |
 | A `timeout` body has no activity for its `idle` limit | RILL-R083 | Yes |
 

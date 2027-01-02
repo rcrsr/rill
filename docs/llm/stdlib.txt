@@ -82,7 +82,7 @@ Example:
 | `range(start, end, step?)` | number sequence (iterator) |
 | `repeat(val, count)` | repeat value n times (iterator); count is a non-negative integer |
 | `enumerate(coll)` | lists: `list[dict[index, value]]`; dicts: `list[dict[index, key, value]]` |
-| `chain($fn)` | apply single function; `chain(val, list[$f, $g])` applies in sequence; a non-function transform halts with catchable `#RILL_R040` |
+| `chain($fn)` | apply single function; `chain(val, list[$f, $g])` applies in sequence; a non-function transform halts with non-catchable `RILL-R040` |
 | `now()` | current datetime |
 | `datetime(...)` | construct datetime (ISO string or named components) |
 | `duration("1h30m")` | construct duration from a printed form |
@@ -150,7 +150,7 @@ Errors:
 
 `iterate(seed, fn): stream of T`
 
-Produces an infinite source stream. Emits `seed` first, then calls `fn` with the current value in `$` to produce the next value. The stream never terminates on its own; bound it externally with `take(n)`, or the iteration ceiling (`RILL_R010`) will halt execution.
+Produces an infinite source stream. Emits `seed` first, then calls `fn` with the current value in `$` to produce the next value. The stream never terminates on its own; bound it externally with `take(n)`, or the iteration ceiling (`RILL-R010`) will halt execution.
 
 Pipe form: when piped, the piped value becomes `seed`:
 
@@ -162,13 +162,13 @@ Fibonacci using dict pair as seed:
     iterate(dict[a: 0, b: 1], { dict[a: $.b, b: ($.a + $.b)] }) -> take(8) -> seq({ $.a })
     # list[0, 1, 1, 2, 3, 5, 8, 13]
 
-Consuming >10,000 chunks without bounding halts with `RILL_R010` (non-catchable) at the materializing consumer (e.g., `seq`); the same ceiling raised through `take` or `skip` is catchable, so `guard` recovers it. `take(n)` returns at most 10,000 elements; a result over that halts with a catchable `RILL_R010` instead of truncating.
+Consuming >10,000 chunks without bounding halts with `RILL-R010` at the materializing consumer (e.g., `seq`); `take` and `skip` raise the same ceiling. `take(n)` returns at most 10,000 elements; a result over that halts with `RILL-R010` instead of truncating. Every `RILL-R010` is non-catchable.
 
 ## take
 
 `take(list, n: int) -> list[T]`
 
-Returns the first `n` elements. `n < 0` halts with `#INVALID_INPUT`. A result over 10,000 elements halts with a catchable `RILL_R010`. The `list` argument is auto-prepended when piping.
+Returns the first `n` elements. `n < 0` halts with `#INVALID_INPUT`. A result over 10,000 elements halts with a non-catchable `RILL-R010`. The `list` argument is auto-prepended when piping.
 
     range(1, 11) -> take(5)    # list[1, 2, 3, 4, 5]
     list["a", "b", "c"] -> take(2)   # list["a", "b"]
@@ -261,7 +261,7 @@ Produces sliding windows of `n` elements. The default `step` equals `n`, giving 
 
 Yields elements starting from the first element where `predicate` returns `true`, then passes all remaining elements through regardless of the predicate. The element that triggers the predicate is included. The `list` argument is auto-prepended when piping.
 
-Predicate must return `bool`. Non-callable predicate halts with `#RILL_R040`. Non-bool return halts with `#TYPE_MISMATCH`.
+Predicate must return `bool`. Non-callable predicate halts with `RILL-R040`. Non-bool return halts with `#TYPE_MISMATCH`.
 
     list[1, 2, 5, 3, 4] -> start_when({ $ > 3 })   # stream[5, 3, 4]
 
@@ -271,7 +271,7 @@ Predicate must return `bool`. Non-callable predicate halts with `#RILL_R040`. No
 
 Yields elements up to and including the first element where `predicate` returns `true`, then stops. Inclusive of the matching element. The `list` argument is auto-prepended when piping.
 
-Predicate must return `bool`. Non-callable predicate halts with `#RILL_R040`. Non-bool return halts with `#TYPE_MISMATCH`.
+Predicate must return `bool`. Non-callable predicate halts with `RILL-R040`. Non-bool return halts with `#TYPE_MISMATCH`.
 
     list[1, 2, 5, 3, 4] -> stop_when({ $ > 3 })    # stream[1, 2, 5]
 
@@ -283,10 +283,10 @@ Three distinct surfaces:
 
 `pass { body }` — pipe stage that runs `body` for side effects. Pipe value flows through unchanged. Halts in `body` propagate.
 
-`pass(ignore_halts: true) { body }` — same as `pass { body }` but suppresses catchable halts that occur inside `body`. Non-catchable halts (for example `error` and `assert`) and `ControlSignal` (`break`, `return`) still propagate.
+`pass(ignore_halts: true) { body }` — same as `pass { body }` but suppresses catchable halts that occur inside `body`. Non-catchable halts (for example `error`, `assert`, and `1 / 0`) and `ControlSignal` (`break`, `return`) still propagate.
 
 `ignore_halts` and `async` are the recognized options, both bools defaulting to `false`. An unknown option or a non-bool value halts `#TYPE_MISMATCH`. The old form `pass<on_error: #IGNORE>` is a parse error (`RILL-P025`).
 
     5 -> pass { log($) }                        # logs 5, yields 5; halts in body propagate
     5 -> pass(ignore_halts: true) { log($) }     # logs 5, yields 5; body halts suppressed
-    10 -> pass(ignore_halts: true) { 1 / 0 }     # yields 10; body halt suppressed
+    10 -> pass(ignore_halts: true) { json(tuple[1]) }   # yields 10; body halt suppressed

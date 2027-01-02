@@ -71,7 +71,11 @@ import { hasCollectionFields } from './values.js';
 import { selectUnionMember } from './types/unions.js';
 import { setDictField } from './types/dict-keys.js';
 import { ERROR_IDS, ERROR_ATOMS } from '../../error-registry.js';
-import { throwCatchableHostHalt, throwFatalHostHalt } from './types/halt.js';
+import {
+  accessHaltGate,
+  throwCatchableHostHalt,
+  throwFatalHostHalt,
+} from './types/halt.js';
 import { isValidAtomName } from './types/atom-registry.js';
 import {
   normalizeFunctionDefinition,
@@ -777,6 +781,7 @@ export function marshalArgs(
     // Stage 3: Type check when param.type is defined
     if (param.type !== undefined) {
       if (!structureMatches(value, param.type)) {
+        accessHaltGate(value, { location, fn: functionName });
         const expectedType = formatStructure(param.type);
         const actualType = inferType(value);
         throw new RuntimeError(

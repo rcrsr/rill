@@ -109,7 +109,7 @@ A halt raised while a source module runs MUST pass through `use<...>` and every 
 it uncaught.
 
 r[use.resolution-catchable] Resolution failures are catchable
-RILL-R054, RILL-R056, and RILL-R058 MUST be catchable, a source module that does not parse
+RILL-R054 and RILL-R056 MUST be catchable, a source module that does not parse
 included.
 
 ## Errors
@@ -120,16 +120,16 @@ included.
 | A static identifier has no `:` | RILL-P020 | No |
 | A static identifier has no resource | RILL-P021 | No |
 | Any other malformed static identifier (`use.static-malformed`) | RILL-P022 | No |
-| An identifier that is not a string | RILL-R057 | Yes |
-| An identifier string without `:` | RILL-R058 | Yes |
-| An identifier string with nothing after `:` (`use.empty-resource`) | `#INVALID_INPUT` | Yes |
+| An identifier that is not a string | RILL-R057 | No |
+| An identifier string without `:` | RILL-R058 | No |
+| An identifier string with nothing after `:` (`use.empty-resource`) | `#INVALID_INPUT` | No |
 | No resolver for the scheme | RILL-R054 | Yes |
 | A resource that uses itself | RILL-R055 | No |
 | The resolver fails, returns a non-rill value, or a source module does not parse | RILL-R056 | Yes |
 | A host-resolved value holds more than 10,000 dicts, lists, and functions | RILL-R090 | Yes |
 | A source module reads `$` with nothing piped | RILL-R005 | No |
-| A value is piped into a host-resolved value of no target kind | RILL-R002 | Yes |
-| The result does not have the type after `use<...>` | `#TYPE_MISMATCH` | Yes |
+| A value is piped into a host-resolved value of no target kind | RILL-R002 | No |
+| The result does not have the type after `use<...>` | `#TYPE_MISMATCH` | No |
 
 ## Examples
 

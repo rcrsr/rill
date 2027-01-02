@@ -38,8 +38,8 @@ An argument that is not a duration MUST halt with `#TYPE_MISMATCH`.
 
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
-| The month or millisecond difference is below 0 | `#INVALID_INPUT` | Yes |
-| The argument is not a duration | `#TYPE_MISMATCH` | Yes |
+| The month or millisecond difference is below 0 | `#INVALID_INPUT` | No |
+| The argument is not a duration | `#TYPE_MISMATCH` | No |
 
 ## Examples
 
@@ -49,7 +49,6 @@ list[duration("2h").subtract(duration("30m")), duration("1mo1d").subtract(durati
 ```
 
 ```rill
-guard { duration("1mo").subtract(duration("1d")) } => $r
-$r.!code
-# Result: #INVALID_INPUT
+# Error: duration.subtract() would produce negative result
+duration("1mo").subtract(duration("1d"))
 ```

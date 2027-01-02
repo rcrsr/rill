@@ -66,8 +66,8 @@ A method's arguments MUST bind to its parameters as `invocation.positional`,
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
 | A spread in a method's argument list | RILL-P006 | No |
-| A method name no kind defines | RILL-R007 | Yes |
-| A method the receiver's kind lacks | RILL-R003 | Yes |
+| A method name no kind defines | RILL-R007 | No |
+| A method the receiver's kind lacks | RILL-R003 | No |
 | An argument fails its parameter type (`invocation.type`) | RILL-R001 | No |
 | A required argument is omitted (`defaults.param-required`) | RILL-R044 | No |
 | More arguments than parameters (`invocation.excess`) | RILL-R045 | No |
@@ -81,9 +81,8 @@ list[$s.len, $s.len(), $s -> .upper, "a,b".split(",")]
 ```
 
 ```rill
-guard { 5 -> .trim } => $r
-$r.!code
-# Result: #RILL_R003
+# Error: RILL-R003
+5 -> .trim
 ```
 
 ```rill
@@ -94,7 +93,3 @@ $r.!code
 ## Notes
 
 When #723 is built, `invocation.selected-spread` replaces `method.no-spread`.
-
-`.keys`, `.values`, and `.entries` on a receiver without them, and `.at` on a dict or an ordered,
-halt RILL-R003 that `guard` cannot catch, while `5 -> .trim` halts one it can. #681 makes every
-such halt non-catchable.

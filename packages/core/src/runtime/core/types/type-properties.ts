@@ -14,7 +14,7 @@ import { atomName } from './atom-registry.js';
 import { createMap, createOrdered, createTuple } from './constructors.js';
 import { setDictField } from './dict-keys.js';
 import { isStructureKind } from './guards.js';
-import { throwCatchableHostHalt, RuntimeHaltSignal } from './halt.js';
+import { throwFatalHostHalt, RuntimeHaltSignal } from './halt.js';
 import type { TypeHaltSite } from './halt.js';
 import { formatStructure } from './operations.js';
 import { getStatus } from './status.js';
@@ -271,7 +271,7 @@ export function readTypeProperty(
 // ============================================================
 
 /**
- * Halt catchably with RILL-R003 for a property the type does not define.
+ * Halt non-catchably with RILL-R003 for a property the type does not define.
  * Several names report an alternative access where none of them exist.
  */
 export function throwMissingTypeProperty(
@@ -281,14 +281,14 @@ export function throwMissingTypeProperty(
 ): never {
   const typeLabel = formatStructure(type.structure);
   if (typeof names === 'string') {
-    return throwCatchableHostHalt(
+    return throwFatalHostHalt(
       site,
       ERROR_ATOMS[ERROR_IDS.RILL_R003],
       `Type value has no property "${names}" (type: ${typeLabel})`,
       { [MISSING_MARKER]: true, property: names }
     );
   }
-  return throwCatchableHostHalt(
+  return throwFatalHostHalt(
     site,
     ERROR_ATOMS[ERROR_IDS.RILL_R003],
     `Type value has none of the properties ${names.map((n) => `"${n}"`).join(', ')} (type: ${typeLabel})`,

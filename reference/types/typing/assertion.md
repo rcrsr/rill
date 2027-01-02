@@ -98,8 +98,8 @@ in `:T` and in `:?T`.
 
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
-| The operand does not have the type in `:T` | `#TYPE_MISMATCH` | Yes |
-| A leaf type carries arguments | `#INVALID_INPUT` | Yes |
+| The operand does not have the type in `:T` | `#TYPE_MISMATCH` | No |
+| A leaf type carries arguments | `#INVALID_INPUT` | No |
 | A `[` follows an assertion or a check (`assertion.trailing-bracket`) | RILL-P001 | No |
 
 ## Examples

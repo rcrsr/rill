@@ -49,7 +49,7 @@ with RILL-P004.
 
 ## Interactions
 
-`assert` is not a type assertion. `-> :T` checks a type and halts catchably with
+`assert` is not a type assertion. `-> :T` checks a type and halts with
 `#TYPE_MISMATCH` (`assertion`).
 
 ## Errors
@@ -57,8 +57,8 @@ with RILL-P004.
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
 | The condition is false | RILL-R015 | No |
-| The condition is not a bool | RILL-R002 | Yes |
-| No `$` is bound | RILL-R005 | Yes |
+| The condition is not a bool | RILL-R002 | No |
+| No `$` is bound | RILL-R005 | No |
 | Text after the condition is not a string literal (`assert.message-string`) | RILL-P004 | No |
 
 ## Examples

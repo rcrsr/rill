@@ -1070,11 +1070,10 @@ describe('Rill Language: Structural Type Default Values', () => {
       }
     );
 
-    rule('defaults.element').it('is caught by guard', async () => {
-      const result = await run(
-        'guard { list[1] -> :list(number = 1) } => $r\n$r.!code == #INVALID_INPUT'
-      );
-      expect(result).toBe(true);
+    rule('defaults.element').it('is not caught by guard', async () => {
+      await expectHalt(() => run('guard { list[1] -> :list(number = 1) }'), {
+        code: 'INVALID_INPUT',
+      });
     });
   });
 });

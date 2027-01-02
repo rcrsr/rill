@@ -16,10 +16,10 @@ describe('executeRill invalid-value detection', () => {
 
   describe('invalid final value', () => {
     it('guard-caught invalid produces status error (not success)', async () => {
-      // guard catches the type-assertion halt and returns an invalid value
+      // guard catches the failed conversion and returns an invalid value
       // as the script's final result. executeRill must detect isInvalid and
       // route to the error path.
-      const state = await executeRill('guard { "hello" -> :number }');
+      const state = await executeRill('guard { "hello" -> number }');
 
       expect(state.status).toBe('error');
       expect(state.result).toBe(null);
@@ -27,27 +27,27 @@ describe('executeRill invalid-value detection', () => {
     });
 
     it('statusCode carries the bare atom name (no # sigil)', async () => {
-      const state = await executeRill('guard { "hello" -> :number }');
+      const state = await executeRill('guard { "hello" -> number }');
 
-      expect(state.error?.statusCode).toBe('TYPE_MISMATCH');
+      expect(state.error?.statusCode).toBe('RILL_R038');
     });
 
     it('statusMessage carries the halt message text', async () => {
-      const state = await executeRill('guard { "hello" -> :number }');
+      const state = await executeRill('guard { "hello" -> number }');
 
       expect(state.error?.statusMessage).toBeTruthy();
       expect(typeof state.error?.statusMessage).toBe('string');
     });
 
     it('statusProvider carries the provider string', async () => {
-      const state = await executeRill('guard { "hello" -> :number }');
+      const state = await executeRill('guard { "hello" -> number }');
 
-      // provider is set to 'runtime' by the type-assertion mixin
+      // provider is set to 'runtime' by the conversion halt
       expect(typeof state.error?.statusProvider).toBe('string');
     });
 
     it('statusTrace is a non-null array with N >= 1 frames', async () => {
-      const state = await executeRill('guard { "hello" -> :number }');
+      const state = await executeRill('guard { "hello" -> number }');
 
       expect(state.error?.statusTrace).not.toBe(null);
       expect(Array.isArray(state.error?.statusTrace)).toBe(true);
@@ -55,13 +55,13 @@ describe('executeRill invalid-value detection', () => {
     });
 
     it('category is runtime for invalid-value halts', async () => {
-      const state = await executeRill('guard { "hello" -> :number }');
+      const state = await executeRill('guard { "hello" -> number }');
 
       expect(state.error?.category).toBe('runtime');
     });
 
-    it('errorId is null for invalid-value halts (no RILL-R code applies)', async () => {
-      const state = await executeRill('guard { "hello" -> :number }');
+    it('errorId is null for invalid-value halts', async () => {
+      const state = await executeRill('guard { "hello" -> number }');
 
       expect(state.error?.errorId).toBe(null);
     });
@@ -69,9 +69,9 @@ describe('executeRill invalid-value detection', () => {
     it('message equals formatHalt output', async () => {
       // executeRill uses formatHalt internally; the message field must be
       // the same string that formatHalt produces for the same invalid value.
-      const state = await executeRill('guard { "hello" -> :number }');
+      const state = await executeRill('guard { "hello" -> number }');
 
-      expect(state.error?.message).toContain('#TYPE_MISMATCH');
+      expect(state.error?.message).toContain('#RILL_R038');
       // formatHalt format: "#CODE: message\n  kind site/fn"
       expect(state.error?.message).toContain('guard-caught');
     });
@@ -92,7 +92,7 @@ describe('executeRill invalid-value detection', () => {
 
   describe('statusTrace frame shape', () => {
     it('each trace frame has kind, site, and fn fields', async () => {
-      const state = await executeRill('guard { "hello" -> :number }');
+      const state = await executeRill('guard { "hello" -> number }');
 
       const trace = state.error?.statusTrace;
       expect(trace).not.toBe(null);
@@ -107,7 +107,7 @@ describe('executeRill invalid-value detection', () => {
     });
 
     it('guard-caught frame has kind === "guard-caught"', async () => {
-      const state = await executeRill('guard { "hello" -> :number }');
+      const state = await executeRill('guard { "hello" -> number }');
 
       const trace = state.error?.statusTrace ?? [];
       const guardFrame = trace.find((f) => f.kind === 'guard-caught');
@@ -116,7 +116,7 @@ describe('executeRill invalid-value detection', () => {
     });
 
     it('retry(attempts: 3) exhausted trace has exactly 3 guard-caught frames', async () => {
-      const state = await executeRill('retry(attempts: 3) { "x" -> :number }');
+      const state = await executeRill('retry(attempts: 3) { "x" -> number }');
 
       const trace = state.error?.statusTrace ?? [];
       const guardCaught = trace.filter((f) => f.kind === 'guard-caught');
@@ -129,7 +129,7 @@ describe('executeRill invalid-value detection', () => {
     it('trace with N >= 1 frames (N frames from single guard)', async () => {
       // Single guard produces at least 1 frame (the guard-caught frame)
       // plus any inner frames from the halting expression.
-      const state = await executeRill('guard { "hello" -> :number }');
+      const state = await executeRill('guard { "hello" -> number }');
 
       const trace = state.error?.statusTrace ?? [];
       expect(trace.length).toBeGreaterThanOrEqual(1);
@@ -162,7 +162,7 @@ describe('executeRill invalid-value detection', () => {
 
     it('invalid final value produces statusCode !== null (invalid-value path)', async () => {
       // Guard catches and returns invalid — convertInvalidValue path
-      const state = await executeRill('guard { "hello" -> :number }');
+      const state = await executeRill('guard { "hello" -> number }');
 
       expect(state.error?.statusCode).not.toBe(null);
     });

@@ -84,10 +84,10 @@ An atom MUST satisfy `:atom`. A value of any other type MUST halt `:atom` with
 |-----------|-------|-----------|
 | An atom follows an expression or a bare word on its line | RILL-P024 | No |
 | A string that is not an atom name is converted to atom | `#INVALID_INPUT` | Yes |
-| An atom is ordered or used in arithmetic | RILL-R002 | Yes |
-| A value that is neither atom nor string is converted to atom | RILL-R036 | Yes |
-| A non-atom is asserted as `:atom` | `#TYPE_MISMATCH` | Yes |
-| A closed-set atom is compared outside its set (`equality.closed-set`) | `#TYPE_MISMATCH` | Yes |
+| An atom is ordered or used in arithmetic | RILL-R002 | No |
+| A value that is neither atom nor string is converted to atom | RILL-R036 | No |
+| A non-atom is asserted as `:atom` | `#TYPE_MISMATCH` | No |
+| A closed-set atom is compared outside its set (`equality.closed-set`) | `#TYPE_MISMATCH` | No |
 
 ## Examples
 

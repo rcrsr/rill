@@ -127,11 +127,11 @@ entries follow `dict-literal`.
 |-----------|-------|-----------|
 | Outer on a type that takes none | RILL-P006 | No |
 | An argument with no field name, as in `dict(V)` | RILL-P012 | No |
-| Value has a field a named form does not name (`structural-typing.exact-dict`) | `#TYPE_MISMATCH` | Yes |
+| Value has a field a named form does not name (`structural-typing.exact-dict`) | `#TYPE_MISMATCH` | No |
 | A literal spells one key twice | RILL-P027 | No |
-| A computed key repeats a key (`dict.key-duplicate-run`) | `#INVALID_INPUT` | Yes |
+| A computed key repeats a key (`dict.key-duplicate-run`) | `#INVALID_INPUT` | No |
 | A type names one key twice | RILL-P027 | No |
-| An ordering operator between two dicts | RILL-R002 | Yes |
+| An ordering operator between two dicts | RILL-R002 | No |
 
 ## Examples
 

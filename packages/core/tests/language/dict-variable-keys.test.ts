@@ -640,14 +640,16 @@ describe('Dynamic field access on dicts with number-spelled keys', () => {
       }
     });
 
-    it('is guard-catchable when the key is absent', async () => {
+    it('escapes guard when the key is absent', async () => {
       const code = `
         dict[1: "one"] => $d
         "2" => $k
-        guard { $d.$k } => $result
-        $result.!
+        guard { $d.$k }
       `;
-      expect(await run(code)).toBe(true);
+      await expectHalt(() => run(code), {
+        code: 'RILL_R009',
+        messagePattern: 'Undefined dict key: 2',
+      });
     });
   });
 
@@ -688,13 +690,15 @@ describe('Dynamic field access on dicts with number-spelled keys', () => {
       }
     });
 
-    it('is guard-catchable when the key is absent', async () => {
+    it('escapes guard when the key is absent', async () => {
       const code = `
         dict[1: "one"] => $d
-        guard { $d["2"] } => $result
-        $result.!
+        guard { $d["2"] }
       `;
-      expect(await run(code)).toBe(true);
+      await expectHalt(() => run(code), {
+        code: 'RILL_R009',
+        messagePattern: 'Undefined dict key: 2',
+      });
     });
   });
 

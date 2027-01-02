@@ -43,8 +43,8 @@ operands (`string.no-arithmetic`, `atom.no-arithmetic`, `datetime.no-arithmetic`
 
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
-| An operand is not a number | RILL-R002 | Yes |
-| Division or modulo by zero (`number.finite`) | RILL-R002 | Yes |
+| An operand is not a number | RILL-R002 | No |
+| Division or modulo by zero (`number.finite`) | RILL-R002 | No |
 
 ## Examples
 

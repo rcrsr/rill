@@ -12,11 +12,13 @@
  *   - the evaluator handlers when a type assertion / conversion / check
  *     fails and must surface as a typed-atom invalid.
  *
- * `throwTypeHalt` is the canonical constructor for type-assertion halts
- * produced by evaluator handlers and type-layer helpers. It builds the
- * invalid value via `invalidate`, appends a `type` trace frame, and
- * throws a catchable `RuntimeHaltSignal` so `guard` / `retry` may
- * recover the invalid.
+ * `throwTypeHalt` and `throwCatchableTypeHalt` are the canonical
+ * constructors for type-layer halts produced by evaluator handlers and
+ * type-layer helpers. Both build the invalid value via `invalidate` and
+ * append a `type` trace frame. `throwTypeHalt` is non-catchable, for
+ * failures a probe, a comparison, or the source text could have ruled
+ * out. `throwCatchableTypeHalt` is for failures nothing could have ruled
+ * out, so `guard` / `retry` may recover the invalid.
  */
 
 import type { SourceLocation } from '../../../types.js';
@@ -24,6 +26,7 @@ import {
   appendTraceFrame,
   getStatus,
   invalidate,
+  isInvalid,
   mergeRaw,
   withOriginSite,
 } from './status.js';
@@ -155,9 +158,10 @@ export function enrichHaltOriginLocation(
  * Thrown by the access gate and by evaluator / type-layer helpers to
  * halt evaluation. Carries the invalid RillValue as its payload.
  *
- * `catchable` distinguishes recoverable halts (access-gate halts and
- * operational type failures) from programmer-error halts (`error`,
- * `assert`). Guard and retry only catch
+ * `catchable` distinguishes recoverable halts (failures no probe could
+ * have ruled out, such as access-gate halts and unparsable content) from
+ * script mistakes (`error`, `assert`, type errors) and fatal limits.
+ * Guard and retry only catch
  * signals with `catchable === true`; non-catchable halts propagate
  * through recovery blocks unconditionally.
  *
@@ -230,11 +234,11 @@ function formatSite(
 }
 
 // ============================================================
-// TYPE-HALT BUILDER
+// TYPE-HALT BUILDERS
 // ============================================================
 
 /**
- * Site descriptor used by `throwTypeHalt`.
+ * Site descriptor used by the halt builders.
  *
  * `fn` is free-form: operator symbol (`"->"`, `":"`, `":?"`), host fn
  * name, type-op name (`"assertType"`, `"convert"`, `"deserialize"`),
@@ -369,7 +373,11 @@ function buildHostRaw(
 
 /**
  * Build an invalid RillValue carrying a typed atom and a trace frame,
- * then throw a catchable `RuntimeHaltSignal` wrapping it.
+ * then throw a non-catchable `RuntimeHaltSignal` wrapping it.
+ *
+ * Use this builder for type-layer failures that a probe, a comparison, or
+ * the source text could have ruled out, such as a type mismatch or a
+ * malformed type form. Use `throwCatchableTypeHalt` otherwise.
  *
  * `code` names the atom (e.g. `"TYPE_MISMATCH"`, `"INVALID_INPUT"`).
  * `kind` selects the trace-frame kind; defaults to `"type"` because the
@@ -380,6 +388,8 @@ function buildHostRaw(
  * `raw` accepts arbitrary provider metadata; `message` is stored under
  * `raw.message` so `.!message` surfaces it. Additional fields (such as
  * `expectedType`, `actualType`) flow through untouched.
+ *
+ * @throws RuntimeHaltSignal with catchable=false.
  */
 export function throwTypeHalt(
   site: TypeHaltSite,
@@ -389,12 +399,51 @@ export function throwTypeHalt(
   raw?: Record<string, unknown>,
   kind: TraceKind = 'type'
 ): never {
+  throw new RuntimeHaltSignal(
+    buildTypeInvalid(site, code, message, provider, raw, kind),
+    false
+  );
+}
+
+/**
+ * Same invalid value as `throwTypeHalt`, thrown as a catchable
+ * `RuntimeHaltSignal`.
+ *
+ * Use this builder only when no probe, comparison, or source text could
+ * have ruled the failure out, such as unparsable content or a value past
+ * its range.
+ *
+ * @throws RuntimeHaltSignal with catchable=true.
+ */
+export function throwCatchableTypeHalt(
+  site: TypeHaltSite,
+  code: string,
+  message: string,
+  provider: string,
+  raw?: Record<string, unknown>,
+  kind: TraceKind = 'type'
+): never {
+  throw new RuntimeHaltSignal(
+    buildTypeInvalid(site, code, message, provider, raw, kind),
+    true
+  );
+}
+
+/** Builds the invalid value both type-halt builders carry. */
+function buildTypeInvalid(
+  site: TypeHaltSite,
+  code: string,
+  message: string,
+  provider: string,
+  raw: Record<string, unknown> | undefined,
+  kind: TraceKind
+): RillValue {
   const frame = createTraceFrame({
     site: formatSite(site.location, site.sourceId),
     kind,
     fn: site.fn,
   });
-  const invalid = invalidate(
+  return invalidate(
     {},
     {
       code,
@@ -403,7 +452,6 @@ export function throwTypeHalt(
     },
     frame
   );
-  throw new RuntimeHaltSignal(invalid, true);
 }
 
 // ============================================================
@@ -513,11 +561,12 @@ export function throwAutoExceptionHalt(
  * Build an invalid RillValue for a user-recoverable evaluator failure, then
  * throw a catchable `RuntimeHaltSignal` wrapping it.
  *
- * Use this builder for runtime errors that a script can recover via `guard`
- * or `retry` — for example: unknown function/variable/method, type mismatches
- * on call arguments, invalid access on a non-dict, callable not found, and
- * similar operator-level failures where the user may reasonably handle the
- * bad path.
+ * Use this builder for runtime errors that no probe, comparison, or source
+ * text could have ruled out, so a script can recover them via `guard` or
+ * `retry` — for example: a resolver that is missing or fails, a policy
+ * denial, a time bound, or a value past its range. Script mistakes
+ * (unknown names, type mismatches, binding errors) use
+ * `throwFatalHostHalt`.
  *
  * Emits a `host`-kind trace frame with `provider="runtime"`. The atom is
  * resolved from `code`, which must belong to the core error set; a code
@@ -531,7 +580,7 @@ export function throwAutoExceptionHalt(
  *
  * `kind` selects the trace-frame kind; defaults to `"host"` because the
  * overwhelming majority of sites are runtime-authored operator-level
- * failures (unknown function/variable/method, invalid call arguments).
+ * failures.
  * Pass an explicit kind when the failure genuinely originates elsewhere
  * (e.g. `"access"` when propagating a halt encountered while evaluating
  * script-defined code at a call boundary).
@@ -576,7 +625,8 @@ export function throwCatchableHostHalt(
  * throw a non-catchable `RuntimeHaltSignal` wrapping it.
  *
  * Use this builder for fatal runtime errors that must not be caught by
- * `guard` or `retry` — for example: iteration limit exceeded, script
+ * `guard` or `retry` — for example: unknown function/variable/method,
+ * iteration limit exceeded, script
  * produced no value, removed frontmatter keys, internal invariant
  * violations, and similar conditions where allowing recovery would mask
  * programmer errors or leave execution in an undefined state.
@@ -829,19 +879,46 @@ export function throwAccessHalt(
   throw new RuntimeHaltSignal(appendTraceFrame(value, frame), true);
 }
 
+/**
+ * Access-halt gate. Routes every access on a potentially-invalid
+ * RillValue through a single chokepoint.
+ *
+ * Contract:
+ * - Valid input (`isInvalid(value) === false`): returns `value`
+ *   unchanged, zero allocations.
+ * - Invalid input: appends an `access`-kind TraceFrame and throws a
+ *   catchable `RuntimeHaltSignal` carrying the extended invalid value.
+ *
+ * Callers supply the access site (location, sourceId, fn) so the frame
+ * reports the precise operator / host fn that triggered the halt.
+ */
+export function accessHaltGate(
+  value: RillValue,
+  site: TypeHaltSite
+): RillValue {
+  if (!isInvalid(value)) {
+    return value;
+  }
+  return throwAccessHalt(
+    value,
+    formatSite(site.location, site.sourceId),
+    site.fn
+  );
+}
+
 // ============================================================
 // HELD-ENTRY HALT BUILDER
 // ============================================================
 
 /**
  * Halt because an operation reached a held block among the entries of a
- * collection. Raises a catchable `#TYPE_MISMATCH` naming the operation and
+ * collection. Raises a non-catchable `#TYPE_MISMATCH` naming the operation and
  * the entry (a dict key, ordered key, or list/tuple index).
  *
  * @param op    - Operation that rejected the collection.
  * @param entry - Key or index of the held entry.
  * @param site  - Halt site; `fn` names the producer.
- * @throws RuntimeHaltSignal (catchable).
+ * @throws RuntimeHaltSignal (non-catchable).
  */
 export function throwHeldEntryHalt(
   op: string,

@@ -4,7 +4,7 @@
 
 ## Overview
 
-rill is dynamically typed and type-safe. Types are checked at runtime, but type errors are always caught. There are no implicit conversions or coercions.
+rill is dynamically typed and type-safe. Types are checked at runtime, and a type error always halts. There are no implicit conversions or coercions.
 
 | Type | Syntax | Example |
 |------|--------|---------|
@@ -189,7 +189,7 @@ Spreading any other value halts with RILL-R002:
 - `.tail`: Last element (errors on empty)
 - `.at(n)`: Element at index (negative counts from end)
 
-**Out-of-range access** halts with `RILL-R009`; a non-integer index halts with `#INVALID_INPUT`. Both are catchable.
+**Out-of-range access** halts with `RILL-R009`; a non-integer index halts with `#INVALID_INPUT`. Neither is catchable. `??` supplies a default for an out-of-range index.
 
 ```text
 list[] -> .at(0)  # Error: RILL-R009
@@ -214,10 +214,11 @@ list["a"] -> .at(5) ?? "default"
 # Result: "default"
 ```
 
+`guard` does not catch the out-of-range halt:
+
 ```rill
-guard { list["a"] -> .at(5) } => $r
-$r.!code -> string
-# Result: "RILL_R009"
+# Error: RILL-R009
+list["a"] -> .at(5)
 ```
 
 See [Collections](topic-collections.md) for iteration operators.
@@ -353,13 +354,13 @@ dict[1: "a", "1": "b"]    # Error: RILL-P027 Duplicate key '1' in dict
 ```
 
 ```rill
+# Error: #TYPE_MISMATCH
 dict[a: 1] => $d
-guard { $d[1] } => $r
-$r.!message
-# Result: "Dict key must be string, got number"
+$d[1]
+# Dict key must be string, got number
 ```
 
-A selector that reads a plain dict or a stream must be a string. A number or bool selector halts catchable `#TYPE_MISMATCH` in every form:
+A selector that reads a plain dict or a stream must be a string. A number or bool selector halts `#TYPE_MISMATCH` in every form, and `guard` does not catch it:
 
 | Form | Example |
 |------|---------|
@@ -998,7 +999,7 @@ duration(...dict[hours: 25]) -> .total_ms
 # Result: 90000000
 ```
 
-Requesting `.total_ms` on a calendar duration halts with a catchable `#INVALID_INPUT`:
+Requesting `.total_ms` on a calendar duration halts with `#INVALID_INPUT`, which `guard` does not catch:
 
 ```text
 # Error: total_ms is not defined for calendar durations
@@ -1031,7 +1032,7 @@ $t -> .diff($t) -> .zero -> .display
 | `.subtract(other)` | duration | duration | Subtracts fields; halts with `#INVALID_INPUT` if the result would be negative |
 | `.multiply(n)` | number | duration | Multiplies both fields by `n`; halts with `#INVALID_INPUT` if `n` is negative, the result is not finite, or a month result is fractional |
 
-All three halt with `#TYPE_MISMATCH` when the argument has the wrong type. These halts are catchable.
+All three halt with `#TYPE_MISMATCH` when the argument has the wrong type. `guard` does not catch the wrong-type, negative-result, negative-`n`, or fractional-month halts. It does catch the `#INVALID_INPUT` halt that `.add` or `.multiply` raises for a non-finite or out-of-range result.
 
 ```text
 duration(...dict[hours: 1]) -> .add(duration(...dict[hours: 1])) -> .display
@@ -1064,7 +1065,7 @@ duration("{$d}") == $d
 # Result: true
 ```
 
-Two durations order when one is greater than or equal to the other in both `months` and `ms`. When the two fields disagree in direction, ordering halts with `RILL-R002`, which `guard` recovers:
+Two durations order when one is greater than or equal to the other in both `months` and `ms`. When the two fields disagree in direction, ordering halts with `RILL-R002`, which `guard` does not catch:
 
 ```rill
 duration("1y") < duration("2y")

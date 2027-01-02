@@ -75,7 +75,7 @@ entry, as `code-block.non-selecting` states.
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
 | The value holds a kind JSON does not carry (`json.unsupported`) | `#INVALID_INPUT` | Yes |
-| The value holds a held code block (`json.held-block`) | `#TYPE_MISMATCH` | Yes |
+| The value holds a held code block (`json.held-block`) | `#TYPE_MISMATCH` | No |
 | No argument is passed (`defaults.param-required`) | RILL-R044 | No |
 | More than one argument is passed (`invocation.excess`) | RILL-R045 | No |
 

@@ -7,7 +7,7 @@ issues: [687, 740, 745]
 grammar: [status-probe]
 errors: [RILL-P001, RILL-R084]
 depends: []
-tests: [status-probe.test.ts, guard-retry.test.ts, vacancy-coerce.test.ts, invalid-value-use.test.ts, map-literal.test.ts, trace-frames.test.ts]
+tests: [status-probe.test.ts, guard-retry.test.ts, vacancy-coerce.test.ts, invalid-value-use.test.ts, map-literal.test.ts, trace-frames.test.ts, invalid-value-compare.test.ts, invalid-value-selection.test.ts, invalid-value-call.test.ts, invalid-value-type.test.ts, invalid-value-argument.test.ts]
 ---
 
 # Invalid values
@@ -102,9 +102,9 @@ values is stated in `guard` and `halt.catchable`.
 ## Examples
 
 ```rill
-guard { 1 / 0 } => $r
+guard { json(tuple[1]) } => $r
 tuple[$r.!, $r.!message, $r ?? 0]
-# Result: tuple[true, "Division by zero", 0]
+# Result: tuple[true, "tuples are not JSON-serializable", 0]
 ```
 
 ```rill
@@ -114,20 +114,20 @@ tuple[$v.!, $v.!message]
 ```
 
 ```rill
-# Error: Division by zero
-guard { 1 / 0 } => $r
+# Error: tuples are not JSON-serializable
+guard { json(tuple[1]) } => $r
 $r + 1
 ```
 
 ```rill
-# Error: Division by zero
-guard { 1 / 0 } => $r
+# Error: tuples are not JSON-serializable
+guard { json(tuple[1]) } => $r
 "{$r}"
 ```
 
 ```rill
-# Error: Division by zero
-guard { 1 / 0 } => $r
+# Error: tuples are not JSON-serializable
+guard { json(tuple[1]) } => $r
 list[$r]
 ```
 

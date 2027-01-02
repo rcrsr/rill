@@ -438,9 +438,8 @@ $d -> $d.double
 A read that does not select one entry halts `#TYPE_MISMATCH` naming the entry when it reaches a held block, so a held block never escapes as a value. These reads are iteration, `.values`, `.entries`, `.first`, `.head`, `.tail`, `.reverse`, `.join`, `.has`, `.has_any`, `.has_all`, spread, `slice<>`, `take`, `skip`, `chain`, equality, interpolation, conversion (`-> list(any)`, `-> string`), and `log`. `enumerate` reads entries too, so a list or dict that holds a block halts `#TYPE_MISMATCH` there. `.keys` and `.len` do not read entries. `.^type` and a type lock see the entry as `fn()`, even for `{ 1 }:number`, and a host receives a returned entry as the signature `fn():any` without running it. Passing a collection that holds a block to a host function halts `#TYPE_MISMATCH` naming the entry.
 
 ```rill
-guard { list[{ 5 }] -> seq({ $ }) } => $r
-$r.!code
-# Result: #TYPE_MISMATCH
+# Error: #TYPE_MISMATCH
+list[{ 5 }] -> seq({ $ })
 ```
 
 ### Function Entries

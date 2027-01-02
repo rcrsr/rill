@@ -47,12 +47,11 @@ describe('Rill Runtime: declared list literal with mixed elements', () => {
     expect(received).toEqual([]);
   });
 
-  it('recovers through guard with code #TYPE_MISMATCH', async () => {
-    expect(
-      await run(
-        'guard { list(number)[1, "a"] } => $r\n$r.!code == #TYPE_MISMATCH'
-      )
-    ).toBe(true);
+  it('does not recover the halt through guard', async () => {
+    await expectHalt(() => run('guard { list(number)[1, "a"] }'), {
+      code: 'TYPE_MISMATCH',
+      messagePattern: 'expected list(number), got list(union(number, string))',
+    });
   });
 
   it('accepts the same elements under a union element type', async () => {

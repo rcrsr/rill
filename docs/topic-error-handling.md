@@ -6,7 +6,9 @@
 
 rill has no exceptions and no try/catch. Errors are values.
 
-When a computation fails, the result becomes an **invalid value**. Invalid values carry a status sidecar with an error code, message, and trace. Any access on an invalid value halts execution. Recovery requires explicit `guard` or `retry(attempts: N)` blocks.
+When a computation fails, the result becomes an **invalid value**. Invalid values carry a status sidecar with an error code, message, and trace. Any access on an invalid value halts execution.
+
+Recovery requires explicit `guard` or `retry(attempts: N)` blocks, which catch only the halts no check could have ruled out. A mistake in the script, such as a type error, halts through them; see [What Guard Catches](#what-guard-catches).
 
 | Concept | Syntax | Purpose |
 |---------|--------|---------|
@@ -74,7 +76,7 @@ Not all operations behave the same when applied to an invalid value. The access 
 | Default operator | `$x ?? fallback` |
 | `guard` / `retry(attempts: N)` wrapping | `guard { $x.name }` |
 
-Access halts are **catchable** by `guard` and `retry(attempts: N)`. Halts from non-catchable sources (for example `error` and `assert`) propagate through any recovery block. A halt raised while a module loaded by `use<>` runs also passes through `use<>`, `guard`, and `retry(attempts: N)`; see [Modules](integration-modules.md#halts-inside-a-module).
+Access halts on an invalid value are **catchable** by `guard` and `retry(attempts: N)`. Many other halts are not; see [What Guard Catches](#what-guard-catches). A halt raised while a module loaded by `use<>` runs also passes through `use<>`, `guard`, and `retry(attempts: N)`; see [Modules](integration-modules.md#halts-inside-a-module).
 
 ```rill
 "valid" => $v
@@ -84,7 +86,7 @@ $v.upper
 
 ```rill
 # Error: access halt
-guard { 1 / 0 } => $x
+guard { json(tuple[1]) } => $x
 $x.upper
 ```
 
@@ -160,9 +162,9 @@ rill defines these atoms. Every halt and every invalid value carries one of them
 | `#R001` | Ordinary error code. Carried by an invalid value from a parse-recovery node and by a synthesized or host-built `retry` node with an attempt count below 1 (script `retry(attempts: 0)` is a parse error, `RILL-P004`) |
 | `#R999` | Unhandled extension throw reshaped at the extension boundary |
 | `#TIMEOUT` | Operation exceeded its time limit |
-| `#RILL_R###` | Family of 36 atoms, one per halting registry error. Each is named for its error ID and carries that halt's code, for example `#RILL_R002` for a type error. The names are `RILL_R001`, `RILL_R002`, `RILL_R003`, `RILL_R005` to `RILL_R010`, `RILL_R012`, `RILL_R015`, `RILL_R016`, `RILL_R036` to `RILL_R038`, `RILL_R040` to `RILL_R044`, `RILL_R054` to `RILL_R058`, `RILL_R060`, `RILL_R061`, `RILL_R064` to `RILL_R066`, `RILL_R082`, `RILL_R083`, `RILL_R085`, and `RILL_R088` to `RILL_R090`. See [Error Reference](ref-errors.md) |
-| `#RILL_R082` | `timeout(total)` wall-time bound exceeded; recover via `guard`/`??` |
-| `#RILL_R083` | `timeout(idle)` inactivity bound exceeded; recover via `guard`/`??` |
+| `#RILL_R###` | Family of 36 atoms, one per halting registry error. Each is named for its error ID and carries that halt's code, for example `#RILL_R038` for a failed conversion. The names are `RILL_R001`, `RILL_R002`, `RILL_R003`, `RILL_R005` to `RILL_R010`, `RILL_R012`, `RILL_R015`, `RILL_R016`, `RILL_R036` to `RILL_R038`, `RILL_R040` to `RILL_R044`, `RILL_R054` to `RILL_R058`, `RILL_R060`, `RILL_R061`, `RILL_R064` to `RILL_R066`, `RILL_R082`, `RILL_R083`, `RILL_R085`, and `RILL_R088` to `RILL_R090`. See [Error Reference](ref-errors.md) |
+| `#RILL_R082` | `timeout(total)` wall-time bound exceeded; recover with `guard`, then `??` on the result |
+| `#RILL_R083` | `timeout(idle)` inactivity bound exceeded; recover with `guard`, then `??` on the result |
 | `#AUTH` | Authentication failure (HTTP 401) |
 | `#FORBIDDEN` | Authorization failure after authentication (HTTP 403, scope mismatch, content-filter block) |
 | `#RATE_LIMIT` | Temporal throttling (HTTP 429); recover via retry-after |
@@ -187,7 +189,7 @@ Hosts cannot add error codes. A host reports a domain failure with the nearest c
 The core error set is the type `error_code`. A recovered halt carries a member of it:
 
 ```rill
-guard { 1 / 0 } => $r
+guard { json(tuple[1]) } => $r
 $r.!code -> :?error_code
 # Result: true
 ```
@@ -226,9 +228,9 @@ guard { $result.upper }
 When the body halts:
 
 ```rill
-guard { 1 / 0 } => $r
+guard { json(tuple[1]) } => $r
 $r.!code
-# Result: #RILL_R002
+# Result: #INVALID_INPUT
 ```
 
 Use `.!` to check whether `guard` caught a halt:
@@ -245,7 +247,7 @@ $out.!
 Add `(on: #CODE)` or `(on: list[#CODE, ...])` to catch only specific codes. Halts with non-matching codes propagate:
 
 ```rill
-guard(on: #RILL_R002) { 1 / 0 } ?? 9
+guard(on: #INVALID_INPUT) { json(tuple[1]) } ?? 9
 # Result: 9
 ```
 
@@ -272,12 +274,60 @@ guard(on: list[]) { 1 / 0 }
 
 Omit `on:` and write `guard { ... }` to catch every catchable halt. Options written in angle brackets, such as `guard<on: #AUTH>`, `retry<limit: 3>`, or `timeout<total: d>`, are a parse error (`RILL-P025`) that names the parenthesized form.
 
-`guard` does **not** catch halts from non-catchable sources (for example `error "..."` and `assert`). Those always propagate. A halt inside a source module loaded by `use<>` also propagates; `guard` around `use<>` catches only resolution failures. See [Modules](integration-modules.md#halts-inside-a-module).
+### What Guard Catches
+
+One question decides whether `guard` and `retry(attempts: N)` catch a halt: could a probe, a comparison, or the source text have ruled it out before the operation ran? If so, the script has a mistake and the halt escapes, as do limit halts, host contract violations, and deliberate or host stops. Every other halt is caught.
+
+**Caught:**
+
+| Halt | Examples |
+|------|----------|
+| Access to an invalid value | A value a host function returned with `ctx.invalidate` |
+| Resolution failure | A resolver that is missing (`RILL-R054`) or fails (`RILL-R056`) |
+| Policy and extension failure | A policy denial (`RILL-R088`), a policy transform cycle (`RILL-R089`), an extension too large to brand (`RILL-R090`) |
+| Time bound | `RILL-R012`, `RILL-R082`, `RILL-R083` |
+| Value past its range | Arithmetic overflow; a datetime, duration, or string past its limit |
+| Content failure with no probe | Text that does not parse as a number, datetime, duration, or atom; an invalid regex pattern; `json`, `.join`, or interpolation of a value with no such form |
+
+**Never caught:**
+
+| Halt | Examples |
+|------|----------|
+| Mistake in the script | A type error, division by zero, an undefined name, a missing field or index, a method the value's type lacks, a wrong argument, a broken type lock, a malformed type, `-> string` on a function |
+| Step, depth, or in-flight limit | `RILL-R010`, `RILL-P015` (in the script itself) |
+| Host contract violation | `RILL-R074`, `RILL-R084`, `RILL-R085` |
+| Deliberate stop | `error "..."`, `assert` |
+| Host stop | An `autoExceptions` match, a host abort, a call after `ctx.dispose()` |
+
+A halt inside a source module loaded by `use<>` also propagates; `guard` around `use<>` catches only resolution failures. A `RILL-P015` parse error is never caught in the script itself, but in a module loaded by `use<>` it arrives as `RILL-R056`, which `guard` catches. See [Modules](integration-modules.md#halts-inside-a-module).
+
+```rill
+# Error: RILL-R002
+guard { 1 / 0 }
+```
 
 ```text
 # Error: non-catchable — 'error' propagates through guard
 guard { error "fatal" }
 ```
+
+### Check First
+
+Rule out a script mistake before the operation runs:
+
+| Risk | Check |
+|------|-------|
+| Missing field | `$d.?name`, or `$d.name ?? fallback` |
+| Wrong type | `$x -> :?number` |
+| Zero divisor, value out of bounds | A comparison, such as `($n == 0)` |
+
+```rill
+dict[total: 10, count: 0] => $stats
+($stats.count == 0) ? 0 ! ($stats.total / $stats.count)
+# Result: 0
+```
+
+`??` replaces a missing or vacant value. It does not catch a halt raised while its left side is computed, so `(1 / 0) ?? 9` halts.
 
 ---
 
@@ -294,26 +344,26 @@ The `pass` keyword has three distinct forms. Two of them, the body forms, intera
 Use `pass(ignore_halts: true)` when a side-effect block (logging, metrics, audit calls) may halt and you do not want the halt to break the surrounding pipeline:
 
 ```rill
-10 -> pass(ignore_halts: true) { 1 / 0 }
+10 -> pass(ignore_halts: true) { json(tuple[1]) }
 # Result: 10 (the body halt is suppressed; pipe value is unchanged)
 ```
 
 Without `ignore_halts: true`, halts in the body propagate normally:
 
 ```text
-# Error: #RILL_R002 — body halt propagates
-10 -> pass { 1 / 0 }
+# Error: #INVALID_INPUT — body halt propagates
+10 -> pass { json(tuple[1]) }
 ```
 
 `pass` accepts the bool options `ignore_halts` and `async`. An unknown option, or a value that is not a bool, halts `#TYPE_MISMATCH`. Empty `pass()` is legal and means the same as `pass { body }`. The old angle-bracket form `pass<on_error: #IGNORE>` is a parse error (`RILL-P025`); write `pass(ignore_halts: true)`.
 
 ### What Is and Is Not Suppressed
 
-`pass(ignore_halts: true)` matches `guard`'s catchable-halt rule. Two categories always propagate out of the body:
+`pass(ignore_halts: true)` follows the [rule `guard` follows](#what-guard-catches). Two categories always propagate out of the body:
 
 | Signal | Behavior |
 |--------|----------|
-| Non-catchable halts (for example `error "..."` and `assert`) | Propagate; the pipeline halts |
+| Non-catchable halts (for example a type error, `error "..."`, and `assert`) | Propagate; the pipeline halts |
 | `ControlSignal` (`break`, `return`) | Propagate to the enclosing construct |
 
 See [Collection Slicing](topic-collection-slicing.md#pass-body-forms) for the full reference of all three `pass` forms.
@@ -374,7 +424,7 @@ See [Control Flow](topic-control-flow.md#timeout-blocks) for the full timeout bl
 
 ## Retry
 
-`retry(attempts: N)` re-enters its body up to N times. Each failed attempt appends a `guard-caught` trace frame. On success, the body result is returned. If all N attempts fail, the final invalid value is returned with N trace frames.
+`retry(attempts: N)` re-enters its body up to N times. Each failed attempt appends a `guard-caught` trace frame. On success, the body result is returned. If all N attempts fail, the final invalid value is returned with N trace frames. A halt that `guard` would not catch ends the `retry` at once, with no further attempts.
 
 ```text
 use<ext:app> => $app
@@ -432,7 +482,7 @@ $user.name ?? "unknown"
 # Result: "alice"
 ```
 
-`??` does not halt. It reads the left-hand side and returns the fallback when the result is missing or vacant.
+`??` returns the fallback when the left-hand side is missing or vacant, and adds no halt of its own for either case. A halt raised while the left-hand side is computed still propagates.
 
 ### Presence Check `.?field`
 

@@ -124,11 +124,11 @@ A map's entries are stated in `map.iteration`.
 
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
-| The source is not a list, tuple, string, dict, ordered, map, iterator, or stream | RILL-R002 | Yes |
+| The source is not a list, tuple, string, dict, ordered, map, iterator, or stream | RILL-R002 | No |
 | An iterator or stream yields more than 10,000 elements | RILL-R010 | No |
 | A list, tuple, string, dict, ordered, or map source holds more than 10,000 elements | RILL-R010 | No |
 | An argument past the operator's last parameter | RILL-R045 | No |
-| The function argument is not callable | `#TYPE_MISMATCH` | Yes |
+| The function argument is not callable | `#TYPE_MISMATCH` | No |
 | The function argument is not callable, once #691 is built (`iteration.function-type`) | RILL-R001 | No |
 | `seq`, `fan`, `filter`, or `sort` calls a function that takes no argument | RILL-R045 | No |
 | `seq`, `fan`, `filter`, or `sort` calls a function that requires a second argument | RILL-R044 | No |

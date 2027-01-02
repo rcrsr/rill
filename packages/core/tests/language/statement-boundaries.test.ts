@@ -8,6 +8,7 @@ import { describe, expect, it } from 'vitest';
 import { ParseError, parse } from '@rcrsr/rill';
 
 import { run, runWithContext } from '../helpers/runtime.js';
+import { expectHalt } from '../helpers/halt.js';
 import { rule } from '../helpers/rule.js';
 
 describe('Rill Runtime: Statement Boundaries', () => {
@@ -650,9 +651,10 @@ $loop(5)`;
         await expect(run('5\n$')).rejects.toMatchObject({
           errorId: 'RILL-R005',
         });
-        expect(
-          await run('guard {\n5\n$\n} => $r\n$r.!code == #RILL_R005')
-        ).toBe(true);
+        await expectHalt(() => run('guard {\n5\n$\n}'), {
+          code: 'RILL_R005',
+          messagePattern: 'Undefined variable: $',
+        });
       }
     );
 

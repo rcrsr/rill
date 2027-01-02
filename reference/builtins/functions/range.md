@@ -52,7 +52,7 @@ Operators read the iterator as `iteration.iterator` states, and a read past 10,0
 
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
-| The step is 0 (`range.zero-step`) | `#INVALID_INPUT` | Yes |
+| The step is 0 (`range.zero-step`) | `#INVALID_INPUT` | No |
 | An argument is not a number (`invocation.type`) | RILL-R001 | No |
 | A read passes 10,000 values (`iteration.expansion`) | RILL-R010 | No |
 | `start` or `stop` is omitted (`defaults.param-required`) | RILL-R044 | No |
@@ -71,7 +71,6 @@ list[range(5, 0), range(0, 5, -1), range(3, 3)] -> seq({ $ -> seq({ $ }) })
 ```
 
 ```rill
-guard { range(0, 5, 0) } => $r
-$r.!code
-# Result: #INVALID_INPUT
+# Error: range step cannot be zero
+range(0, 5, 0)
 ```

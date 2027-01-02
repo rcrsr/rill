@@ -12,12 +12,13 @@ import { expectHalt } from '../helpers/halt.js';
 import { rule } from '../helpers/rule.js';
 import { run } from '../helpers/runtime.js';
 
-/** Runs `src` inside guard and yields the caught error code. */
-async function guardCode(
+/** Asserts that the halt from `src` escapes an enclosing guard. */
+async function expectPastGuard(
   src: string,
+  code: string,
   variables: Record<string, RillValue> = {}
-): Promise<RillValue> {
-  return run(`guard { ${src} } => $r\n$r.!code`, { variables });
+): Promise<void> {
+  await expectHalt(() => run(`guard { ${src} }`, { variables }), { code });
 }
 
 describe('Rill Language: duration methods', () => {
@@ -61,14 +62,12 @@ describe('Rill Language: duration methods', () => {
   );
 
   rule('duration.total_ms.calendar').it(
-    '.total_ms on a duration with months halts INVALID_INPUT, and guard catches it',
+    '.total_ms on a duration with months halts INVALID_INPUT, past guard',
     async () => {
       await expectHalt(() => run('duration("1mo1d").total_ms'), {
         code: 'INVALID_INPUT',
       });
-      expect(await guardCode('duration("1mo").total_ms')).toEqual(
-        await run('#INVALID_INPUT')
-      );
+      await expectPastGuard('duration("1mo").total_ms', 'INVALID_INPUT');
     }
   );
 
@@ -93,14 +92,12 @@ describe('Rill Language: duration methods', () => {
   );
 
   rule('duration.add.type').it(
-    '.add with a non-duration argument halts TYPE_MISMATCH, and guard catches it',
+    '.add with a non-duration argument halts TYPE_MISMATCH, past guard',
     async () => {
       await expectHalt(() => run('duration("1d").add(1)'), {
         code: 'TYPE_MISMATCH',
       });
-      expect(await guardCode('duration("1d").add("1h")')).toEqual(
-        await run('#TYPE_MISMATCH')
-      );
+      await expectPastGuard('duration("1d").add("1h")', 'TYPE_MISMATCH');
     }
   );
 
@@ -127,18 +124,17 @@ describe('Rill Language: duration methods', () => {
       await expectHalt(() => run('duration("1mo").subtract(duration("1d"))'), {
         code: 'INVALID_INPUT',
       });
-      expect(
-        await guardCode('duration("1d").subtract(duration("1mo"))')
-      ).toEqual(await run('#INVALID_INPUT'));
+      await expectPastGuard(
+        'duration("1d").subtract(duration("1mo"))',
+        'INVALID_INPUT'
+      );
     }
   );
 
   rule('duration.subtract.type').it(
-    '.subtract with a non-duration argument halts TYPE_MISMATCH, and guard catches it',
+    '.subtract with a non-duration argument halts TYPE_MISMATCH, past guard',
     async () => {
-      expect(await guardCode('duration("1d").subtract(5)')).toEqual(
-        await run('#TYPE_MISMATCH')
-      );
+      await expectPastGuard('duration("1d").subtract(5)', 'TYPE_MISMATCH');
     }
   );
 
@@ -156,38 +152,32 @@ describe('Rill Language: duration methods', () => {
   );
 
   rule('duration.multiply.negative').it(
-    '.multiply by a negative factor halts INVALID_INPUT, and guard catches it',
+    '.multiply by a negative factor halts INVALID_INPUT, past guard',
     async () => {
       await expectHalt(() => run('duration("1h").multiply(-1)'), {
         code: 'INVALID_INPUT',
       });
-      expect(await guardCode('duration("1h").multiply(-1)')).toEqual(
-        await run('#INVALID_INPUT')
-      );
+      await expectPastGuard('duration("1h").multiply(-1)', 'INVALID_INPUT');
     }
   );
 
   rule('duration.multiply.fractional-months').it(
-    '.multiply halts INVALID_INPUT on a fractional month count, and guard catches it',
+    '.multiply halts INVALID_INPUT on a fractional month count, past guard',
     async () => {
       await expectHalt(() => run('duration("1mo").multiply(1.5)'), {
         code: 'INVALID_INPUT',
       });
-      expect(await guardCode('duration("1mo").multiply(0.5)')).toEqual(
-        await run('#INVALID_INPUT')
-      );
+      await expectPastGuard('duration("1mo").multiply(0.5)', 'INVALID_INPUT');
     }
   );
 
   rule('duration.multiply.type').it(
-    '.multiply by a non-number halts TYPE_MISMATCH, and guard catches it',
+    '.multiply by a non-number halts TYPE_MISMATCH, past guard',
     async () => {
       await expectHalt(() => run('duration("1h").multiply("2")'), {
         code: 'TYPE_MISMATCH',
       });
-      expect(await guardCode('duration("1h").multiply(true)')).toEqual(
-        await run('#TYPE_MISMATCH')
-      );
+      await expectPastGuard('duration("1h").multiply(true)', 'TYPE_MISMATCH');
     }
   );
 });
@@ -204,29 +194,29 @@ describe('Rill Language: vector methods', () => {
   };
 
   rule('vector-operand.type').it(
-    'a non-vector argument to .similarity, .dot, or .distance halts TYPE_MISMATCH, and guard catches it',
+    'a non-vector argument to .similarity, .dot, or .distance halts TYPE_MISMATCH, past guard',
     async () => {
       for (const m of ['similarity', 'dot', 'distance']) {
         await expectHalt(() => run(`$a.${m}("s")`, { variables }), {
           code: 'TYPE_MISMATCH',
         });
-        expect(await guardCode(`$a.${m}(list[3, 4])`, variables)).toEqual(
-          await run('#TYPE_MISMATCH')
+        await expectPastGuard(
+          `$a.${m}(list[3, 4])`,
+          'TYPE_MISMATCH',
+          variables
         );
       }
     }
   );
 
   rule('vector-operand.dimensions').it(
-    'operands of different dimensions halt INVALID_INPUT, and guard catches it',
+    'operands of different dimensions halt INVALID_INPUT, past guard',
     async () => {
       for (const m of ['similarity', 'dot', 'distance']) {
         await expectHalt(() => run(`$a.${m}($c)`, { variables }), {
           code: 'INVALID_INPUT',
         });
-        expect(await guardCode(`$c.${m}($a)`, variables)).toEqual(
-          await run('#INVALID_INPUT')
-        );
+        await expectPastGuard(`$c.${m}($a)`, 'INVALID_INPUT', variables);
       }
     }
   );

@@ -32,8 +32,8 @@ import { rejectHeldEntries } from '../../types/held-block.js';
 import { invokeStreamDispose } from '../../types/constructors.js';
 import {
   throwCatchableHostHalt,
+  throwCatchableTypeHalt,
   throwFatalHostHalt,
-  throwTypeHalt,
 } from '../../types/halt.js';
 import type { TypeHaltSite } from '../../types/halt.js';
 import { getEvalState } from '../state.js';
@@ -188,6 +188,13 @@ async function expandIterator(
     // Invoke next() to get the next iterator
     const nextClosure = current['next'];
     if (nextClosure === undefined || !isCallable(nextClosure)) {
+      if (nextClosure !== undefined) {
+        accessHaltGate(nextClosure, {
+          location: node.span.start,
+          sourceId: evaluator.ctx.sourceId,
+          fn: 'expandIterator',
+        });
+      }
       // fatal: iterator invariant violation, not user-recoverable
       throwFatalHostHalt(
         {
@@ -206,6 +213,11 @@ async function expandIterator(
       node.span.start,
       'next'
     );
+    accessHaltGate(nextIterator, {
+      location: node.span.start,
+      sourceId: evaluator.ctx.sourceId,
+      fn: 'expandIterator',
+    });
     if (typeof nextIterator !== 'object' || nextIterator === null) {
       // fatal: iterator invariant violation, not user-recoverable
       throwFatalHostHalt(
@@ -380,7 +392,7 @@ export async function walkStreamOrIteratorElements(
           if (expectedType === undefined) {
             expectedType = actualType;
           } else if (actualType !== expectedType) {
-            throwTypeHalt(
+            throwCatchableTypeHalt(
               site,
               'TYPE_MISMATCH',
               `Stream chunk type mismatch: expected ${expectedType}, got ${actualType} at index ${index}`,
@@ -401,6 +413,7 @@ export async function walkStreamOrIteratorElements(
       // Invoke next() to advance the stream/iterator
       const nextClosure = current['next'];
       if (nextClosure === undefined || !isCallable(nextClosure)) {
+        if (nextClosure !== undefined) accessHaltGate(nextClosure, site);
         // fatal: stream/iterator invariant violation, not user-recoverable
         throwFatalHostHalt(
           site,
@@ -516,7 +529,7 @@ async function expandStream(
         if (expectedType === undefined) {
           expectedType = actualType;
         } else if (actualType !== expectedType) {
-          throwTypeHalt(
+          throwCatchableTypeHalt(
             site,
             'TYPE_MISMATCH',
             `Stream chunk type mismatch: expected ${expectedType}, got ${actualType} at index ${chunkIndex}`,
@@ -535,6 +548,7 @@ async function expandStream(
       // Invoke next() to advance the stream
       const nextClosure = current['next'];
       if (nextClosure === undefined || !isCallable(nextClosure)) {
+        if (nextClosure !== undefined) accessHaltGate(nextClosure, site);
         // fatal: stream invariant violation, not user-recoverable
         throwFatalHostHalt(
           site,

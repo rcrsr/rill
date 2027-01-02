@@ -130,12 +130,11 @@ $m -> !.empty ? process($m.groups[0])
 "42" -> .pad_end(5, "0")             # "42000"
 ```
 
-A negative or non-integer count or length halts with `#INVALID_INPUT`, and `guard` can recover it. A length at or below the string length returns the string unchanged.
+A negative or non-integer count or length halts with `#INVALID_INPUT`, which `guard` does not catch. A length at or below the string length returns the string unchanged.
 
 ```rill
-guard { "ab" -> .repeat(-1) } => $r
-$r.!code -> string
-# Result: "INVALID_INPUT"
+# Error: #INVALID_INPUT
+"ab" -> .repeat(-1)
 ```
 
 ---

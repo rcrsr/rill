@@ -95,7 +95,7 @@ with a registry atom.
 throw new RuntimeError(ERROR_IDS.RILL_R002, 'Expected boolean');
 
 // Good
-throwCatchableHostHalt(site, ERROR_ATOMS[ERROR_IDS.RILL_R002], 'Expected boolean');
+throwFatalHostHalt(site, ERROR_ATOMS[ERROR_IDS.RILL_R002], 'Expected boolean');
 ```
 
 In rill, files whose sites hosts and registration callers catch by class as

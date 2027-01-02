@@ -88,7 +88,7 @@ describe('options order and values', () => {
   ruleIt('evaluates an option value as an expression', async () => {
     expect(
       await run(
-        'true => $on\n"x" -> pass(ignore_halts: $on, async: (1 == 2)) { 1 / 0 }'
+        'true => $on\n"x" -> pass(ignore_halts: $on, async: (1 == 2)) { "a" -> number }'
       )
     ).toBe('x');
   });
@@ -145,10 +145,21 @@ describe('options type', () => {
     expect(await run('0 -> do() { $ + 1 } while ($ < 3)')).toBe(3);
   });
 
-  ruleIt('catches an option halt with an enclosing guard', async () => {
-    expect(
-      await run('guard { retry(attempts: 3, bogus: 1) { 1 } } => $r\n$r.!')
-    ).toBe(true);
+  ruleIt('does not let an enclosing guard catch an option halt', async () => {
+    await expectHalt(
+      () => run('guard { retry(attempts: 3, bogus: 1) { 1 } }'),
+      { code: 'TYPE_MISMATCH', messagePattern: /bogus/ }
+    );
+  });
+
+  ruleIt.each([
+    [
+      'an option given twice',
+      'dict[on: #AUTH] => $p\nguard { guard(on: #AUTH, ...$p) { 1 } }',
+    ],
+    ['an empty code list', 'list[] => $c\nguard { guard(on: $c) { 1 } }'],
+  ])('does not let a guard catch %s', async (_name, source) => {
+    await expectHalt(() => run(source), { code: 'INVALID_INPUT' });
   });
 
   ruleIt(
@@ -201,7 +212,7 @@ describe('spreads', () => {
   ruleIt('accepts a spread in guard', async () => {
     expect(
       await run(
-        'dict[on: #RILL_R002] => $p\nguard(...$p) { 1 / 0 } => $r\n$r.!'
+        'dict[on: #RILL_R038] => $p\nguard(...$p) { "a" -> number } => $r\n$r.!'
       )
     ).toBe(true);
   });
@@ -214,7 +225,9 @@ describe('spreads', () => {
 
   ruleIt('accepts a spread in pass', async () => {
     expect(
-      await run('dict[ignore_halts: true] => $p\n"x" -> pass(...$p) { 1 / 0 }')
+      await run(
+        'dict[ignore_halts: true] => $p\n"x" -> pass(...$p) { "a" -> number }'
+      )
     ).toBe('x');
   });
 
@@ -280,13 +293,13 @@ describe('statements with no options', () => {
   const { it: ruleIt } = rule('construct-options.none');
 
   ruleIt('keeps the meaning of guard { }', async () => {
-    expect(await run('guard { 1 / 0 } ?? 9')).toBe(9);
+    expect(await run('guard { "a" -> number } ?? 9')).toBe(9);
   });
 
   ruleIt('keeps the meaning of pass { }', async () => {
-    expect(await run('"x" -> pass { 1 / 0 }').catch(() => 'halted')).toBe(
-      'halted'
-    );
+    expect(
+      await run('"x" -> pass { "a" -> number }').catch(() => 'halted')
+    ).toBe('halted');
     expect(await run('"x" -> pass { 1 }')).toBe('x');
   });
 
@@ -305,7 +318,9 @@ describe('pass ignore_halts', () => {
   rule('construct-options.dict', 'pass.ignore').it(
     'yields the piped value when the body halts catchably',
     async () => {
-      expect(await run('"x" -> pass(ignore_halts: true) { 1 / 0 }')).toBe('x');
+      expect(
+        await run('"x" -> pass(ignore_halts: true) { "a" -> number }')
+      ).toBe('x');
     }
   );
 

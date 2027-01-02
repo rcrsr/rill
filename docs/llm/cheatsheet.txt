@@ -52,7 +52,7 @@ Child scopes can READ parent variables but cannot WRITE or redeclare them. Loop 
 
 ### 6. Errors halt — recover with `guard`
 
-No try/catch. Failures throw runtime errors (uncatchable) or produce **invalid values** that halt on access. Recover access halts with `guard { }` or `retry(attempts: N) { }`. Inspect with `.!`, `.!code`, `.!message`.
+No try/catch. A halt the script could have checked for (type mismatch, missing field, out-of-range index, `1 / 0`, `error`, `assert`) is uncatchable; probe before the operation. A failure no check can rule out (host failure, timeout, unparsable content) is catchable: recover it with `guard { }` or `retry(attempts: N) { }`, which yield an **invalid value**. Inspect with `.!`, `.!code`, `.!message`.
 
 ### 7. Value semantics
 
@@ -167,7 +167,7 @@ Use parentheses to override.
 | `fold` | `fold(list, init, fn)` | Reduce to single value; `$@` = accumulator |
 | `acc` | `acc(list, init, fn)` | Like `fold` but emits accumulator at each step |
 | `sort` | `sort(list, key_fn?)` | Stable ascending sort; dict and ordered input return `ordered`, map input returns a `map` sorted by key (or by key function result), tuple input returns `list`; iterators are materialized; over 10,000 elements halts `RILL-R010` (fatal) |
-| `take` | `take(list, n: int) -> list[T]` | First n elements; `n < 0` halts `#INVALID_INPUT`; a result over 10,000 halts `RILL_R010` (catchable) |
+| `take` | `take(list, n: int) -> list[T]` | First n elements; `n < 0` halts `#INVALID_INPUT`; a result over 10,000 halts `RILL-R010` (fatal) |
 | `skip` | `skip(list, n: int) -> list[T]` | Drop first n elements; `n < 0` halts `#INVALID_INPUT`; n past length → empty |
 | `cycle` | `cycle(list) -> iterator[T]` | Repeat input indefinitely as iterator; empty input → empty; bound at consumer |
 | `batch` | `batch(list, n: int, options?) -> stream[list[T]]` | Chunks of n; `drop_partial: true` discards trailing short chunk |
@@ -175,7 +175,7 @@ Use parentheses to override.
 | `start_when` | `start_when(list, predicate: fn) -> stream[T]` | Yield from first match onward; predicate must return `bool` |
 | `stop_when` | `stop_when(list, predicate: fn) -> stream[T]` | Yield through first match (inclusive); predicate must return `bool` |
 | `pass { body }` | `pass { body }` | Side-effect block; pipe value flows through unchanged; halts in body propagate |
-| `pass(ignore_halts: true)` | `pass(ignore_halts: true) { body }` | Side-effect block; suppresses catchable halts in body; options `ignore_halts` and `async` are bools (an unknown option halts #TYPE_MISMATCH); angle-bracket options are RILL-P025 |
+| `pass(ignore_halts: true)` | `pass(ignore_halts: true) { body }` | Side-effect block; suppresses catchable halts in body (script errors such as `1 / 0` still propagate); options `ignore_halts` and `async` are bools (an unknown option halts #TYPE_MISMATCH); angle-bracket options are RILL-P025 |
 
 ## Script return values
 

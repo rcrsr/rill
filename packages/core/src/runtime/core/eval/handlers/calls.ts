@@ -23,7 +23,7 @@ import { insertArgDeclared, pipeDeclaredOf } from '../../types/declared.js';
 import { inferType } from '../../types/registrations.js';
 import { isStream } from '../../types/guards.js';
 import type { EvalState } from '../state.js';
-import { throwCatchableHostHalt } from '../../types/halt.js';
+import { accessHaltGate, throwFatalHostHalt } from '../../types/halt.js';
 import { ERROR_IDS, ERROR_ATOMS } from '../../../../error-registry.js';
 import { getNodeLocation, checkAborted, withTimeout } from '../shared.js';
 import {
@@ -80,7 +80,7 @@ export async function evaluateHostCall(
 
   const fn = s.ctx.functions.get(node.name);
   if (!fn) {
-    throwCatchableHostHalt(
+    throwFatalHostHalt(
       {
         location: getNodeLocation(s, node),
         sourceId: s.ctx.sourceId,
@@ -173,7 +173,7 @@ export async function evaluateClosureCallWithPipe(
 ): Promise<RillValue> {
   let value: RillValue | undefined = getVariable(s.ctx, node.name);
   if (value === undefined || value === null) {
-    throwCatchableHostHalt(
+    throwFatalHostHalt(
       {
         location: getNodeLocation(s, node),
         sourceId: s.ctx.sourceId,
@@ -191,7 +191,7 @@ export async function evaluateClosureCallWithPipe(
   let container: RillValue | undefined;
   for (const prop of node.accessChain) {
     if (value === null) {
-      throwCatchableHostHalt(
+      throwFatalHostHalt(
         {
           location: getNodeLocation(s, node),
           sourceId: s.ctx.sourceId,
@@ -204,6 +204,11 @@ export async function evaluateClosureCallWithPipe(
     if (isComputedFieldReceiver(value)) {
       const located = locateField(value, prop);
       if (!located.found) {
+        accessHaltGate(value, {
+          location: getNodeLocation(s, node),
+          sourceId: s.ctx.sourceId,
+          fn: 'evaluateClosureCallWithPipe',
+        });
         throwFieldMiss(value, prop, located.miss, {
           location: getNodeLocation(s, node),
           sourceId: s.ctx.sourceId,
@@ -222,7 +227,7 @@ export async function evaluateClosureCallWithPipe(
         )
       ).value;
     } else {
-      throwCatchableHostHalt(
+      throwFatalHostHalt(
         {
           location: getNodeLocation(s, node),
           sourceId: s.ctx.sourceId,
@@ -238,7 +243,12 @@ export async function evaluateClosureCallWithPipe(
     return invokeStream(s, value, getNodeLocation(s, node));
   }
   if (!isCallable(value)) {
-    throwCatchableHostHalt(
+    accessHaltGate(value, {
+      location: getNodeLocation(s, node),
+      sourceId: s.ctx.sourceId,
+      fn: 'evaluateClosureCallWithPipe',
+    });
+    throwFatalHostHalt(
       {
         location: getNodeLocation(s, node),
         sourceId: s.ctx.sourceId,
@@ -283,7 +293,7 @@ export async function evaluatePipeInvoke(
   input: RillValue
 ): Promise<RillValue> {
   if (!isScriptCallable(input)) {
-    throwCatchableHostHalt(
+    throwFatalHostHalt(
       {
         location: getNodeLocation(s, node),
         sourceId: s.ctx.sourceId,

@@ -47,7 +47,7 @@ an expression follow `type-value`. `True` is not a bool literal (`bool.case`).
 
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
-| A bare non-reserved word names no function (`keyword.other`) | RILL-R006 | Yes |
+| A bare non-reserved word names no function (`keyword.other`) | RILL-R006 | No |
 
 ## Examples
 

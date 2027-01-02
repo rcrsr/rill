@@ -73,8 +73,8 @@ directly (`pipe.no-literal`), so a constant condition after a pipe is grouped: `
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
 | A branch is a binary expression | RILL-P006 | No |
-| The condition is not a bool | RILL-R002 | Yes |
-| A missing else runs where no `$` is bound | RILL-R005 | Yes |
+| The condition is not a bool | RILL-R002 | No |
+| A missing else runs where no `$` is bound | RILL-R005 | No |
 
 ## Examples
 

@@ -38,7 +38,7 @@ A distance past the duration range halts as `duration.range` states.
 
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
-| The argument is not a datetime | `#TYPE_MISMATCH` | Yes |
+| The argument is not a datetime | `#TYPE_MISMATCH` | No |
 | The distance exceeds the duration range (`duration.range`) | `#INVALID_INPUT` | Yes |
 
 ## Examples

@@ -167,7 +167,7 @@ Citing an unknown or pending rule is an error.
 
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
-| The value matches no member in an assertion | `#TYPE_MISMATCH` | Yes |
+| The value matches no member in an assertion | `#TYPE_MISMATCH` | No |
 | A parameter's value matches no member | RILL-R001 | No |
 
 "Error" holds an error code (`#TYPE_MISMATCH`), an error id (`RILL-R001`), or both. Every code

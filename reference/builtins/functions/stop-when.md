@@ -61,4 +61,4 @@ list[list[1, 5, 2] -> stop_when({ $ > 4 }), list[1, 2] -> stop_when({ $ > 4 })]
 
 ## Notes
 
-On 0.23.0 a predicate that is not callable halts RILL-R040, catchable.
+On 0.23.0 a predicate that is not callable halts RILL-R040.

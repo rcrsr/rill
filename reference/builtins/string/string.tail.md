@@ -33,7 +33,7 @@ r[string.tail.empty] .tail on an empty string halts
 
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
-| The receiver is empty | RILL-R002 | Yes |
+| The receiver is empty | RILL-R002 | No |
 
 ## Examples
 

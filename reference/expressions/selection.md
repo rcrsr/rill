@@ -141,14 +141,14 @@ Element typing follows `carried-type.element`. The existence check `.?` is state
 
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
-| Missing key, or index out of range | RILL-R009 | Yes |
-| A list or tuple selector is not a number, or a string is indexed | RILL-R002 | Yes |
-| `.name` or `.at` on a receiver that has none | RILL-R003 | Yes |
-| A variable selector is undefined | RILL-R005 | Yes |
-| An index is not an integer | `#INVALID_INPUT` | Yes |
+| Missing key, or index out of range | RILL-R009 | No |
+| A list or tuple selector is not a number, or a string is indexed | RILL-R002 | No |
+| `.name` or `.at` on a receiver that has none | RILL-R003 | No |
+| A variable selector is undefined | RILL-R005 | No |
+| An index is not an integer | `#INVALID_INPUT` | No |
 | A parenthesized or block selector is written | RILL-P012 | No |
-| A dict selector is not a string | `#TYPE_MISMATCH` | Yes |
-| A map selector has the wrong key type | `#TYPE_MISMATCH` | Yes |
+| A dict selector is not a string | `#TYPE_MISMATCH` | No |
+| A map selector has the wrong key type | `#TYPE_MISMATCH` | No |
 
 ## Examples
 

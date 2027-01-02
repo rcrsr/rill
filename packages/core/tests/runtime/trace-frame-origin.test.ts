@@ -22,6 +22,7 @@ import {
 } from '@rcrsr/rill';
 import type { RillValue } from '@rcrsr/rill';
 import { throwCatchableHostHalt } from '../../src/runtime/core/types/halt.js';
+import { expectHalt, extractHaltInvalid } from '../helpers/halt.js';
 
 async function run(src: string): Promise<unknown> {
   const ctx = createRuntimeContext({
@@ -46,6 +47,19 @@ async function run(src: string): Promise<unknown> {
   return result;
 }
 
+/** Runs `src`, asserts the halt escapes, and returns the halt's trace. */
+async function escapedTrace(src: string) {
+  let caught: unknown;
+  try {
+    await run(src);
+  } catch (e) {
+    caught = e;
+  }
+  const value = extractHaltInvalid(caught);
+  expect(value).toBeDefined();
+  return getStatus(value).trace;
+}
+
 describe('trace-frame kind reflects real halt origin', () => {
   it('a halt escaping a host-registered function dispatch appends a `host`-kind frame', async () => {
     // `hostFail()` halts catchable inside invokeFnCallable's
@@ -63,9 +77,7 @@ describe('trace-frame kind reflects real halt origin', () => {
       fn(x) { $x.bogus } => $f
       guard { $f(dict[a: 1]) }
     `;
-    const result = await run(src);
-    expect(isInvalid(result as never)).toBe(true);
-    const trace = getStatus(result as never).trace;
+    const trace = await escapedTrace(src);
 
     // Origin frame: the field read's own halt (host — a genuine
     // runtime-authored field-access failure, not a call boundary).
@@ -80,8 +92,8 @@ describe('trace-frame kind reflects real halt origin', () => {
     expect(callBoundaryFrame).toBeDefined();
     expect(callBoundaryFrame!.kind).toBe('access');
 
-    // Outer guard still catches and appends its own frame last.
-    expect(trace.at(-1)!.kind).toBe('guard-caught');
+    // A missing field escapes the outer guard, which appends no frame.
+    expect(trace.some((f) => f.kind === 'guard-caught')).toBe(false);
   });
 
   it('the two boundary shapes produce different trace-frame kinds for their respective call-boundary frame', async () => {
@@ -93,8 +105,7 @@ describe('trace-frame kind reflects real halt origin', () => {
       fn(x) { $x.bogus } => $f
       guard { $f(dict[a: 1]) }
     `;
-    const scriptResult = await run(scriptSrc);
-    const scriptTrace = getStatus(scriptResult as never).trace;
+    const scriptTrace = await escapedTrace(scriptSrc);
     const scriptBoundary = scriptTrace.find(
       (f) => f.fn === 'invokeRegularScriptCallable'
     );
@@ -126,8 +137,41 @@ describe('trace-frame fn names the function that raised the halt', () => {
       'selectElement',
     ],
   ])('names the raising function for %s', async (_label, src, fn) => {
-    const result = await run(src);
-    expect(isInvalid(result as never)).toBe(true);
-    expect(getStatus(result as never).trace[0]!.fn).toBe(fn);
+    const trace = await escapedTrace(src);
+    expect(trace[0]!.fn).toBe(fn);
+  });
+});
+
+describe('binding and annotation mistakes escape guard', () => {
+  it('lets a spread into a zero-parameter function escape', async () => {
+    await expectHalt(() => run('guard { hostFail(...tuple[1]) }'), {
+      code: 'RILL_R001',
+      messagePattern: 'Spread not supported for zero-parameter function',
+    });
+  });
+
+  it.each([
+    [
+      'a dict spread key that matches no parameter',
+      'fn(x) { $x } => $f\nguard { $f(...dict[y: 1]) }',
+      'RILL_R001',
+    ],
+    [
+      'a spread of a value that cannot be spread',
+      'fn(x) { $x } => $f\nguard { $f(...5) }',
+      'RILL_R001',
+    ],
+    [
+      'a missing annotation on a function',
+      'fn(x) { $x } => $f\nguard { $f.^missing }',
+      'RILL_R008',
+    ],
+    [
+      'an annotation read on a value that carries none',
+      'guard { 5 -> .^missing }',
+      'RILL_R003',
+    ],
+  ])('lets %s escape', async (_label, src, code) => {
+    await expectHalt(() => run(src), { code });
   });
 });

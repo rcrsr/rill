@@ -39,7 +39,7 @@ function checkEntry(
 }
 
 /**
- * Halt with a catchable #TYPE_MISMATCH when a list, tuple, dict, ordered or map
+ * Halt with a non-catchable #TYPE_MISMATCH when a list, tuple, dict, ordered or map
  * value holds a block entry. 'direct' inspects the immediate entries;
  * 'deep' also recurses through nested collections. Other values pass.
  */

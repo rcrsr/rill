@@ -31,7 +31,7 @@ All operators chain with `->`. Error contracts apply identically to list and str
 
 **Signature:** `take(n: int): list[T]`
 
-`take` returns the first `n` elements of a list, iterator, or stream as a list. Input after position `n` is discarded. `take` is eager: it materializes the result immediately. `take` returns at most 10,000 elements and halts catchably with `RILL_R010` past that, like `batch` and `window`. On a host stream, `take` disposes the source once it has collected `n` elements, releasing host resources the same way `break` does (see [Collection Operators](topic-collections.md)).
+`take` returns the first `n` elements of a list, iterator, or stream as a list. Input after position `n` is discarded. `take` is eager: it materializes the result immediately. `take` returns at most 10,000 elements and halts with `RILL-R010` past that, like `batch` and `window`. On a host stream, `take` disposes the source once it has collected `n` elements, releasing host resources the same way `break` does (see [Collection Operators](topic-collections.md)).
 
 ```rill
 range(1, 11) -> take(5)
@@ -65,7 +65,7 @@ range(1, 11) -> take(5)
 |-----------|----------|
 | `n` equals 0 | Returns `[]` |
 | `n` exceeds input length | Returns all elements |
-| Result would exceed 10,000 elements | Catchable halt: `RILL_R010`; `guard` recovers it |
+| Result would exceed 10,000 elements | Non-catchable halt: `RILL-R010` |
 | `n` is negative | Halts with `#INVALID_INPUT` |
 
 ```text
@@ -73,12 +73,11 @@ range(1, 11) -> take(5)
 range(1, 11) -> take(-1)
 ```
 
-`guard` recovers the `RILL_R010` halt:
+`guard` does not catch the `RILL-R010` halt:
 
 ```rill
-guard { range(0, 10002) -> take(10001) } => $r
-$r.!code -> string
-# Result: "RILL_R010"
+# Error: RILL-R010
+range(0, 10002) -> take(10001)
 ```
 
 ---
@@ -244,9 +243,9 @@ When the idle timer expires and the buffer is non-empty, the partial batch flush
 | Input length is an exact multiple of `n` | No partial chunk; `drop_partial` has no effect |
 | Empty input | Returns `[]` (no chunks produced) |
 | `n` is 0 or negative | Halts with `#INVALID_INPUT` |
-| `idle_flush` is not a duration | Catchable halt: `TYPE_MISMATCH` |
-| `idle_flush`, or the duration of `debounce`, `throttle`, or `sample`, has a months part | Catchable halt: `INVALID_INPUT`; see [timeout](topic-control-flow.md#timeout-blocks) |
-| Output exceeds 10,000 chunks | Catchable halt: `RILL_R010` |
+| `idle_flush` is not a duration | Non-catchable halt: `#TYPE_MISMATCH` |
+| `idle_flush`, or the duration of `debounce`, `throttle`, or `sample`, has a months part | Non-catchable halt: `#INVALID_INPUT`; see [timeout](topic-control-flow.md#timeout-blocks) |
+| Output exceeds 10,000 chunks | Non-catchable halt: `RILL-R010` |
 
 ```rill
 [] -> batch(3)
@@ -304,7 +303,7 @@ When the remaining elements are fewer than `n`, they form a partial window. Use 
 | `n` is 0 or negative | Halts with `#INVALID_INPUT` |
 | `step` is 0 | Halts with `#INVALID_INPUT` |
 | `step` is negative | Halts with `#INVALID_INPUT` |
-| Output exceeds 10,000 windows | Catchable halt: `RILL_R010` |
+| Output exceeds 10,000 windows | Non-catchable halt: `RILL-R010` |
 
 ```rill
 [1, 2] -> window(5)
@@ -366,7 +365,7 @@ range(1, 11) -> start_when({ $ >= 3 }) -> stop_when({ $ >= 7 })
 |-----------|-------|
 | `predicate` is not callable | `#RILL_R040` |
 | `predicate` returns a non-bool value | `#TYPE_MISMATCH` |
-| Output exceeds 10,000 elements | Catchable halt: `#RILL_R010` |
+| Output exceeds 10,000 elements | Non-catchable halt: `RILL-R010` |
 
 ```text
 # Error: #RILL_R040 — predicate must be callable
@@ -418,7 +417,7 @@ range(1, 11) -> stop_when($atFive)
 |-----------|-------|
 | `predicate` is not callable | `#RILL_R040` |
 | `predicate` returns a non-bool value | `#TYPE_MISMATCH` |
-| Output exceeds 10,000 elements | Catchable halt: `#RILL_R010` |
+| Output exceeds 10,000 elements | Non-catchable halt: `RILL-R010` |
 
 ```text
 # Error: #TYPE_MISMATCH — predicate must return bool
@@ -463,7 +462,7 @@ The current implementation materializes the input synchronously as one batch. Be
 
 | Condition | Error |
 |-----------|-------|
-| Input is not a stream or iterator | Catchable halt: `#INVALID_INPUT` |
+| Input is not a stream or iterator | Non-catchable halt: `#INVALID_INPUT` |
 | `duration` argument is not a duration | Non-catchable halt: `RILL-R001` parameter type mismatch |
 | Iteration exceeds 10,000 chunks | Non-catchable halt: `RILL_R010` |
 
@@ -507,7 +506,7 @@ Under the synchronous batch path, `ctx.nowMs` does not advance between chunks. A
 
 | Condition | Error |
 |-----------|-------|
-| Input is not a stream or iterator | Catchable halt: `#INVALID_INPUT` |
+| Input is not a stream or iterator | Non-catchable halt: `#INVALID_INPUT` |
 | `duration` argument is not a duration | Non-catchable halt: `RILL-R001` parameter type mismatch |
 | Iteration exceeds 10,000 chunks | Non-catchable halt: `RILL_R010` |
 
@@ -554,7 +553,7 @@ Under the synchronous batch path, `ctx.nowMs` does not advance between chunks. A
 
 | Condition | Error |
 |-----------|-------|
-| Input is not a stream or iterator | Catchable halt: `#INVALID_INPUT` |
+| Input is not a stream or iterator | Non-catchable halt: `#INVALID_INPUT` |
 | `duration` argument is not a duration | Non-catchable halt: `RILL-R001` parameter type mismatch |
 | Iteration exceeds 10,000 chunks | Non-catchable halt: `RILL_R010` |
 
@@ -593,15 +592,15 @@ range(1, 4) -> seq({ $ * 10 }) -> pass { log($) }
 Use `pass(ignore_halts: true) { body }` when the body may produce catchable errors that should not halt the pipeline.
 
 ```rill
-10 -> pass(ignore_halts: true) { 1 / 0 }
+10 -> pass(ignore_halts: true) { json(tuple[1]) }
 # Result: 10
 ```
 
 Without `ignore_halts: true`, a catchable halt in the body propagates normally:
 
-```text
-# Error: #RILL_R002 — body halt propagates
-10 -> pass { 1 / 0 }
+```rill
+# Error: #INVALID_INPUT — body halt propagates
+10 -> pass { json(tuple[1]) }
 ```
 
 ### What Is Not Suppressed
@@ -610,7 +609,7 @@ Without `ignore_halts: true`, a catchable halt in the body propagates normally:
 
 | Signal | Behavior |
 |--------|----------|
-| Non-catchable halts (`catchable: false`) | Re-thrown; execution halts |
+| Non-catchable halts (`catchable: false`), such as a type error, division by zero, or `error` | Re-thrown; execution halts |
 | `ControlSignal` instances (`break`, `return`) | Re-thrown; propagate to enclosing construct |
 
 ### Bare pass vs pass body forms
@@ -680,7 +679,7 @@ Downstream operators chain on the original pipe value, not the body result:
 `async: true` and `ignore_halts: true` are independent options that compose:
 
 ```rill
-"data" -> pass(async: true, ignore_halts: true) { 1 / 0 }
+"data" -> pass(async: true, ignore_halts: true) { json(tuple[1]) }
 # Result: "data"
 ```
 
@@ -693,7 +692,7 @@ With both options, the runtime dispatches the body asynchronously and suppresses
 #### `async` accepts only `bool`
 
 ```text
-# Error: catchable halt — async value must be a bool
+# Error: #TYPE_MISMATCH — async value must be a bool
 pass(async: 1) { log($) }
 ```
 

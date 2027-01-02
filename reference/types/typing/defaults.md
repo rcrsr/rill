@@ -101,10 +101,10 @@ Two types that differ only by a present or absent default MUST compare unequal.
 |-----------|-------|-----------|
 | A token that is not a literal follows `=` | RILL-P001 | No |
 | An operator follows a literal default in a type argument list | RILL-P014 | No |
-| A default does not match its field type | `#TYPE_MISMATCH` | Yes |
-| A tuple default is followed by a position without one (`tuple.default-trailing`) | `#INVALID_INPUT` | Yes |
-| A list element type or stream chunk or return type carries a default | `#INVALID_INPUT` | Yes |
-| A conversion omits a field or position with no default | RILL-R044 | Yes |
+| A default does not match its field type | `#TYPE_MISMATCH` | No |
+| A tuple default is followed by a position without one (`tuple.default-trailing`) | `#INVALID_INPUT` | No |
+| A list element type or stream chunk or return type carries a default | `#INVALID_INPUT` | No |
+| A conversion omits a field or position with no default | RILL-R044 | No |
 | A call omits an argument for a parameter with no default | RILL-R044 | No |
 
 ## Examples

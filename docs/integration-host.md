@@ -109,7 +109,7 @@ functions: {
 
 A returned `Map` whose keys are scalars of one kind converts to a rill map. Returning `undefined`, `null`, a `bigint`, a `Symbol`, a `Date`, a `Map` with mixed-kind or non-scalar keys, a `Set`, a raw function, or any other non-plain class instance halts execution at the call boundary with `RILL-R085`, fatal and not recoverable via `guard` or `??`. The same holds when one of these values is nested inside a returned array or plain object—the walk descends into every element and field. The error message names the host function and the offending path and JavaScript type, for example `Host function 'fetchUser' returned an invalid value at .createdAt: Date`.
 
-Returning a non-finite number (`NaN`, `Infinity`, `-Infinity`)—including one nested inside a returned array or plain object—halts at the call boundary with a catchable `#INVALID_INPUT` halt, recoverable via `guard` and `??`, unlike the shape violations above, which are fatal `RILL-R085`. The message names the host function, the offending path, and the value, for example `Host function 'fetchRatio' returned a non-finite number at <root>: NaN`.
+Returning a non-finite number (`NaN`, `Infinity`, `-Infinity`)—including one nested inside a returned array or plain object—halts at the call boundary with a catchable `#INVALID_INPUT` halt, recoverable with `guard`, then `??` on the result, unlike the shape violations above, which are fatal `RILL-R085`. The message names the host function, the offending path, and the value, for example `Host function 'fetchRatio' returned a non-finite number at <root>: NaN`.
 
 ```text
 # Error: #INVALID_INPUT — fetchRatio returned NaN
@@ -407,7 +407,7 @@ Transforms are dispatched internally, so a transform is not itself filtered on t
 
 A denied call halts with `RILL-R088`, which is catchable:
 
-```rill
+```text
 guard { $kb.delete() } => $r
 $r.! ? "not permitted" ! $r
 ```

@@ -38,10 +38,7 @@ import type {
   SpreadArgNode,
   SourceLocation,
 } from '../../../../types.js';
-import {
-  throwCatchableHostHalt,
-  throwFatalHostHalt,
-} from '../../types/halt.js';
+import { accessHaltGate, throwFatalHostHalt } from '../../types/halt.js';
 import type { RillCallable } from '../../callable.js';
 import {
   declaredParams,
@@ -142,7 +139,7 @@ export class ArgumentsBinder {
       declaredParams(callable, undefined, location).length === 0
     ) {
       const name = _getCallableName(callable);
-      throwCatchableHostHalt(
+      throwFatalHostHalt(
         { location, sourceId, fn: 'bind' },
         ERROR_ATOMS[ERROR_IDS.RILL_R001],
         `Spread not supported for zero-parameter function '${name}'`
@@ -162,7 +159,7 @@ export class ArgumentsBinder {
         if (param === undefined) {
           // extra positional arg beyond param count.
           // Message matches closures.ts:1893 verbatim.
-          throwCatchableHostHalt(
+          throwFatalHostHalt(
             { location, sourceId, fn: 'bind' },
             ERROR_ATOMS[ERROR_IDS.RILL_R001],
             `Extra positional argument at position ${positionalIndex} (function has ${params.length} parameters)`
@@ -171,7 +168,7 @@ export class ArgumentsBinder {
         // duplicate binding: a prior spread already bound this parameter.
         // Reject rather than silently overwrite, consistent with the spread paths.
         if (bound.has(param.name)) {
-          throwCatchableHostHalt(
+          throwFatalHostHalt(
             { location, sourceId, fn: 'bind' },
             ERROR_ATOMS[ERROR_IDS.RILL_R001],
             `Duplicate binding for parameter '${param.name}': already bound by spread`
@@ -187,12 +184,14 @@ export class ArgumentsBinder {
         // spread source is null (bare ... with no pipe value).
         // Message matches closures.ts:1912 verbatim.
         if (spreadValue === null) {
-          throwCatchableHostHalt(
+          throwFatalHostHalt(
             { location, sourceId, fn: 'bind' },
             ERROR_ATOMS[ERROR_IDS.RILL_R001],
             'Spread requires an active pipe value ($)'
           );
         }
+
+        accessHaltGate(spreadValue, { location, sourceId, fn: '...' });
 
         rejectHeldEntries(
           spreadValue,
@@ -207,7 +206,7 @@ export class ArgumentsBinder {
           const tupleEntries = spreadValue.entries;
           const remaining = params.length - positionalIndex;
           if (tupleEntries.length > remaining) {
-            throwCatchableHostHalt(
+            throwFatalHostHalt(
               { location, sourceId, fn: 'bind' },
               ERROR_ATOMS[ERROR_IDS.RILL_R001],
               `Spread tuple has ${tupleEntries.length} values but only ${remaining} parameter(s) remain`
@@ -217,7 +216,7 @@ export class ArgumentsBinder {
             const param = params[positionalIndex + i];
             const entry = tupleEntries[i];
             if (param === undefined || entry === undefined) {
-              throwCatchableHostHalt(
+              throwFatalHostHalt(
                 { location, sourceId, fn: 'bind' },
                 ERROR_ATOMS[ERROR_IDS.RILL_R001],
                 `Spread tuple has ${tupleEntries.length} values but only ${remaining} parameter(s) remain`
@@ -225,7 +224,7 @@ export class ArgumentsBinder {
             }
             // duplicate binding
             if (bound.has(param.name)) {
-              throwCatchableHostHalt(
+              throwFatalHostHalt(
                 { location, sourceId, fn: 'bind' },
                 ERROR_ATOMS[ERROR_IDS.RILL_R001],
                 `Duplicate binding for parameter '${param.name}': already bound positionally`
@@ -251,7 +250,7 @@ export class ArgumentsBinder {
             // key-order mismatch
             if (expectedParam === undefined || expectedParam.name !== key) {
               const expectedName = expectedParam?.name ?? '<none>';
-              throwCatchableHostHalt(
+              throwFatalHostHalt(
                 { location, sourceId, fn: 'bind' },
                 ERROR_ATOMS[ERROR_IDS.RILL_R001],
                 `Ordered spread key '${key}' at position ${i} does not match expected parameter '${expectedName}' at position ${positionalIndex + i}`
@@ -259,7 +258,7 @@ export class ArgumentsBinder {
             }
             // duplicate binding
             if (bound.has(key)) {
-              throwCatchableHostHalt(
+              throwFatalHostHalt(
                 { location, sourceId, fn: 'bind' },
                 ERROR_ATOMS[ERROR_IDS.RILL_R001],
                 `Duplicate binding for parameter '${key}': already bound positionally`
@@ -275,7 +274,7 @@ export class ArgumentsBinder {
             // key matches no parameter
             if (!paramNames.has(key)) {
               const validParams = params.map((p) => p.name).join(', ');
-              throwCatchableHostHalt(
+              throwFatalHostHalt(
                 { location, sourceId, fn: 'bind' },
                 ERROR_ATOMS[ERROR_IDS.RILL_R001],
                 `Dict spread key '${key}' does not match any parameter. Valid parameters: ${validParams}`
@@ -283,7 +282,7 @@ export class ArgumentsBinder {
             }
             // duplicate binding
             if (bound.has(key)) {
-              throwCatchableHostHalt(
+              throwFatalHostHalt(
                 { location, sourceId, fn: 'bind' },
                 ERROR_ATOMS[ERROR_IDS.RILL_R001],
                 `Duplicate binding for parameter '${key}': already bound positionally`
@@ -304,7 +303,7 @@ export class ArgumentsBinder {
         } else {
           // spread value is not tuple/dict/ordered
           const actualType = inferType(spreadValue);
-          throwCatchableHostHalt(
+          throwFatalHostHalt(
             { location, sourceId, fn: 'bind' },
             ERROR_ATOMS[ERROR_IDS.RILL_R001],
             `Spread requires a tuple, dict, or ordered value, got ${actualType}`

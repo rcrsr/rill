@@ -33,7 +33,11 @@ import { inferStructure } from '../../types/operations.js';
 import { structureToTypeValue } from '../../values.js';
 import type { EvalState } from '../state.js';
 import { appendTraceFrame } from '../../types/status.js';
-import { throwCatchableHostHalt, RuntimeHaltSignal } from '../../types/halt.js';
+import {
+  accessHaltGate,
+  throwFatalHostHalt,
+  RuntimeHaltSignal,
+} from '../../types/halt.js';
 import { createTraceFrame, TRACE_KINDS } from '../../types/trace.js';
 import { ERROR_IDS, ERROR_ATOMS } from '../../../../error-registry.js';
 import { getNodeLocation, checkAborted } from '../shared.js';
@@ -89,6 +93,14 @@ async function invokeTypeMethod(
     // method (host-registered `RillFunction`), so `host` is the correct
     // origin kind here.
     if (e instanceof RuntimeHaltSignal) {
+      // A fatal rejection of an invalid receiver raises the held halt instead.
+      if (!e.catchable) {
+        accessHaltGate(receiver, {
+          location: callLocation,
+          sourceId: s.ctx.sourceId,
+          fn: node.name,
+        });
+      }
       const enriched = appendTraceFrame(
         e.value,
         createTraceFrame({
@@ -144,12 +156,15 @@ export function locateOwnFieldRead(
 /**
  * Evaluate method call on receiver: value.method(args). `declared` is the type
  * the receiver carries, handed to built-in type methods that gate on it.
+ * `missRecovers` is true when `??` recovers a missing field or method here, so
+ * an invalid receiver reports the miss rather than its held halt.
  */
 export async function evaluateMethod(
   s: EvalState,
   node: MethodCallNode | InvokeNode,
   receiver: RillValue,
-  declared?: TypeStructure
+  declared?: TypeStructure,
+  missRecovers = false
 ): Promise<RillValue> {
   checkAborted(s, node);
 
@@ -157,7 +172,7 @@ export async function evaluateMethod(
     return evaluateInvoke(s, node, receiver);
   }
   if (isCallable(receiver) && node.name === 'params') {
-    throwCatchableHostHalt(
+    throwFatalHostHalt(
       {
         location: getNodeLocation(s, node),
         sourceId: s.ctx.sourceId,
@@ -169,7 +184,7 @@ export async function evaluateMethod(
     );
   }
   if (isCallable(receiver)) {
-    throwCatchableHostHalt(
+    throwFatalHostHalt(
       {
         location: getNodeLocation(s, node),
         sourceId: s.ctx.sourceId,
@@ -241,7 +256,12 @@ export async function evaluateMethod(
     }
     const callee = selected.value;
     if (!isCallable(callee)) {
-      return throwCatchableHostHalt(
+      accessHaltGate(callee, {
+        location,
+        sourceId: s.ctx.sourceId,
+        fn: 'evaluateMethod',
+      });
+      return throwFatalHostHalt(
         { location, sourceId: s.ctx.sourceId, fn: 'evaluateMethod' },
         ERROR_ATOMS[ERROR_IDS.RILL_R002],
         `'${node.name}' is not callable`,
@@ -277,7 +297,12 @@ export async function evaluateMethod(
       }
     }
     if (supportedTypes.length > 0) {
-      throwCatchableHostHalt(
+      accessHaltGate(ownField ?? receiver, {
+        location: getNodeLocation(s, node),
+        sourceId: s.ctx.sourceId,
+        fn: 'evaluateMethod',
+      });
+      throwFatalHostHalt(
         {
           location: getNodeLocation(s, node),
           sourceId: s.ctx.sourceId,
@@ -306,6 +331,13 @@ export async function evaluateMethod(
       }
     }
   }
+  if (!missRecovers) {
+    accessHaltGate(ownField ?? receiver, {
+      location: getNodeLocation(s, node),
+      sourceId: s.ctx.sourceId,
+      fn: 'evaluateMethod',
+    });
+  }
   if (ownField === undefined && isComputedFieldReceiver(receiver)) {
     // A dict or ordered receiver with no field of this name at all (not merely a
     // non-callable one) routes through the same dict-field-access halt
@@ -324,7 +356,7 @@ export async function evaluateMethod(
       })
     ).value;
   }
-  return throwCatchableHostHalt(
+  return throwFatalHostHalt(
     {
       location: getNodeLocation(s, node),
       sourceId: s.ctx.sourceId,
@@ -346,7 +378,12 @@ async function evaluateInvoke(
     return invokeStream(s, receiver, getNodeLocation(s, node));
   }
   if (!isCallable(receiver)) {
-    throwCatchableHostHalt(
+    accessHaltGate(receiver, {
+      location: getNodeLocation(s, node),
+      sourceId: s.ctx.sourceId,
+      fn: 'evaluateInvoke',
+    });
+    throwFatalHostHalt(
       {
         location: getNodeLocation(s, node),
         sourceId: s.ctx.sourceId,
@@ -418,7 +455,7 @@ export async function evaluateAnnotationAccess(
   }
 
   if (isTypeValue(value)) {
-    throwCatchableHostHalt(
+    throwFatalHostHalt(
       {
         location,
         sourceId: s.ctx.sourceId,
@@ -431,7 +468,7 @@ export async function evaluateAnnotationAccess(
   }
 
   if (isStream(value)) {
-    throwCatchableHostHalt(
+    throwFatalHostHalt(
       {
         location,
         sourceId: s.ctx.sourceId,
@@ -444,7 +481,12 @@ export async function evaluateAnnotationAccess(
   }
 
   if (!isCallable(value)) {
-    throwCatchableHostHalt(
+    accessHaltGate(value, {
+      location,
+      sourceId: s.ctx.sourceId,
+      fn: 'evaluateAnnotationAccess',
+    });
+    throwFatalHostHalt(
       {
         location,
         sourceId: s.ctx.sourceId,
@@ -460,7 +502,7 @@ export async function evaluateAnnotationAccess(
     ? value.annotations[key]
     : undefined;
   if (annotationValue === undefined) {
-    throwCatchableHostHalt(
+    throwFatalHostHalt(
       {
         location,
         sourceId: s.ctx.sourceId,

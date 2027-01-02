@@ -46,9 +46,10 @@ import {
   inferStructure,
   formatStructure,
   formatRillLiteral,
+  gateTypeMismatch,
 } from '../../types/operations.js';
 import {
-  throwCatchableHostHalt,
+  accessHaltGate,
   throwFatalHostHalt,
   throwTypeHalt,
 } from '../../types/halt.js';
@@ -74,9 +75,7 @@ function throwTypeRefFault(s: EvalState, fault: TypeRefFault): never {
   if (fault.type === 'halt') {
     return throwTypeHalt(site, fault.code, fault.message, 'runtime', fault.raw);
   }
-  return fault.catchable
-    ? throwCatchableHostHalt(site, fault.atom, fault.message)
-    : throwFatalHostHalt(site, fault.atom, fault.message);
+  return throwFatalHostHalt(site, fault.atom, fault.message);
 }
 
 /**
@@ -98,7 +97,17 @@ export async function resolveTypeRef(
 ): Promise<RillTypeValue> {
   const env: TypeRefEnv = {
     leafTypes: s.ctx.leafTypes,
-    variable: (name) => getVariableFn(name),
+    // An invalid value used as a type raises the halt it holds.
+    variable: (name, at) => {
+      const value = getVariableFn(name);
+      return value === undefined
+        ? undefined
+        : accessHaltGate(value, {
+            location: at ?? location,
+            sourceId: s.ctx.sourceId,
+            fn: 'resolveTypeRef',
+          });
+    },
     fail: (fault) => throwTypeRefFault(s, fault),
   };
   try {
@@ -115,7 +124,7 @@ export async function resolveTypeRef(
     return next.value;
   } catch (e) {
     // A type nested deeper than the JS stack allows overflows the recursive
-    // conversion; report it as a catchable halt, not a raw RangeError.
+    // conversion; report it as a halt, not a raw RangeError.
     if (e instanceof RangeError && /call stack/i.test(e.message)) {
       return throwTypeHalt(
         { location, sourceId: s.ctx.sourceId, fn: 'resolveTypeRef' },
@@ -193,12 +202,10 @@ export function assertType(
           hasLiteralMember(expected) && isScalarValue(value)
             ? formatRillLiteral(value)
             : formatStructure(inferStructure(value));
+        const site = { location, sourceId: s.ctx.sourceId, fn: ':' };
+        gateTypeMismatch(value, expected, site);
         throwTypeHalt(
-          {
-            location,
-            sourceId: s.ctx.sourceId,
-            fn: ':',
-          },
+          site,
           'TYPE_MISMATCH',
           `Type assertion failed: expected ${expectedStr}, got ${actualStr}${hint ?? ''}`,
           'runtime',
@@ -224,12 +231,10 @@ function assertBareTypeName(
   if (expected === 'any') return value;
   const actual = inferType(value);
   if (actual !== expected) {
+    const site = { location, sourceId: s.ctx.sourceId, fn: ':' };
+    accessHaltGate(value, site);
     throwTypeHalt(
-      {
-        location,
-        sourceId: s.ctx.sourceId,
-        fn: ':',
-      },
+      site,
       'TYPE_MISMATCH',
       `Type assertion failed: expected ${expected}, got ${actual}${hint ?? ''}`,
       'runtime',

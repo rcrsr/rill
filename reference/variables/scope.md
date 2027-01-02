@@ -75,8 +75,8 @@ The same-scope rebinding rule, and its type lock, is stated in `capture.rebind` 
 
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
-| A child scope captures into an outer variable | RILL-R001 | Yes |
-| A variable is read after its scope ended | RILL-R005 | Yes |
+| A child scope captures into an outer variable | RILL-R001 | No |
+| A variable is read after its scope ended | RILL-R005 | No |
 
 ## Examples
 

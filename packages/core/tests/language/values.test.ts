@@ -81,10 +81,11 @@ describe('Rill Language: values', () => {
     'reports a value as valid or invalid',
     async () => {
       expect(await run('1 => $v\n$v.!')).toBe(false);
-      expect(await run('guard { $nope } => $r\n$r.!')).toBe(true);
-      expect(await run('guard { $nope } => $r\n$r.!code == #RILL_R005')).toBe(
-        true
-      );
+      expect(await run('guard { "a" -> number } => $r\n$r.!')).toBe(true);
+      await expectHalt(() => run('guard { $nope }'), {
+        code: 'RILL_R005',
+        messagePattern: 'Undefined variable: $nope',
+      });
     }
   );
 });
@@ -154,9 +155,9 @@ describe('Rill Language: equality', () => {
       await expectHalt(() => run('range(0, 3) => $i\n$i != 1'), {
         code: 'RILL_R002',
       });
-      expect(
-        await run('guard { range(0, 3) == 1 } => $r\n$r.!code == #RILL_R002')
-      ).toBe(true);
+      await expectHalt(() => run('guard { range(0, 3) == 1 }'), {
+        code: 'RILL_R002',
+      });
     }
   );
 });

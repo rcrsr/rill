@@ -26,8 +26,9 @@
  * - field-access.ts: variable-key field access and dictSelectorKey
  *
  * Error Handling:
- * - Undefined variables halt with a catchable RuntimeHaltSignal (RILL-R005)
- * - Type mismatches halt with a catchable RuntimeHaltSignal (RILL-R002)
+ * - Undefined variables halt with a non-catchable RuntimeHaltSignal (RILL-R005)
+ * - Type mismatches on capture halt with a non-catchable RuntimeHaltSignal
+ *   (RILL-R001)
  *
  * @internal
  */
@@ -47,6 +48,7 @@ import { declarationOf, pipeDeclaredOf } from '../../types/declared.js';
 import { inferType } from '../../types/registrations.js';
 import {
   formatStructure,
+  gateTypeMismatch,
   inferLockType,
   structureMatches,
 } from '../../types/operations.js';
@@ -60,8 +62,8 @@ import { isCallable, isPropertyCallable } from '../../callable.js';
 import { isVacant, isInvalid, getStatus } from '../../types/status.js';
 import { atomName } from '../../types/atom-registry.js';
 import {
+  accessHaltGate,
   RuntimeHaltSignal,
-  throwCatchableHostHalt,
   throwFatalHostHalt,
 } from '../../types/halt.js';
 import type { TypeHaltSite } from '../../types/halt.js';
@@ -116,8 +118,13 @@ export function setVariable(
   const explicit = declarationOf(explicitType);
   if (explicit !== undefined) {
     if (!structureMatches(value, explicit)) {
+      gateTypeMismatch(value, explicit, {
+        location,
+        sourceId: s.ctx.sourceId,
+        fn: 'setVariable',
+      });
       const expectedLabel = formatStructure(explicit);
-      throwCatchableHostHalt(
+      throwFatalHostHalt(
         { location, sourceId: s.ctx.sourceId, fn: 'setVariable' },
         ERROR_ATOMS[ERROR_IDS.RILL_R001],
         `Type mismatch: cannot assign ${valueType} to $${name}:${expectedLabel}`,
@@ -137,7 +144,7 @@ export function setVariable(
     s.ctx.parent &&
     hasVariable(s.ctx.parent, name)
   ) {
-    throwCatchableHostHalt(
+    throwFatalHostHalt(
       { location, sourceId: s.ctx.sourceId, fn: 'setVariable' },
       ERROR_ATOMS[ERROR_IDS.RILL_R001],
       `Cannot reassign outer variable $${name} from child scope`,
@@ -154,8 +161,13 @@ export function setVariable(
       const alreadyStored =
         s.ctx.variables.has(name) && s.ctx.variables.get(name) === value;
       if (!alreadyStored && !structureMatches(value, lockedType)) {
+        gateTypeMismatch(value, lockedType, {
+          location,
+          sourceId: s.ctx.sourceId,
+          fn: 'setVariable',
+        });
         const expectedLabel = formatStructure(lockedType);
-        throwCatchableHostHalt(
+        throwFatalHostHalt(
           { location, sourceId: s.ctx.sourceId, fn: 'setVariable' },
           ERROR_ATOMS[ERROR_IDS.RILL_R001],
           `Type mismatch: cannot assign ${valueType} to $${name} (locked as ${expectedLabel})`,
@@ -167,7 +179,12 @@ export function setVariable(
         );
       }
     } else if (lockedType !== valueType) {
-      throwCatchableHostHalt(
+      accessHaltGate(value, {
+        location,
+        sourceId: s.ctx.sourceId,
+        fn: 'setVariable',
+      });
+      throwFatalHostHalt(
         { location, sourceId: s.ctx.sourceId, fn: 'setVariable' },
         ERROR_ATOMS[ERROR_IDS.RILL_R001],
         `Type mismatch: cannot assign ${valueType} to $${name} (locked as ${lockedType})`,
@@ -207,7 +224,7 @@ export function evaluateVariable(s: EvalState, node: VariableNode): RillValue {
   // Handle pipe variable ($)
   if (node.isPipeVar && (node.name === null || node.name === '')) {
     if (s.ctx.pipeValue === null) {
-      throwCatchableHostHalt(
+      throwFatalHostHalt(
         {
           location: getNodeLocation(s, node),
           sourceId: s.ctx.sourceId,
@@ -225,7 +242,7 @@ export function evaluateVariable(s: EvalState, node: VariableNode): RillValue {
   if (node.name !== null && node.name !== '') {
     const result = getVariable(s.ctx, node.name);
     if (result === undefined) {
-      throwCatchableHostHalt(
+      throwFatalHostHalt(
         {
           location: getNodeLocation(s, node),
           sourceId: s.ctx.sourceId,
@@ -240,7 +257,7 @@ export function evaluateVariable(s: EvalState, node: VariableNode): RillValue {
   }
 
   // Should not reach here - all variable nodes have either isPipeVar or name
-  return throwCatchableHostHalt(
+  return throwFatalHostHalt(
     {
       location: getNodeLocation(s, node),
       sourceId: s.ctx.sourceId,
@@ -351,9 +368,10 @@ export function selectByBracketKey(
   allowMissing: boolean
 ): Carried {
   const key = bracketKey(receiver, indexValue, site, receiverDeclared);
-  const located = locateOrRecover(receiver, key, allowMissing, (miss) =>
-    throwBracketMiss(receiver, key, miss, site)
-  );
+  const located = locateOrRecover(receiver, key, allowMissing, (miss) => {
+    accessHaltGate(receiver, site);
+    return throwBracketMiss(receiver, key, miss, site);
+  });
   if (located === undefined) return { value: null, declared: undefined };
   return {
     value: located.value,
@@ -443,7 +461,7 @@ export async function evaluateExistenceCheck(
         ? (s.ctx.pipeValue ?? undefined)
         : getVariable(s.ctx, finalAccess.variableName);
     if (keyValue === undefined) {
-      throwCatchableHostHalt(
+      throwFatalHostHalt(
         site,
         ERROR_ATOMS[ERROR_IDS.RILL_R005],
         `Variable '${finalAccess.variableName ?? '$'}' is undefined`
@@ -512,7 +530,7 @@ export async function evaluateVariableCarried(
   if (node.isPipeVar && (node.name === null || node.name === '')) {
     // Pipe variable ($)
     if (s.ctx.pipeValue === null) {
-      throwCatchableHostHalt(
+      throwFatalHostHalt(
         {
           location: getNodeLocation(s, node),
           sourceId: s.ctx.sourceId,
@@ -530,7 +548,7 @@ export async function evaluateVariableCarried(
     const owner = findVariableScope(s.ctx, node.name);
     const result = owner?.variables.get(node.name);
     if (owner === undefined || result === undefined) {
-      throwCatchableHostHalt(
+      throwFatalHostHalt(
         {
           location: getNodeLocation(s, node),
           sourceId: s.ctx.sourceId,
@@ -544,7 +562,7 @@ export async function evaluateVariableCarried(
     value = result;
     declared = scopeVariableDeclared(owner, node.name);
   } else {
-    throwCatchableHostHalt(
+    throwFatalHostHalt(
       {
         location: getNodeLocation(s, node),
         sourceId: s.ctx.sourceId,
@@ -579,7 +597,7 @@ export async function evaluateVariableCarried(
         };
       }
       if (value === null) {
-        throwCatchableHostHalt(
+        throwFatalHostHalt(
           {
             location: getNodeLocation(s, node),
             sourceId: s.ctx.sourceId,
@@ -641,7 +659,7 @@ export async function evaluateVariableCarried(
         if (recoverable) {
           value = null;
         } else {
-          throwCatchableHostHalt(
+          throwFatalHostHalt(
             {
               location: getNodeLocation(s, node),
               sourceId: s.ctx.sourceId,

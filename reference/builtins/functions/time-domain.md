@@ -55,7 +55,7 @@ by `iteration.expansion` and consumes a stream (`iteration.stream`).
 
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
-| The source is not an iterator or a stream | `#INVALID_INPUT` | Yes |
+| The source is not an iterator or a stream | `#INVALID_INPUT` | No |
 | `dur` is not a duration (`invocation.type`) | RILL-R001 | No |
 
 ## Examples
@@ -66,7 +66,6 @@ range(0, 0) -> sample(duration("10ms"))
 ```
 
 ```rill
-guard { list[1, 2] -> debounce(duration("10ms")) } => $r
-$r.!code
-# Result: #INVALID_INPUT
+# Error: debounce: requires a stream or iterator input
+list[1, 2] -> debounce(duration("10ms"))
 ```

@@ -96,11 +96,11 @@ sorted result (`pipe.call-operand`).
 
 | Condition | Error | Catchable |
 |-----------|-------|-----------|
-| Two keys have no order | `#TYPE_MISMATCH` | Yes |
-| Two duration keys disagree in months and milliseconds | RILL-R002 | Yes |
-| `key_fn` returns an empty value | `#INVALID_INPUT` | Yes |
-| `key_fn` is not callable | `#TYPE_MISMATCH` | Yes |
-| The source is not a list, tuple, string, dict, ordered, map, iterator, or stream | RILL-R002 | Yes |
+| Two keys have no order | `#TYPE_MISMATCH` | No |
+| Two duration keys disagree in months and milliseconds | RILL-R002 | No |
+| `key_fn` returns an empty value | `#INVALID_INPUT` | No |
+| `key_fn` is not callable | `#TYPE_MISMATCH` | No |
+| The source is not a list, tuple, string, dict, ordered, map, iterator, or stream | RILL-R002 | No |
 | The source holds more than 10,000 elements | RILL-R010 | No |
 
 ## Examples
@@ -151,9 +151,8 @@ tuple[3, 1, 2] -> sort
 ```
 
 ```rill
-guard { now() -> sort } => $r
-$r.!code -> string
-# Result: "RILL_R002"
+# Error: RILL-R002
+now() -> sort
 ```
 
 ```rill
